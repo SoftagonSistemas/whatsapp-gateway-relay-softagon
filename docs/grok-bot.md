@@ -67,3 +67,16 @@ Open the returned `http://127.0.0.1:8080/pair/<token>` directly in Chrome on the
 - **Avoid `Reset Computer`** unless necessary: resetting wipes `/workspace`, which would delete `/workspace/softagon-relay/data/` and require re-pairing WhatsApp.
 - **Multiple Grok Bots on the same account:** all your bots share `/workspace` and `127.0.0.1`. Keep a **single** `softagon-relay serve` running (via `ensure-running.sh`) and let every bot talk to it over `http://127.0.0.1:8080/v1/*` or MCP Streamable HTTP `http://127.0.0.1:8091/mcp`.
 - **Check logs:** `tail -n 50 /workspace/softagon-relay/relay.log`
+
+---
+
+## 5. Computer Hibernation (`Asleep`), Business Hours & 24/7 Production
+
+Grok Bot's persistent Linux computer automatically enters **`Asleep / Hibernated`** after a few minutes without active bot or app activity (background processes such as `softagon-relay serve` do **not** prevent hibernation). When the computer wakes up, Softagon Relay detects the paused socket on the first tick and reconnects automatically in ~2 seconds, recovering queued messages via WhatsApp resume — however, messages received while asleep may arrive with a delay.
+
+Choose the operating mode that matches your workload:
+
+| Mode | Best For | How to Configure |
+|---|---|---|
+| **A. Business-Hours Keep-Warm (Inside Grok Bot Computer)** | Testing, personal workflows, or daytime store support | Create a lightweight scheduled **Grok Bot Routine** running every **5–10 minutes during business hours only** (e.g., Mon–Fri `08:00–18:00`) that runs `"${RELAY_HOME:-/workspace/softagon-relay}/ensure-running.sh"` and checks `GET http://127.0.0.1:8080/v1/health`. This uses only **6–12 executions/hour** (leaving ~190/hour free inside the 200/hour quota) and keeps the computer awake throughout business hours. |
+| **B. True 24/7 Always-On (External VPS + Grok Bot Routine Webhook)** | Continuous 24/7 customer support, zero sleep delays | Run **Softagon Relay** outside Grok Bot on any tiny Linux VPS or local server via Docker (**~32 MiB RAM**, zero external databases) behind HTTPS, and register your **Grok Bot Routine** URL as a webhook (`bearer_token` + `WEBHOOK_COALESCE_SECONDS=4`). Relay stays connected 24/7, transcribes voice notes locally, and **wakes Grok Bot automatically** whenever a real customer message arrives. |
