@@ -14,6 +14,7 @@ use crate::storage::database::messages::MessageRecord;
 
 #[derive(Debug, Deserialize)]
 pub struct SendTextRequest {
+    #[serde(alias = "chat_jid")]
     pub to: String,
     pub text: String,
     pub reply_to_message_id: Option<String>,
@@ -21,6 +22,7 @@ pub struct SendTextRequest {
 
 #[derive(Debug, Deserialize)]
 pub struct SendMediaRequest {
+    #[serde(alias = "chat_jid")]
     pub to: String,
     pub media_type: MediaKind,
     pub mime_type: Option<String>,
@@ -35,6 +37,7 @@ pub struct SendMediaRequest {
 
 #[derive(Debug, Deserialize)]
 pub struct SendReactionRequest {
+    #[serde(alias = "to")]
     pub chat_jid: String,
     pub message_id: String,
     pub emoji: String,
@@ -45,12 +48,14 @@ pub struct SendReactionRequest {
 
 #[derive(Debug, Deserialize)]
 pub struct SendChatPresenceRequest {
+    #[serde(alias = "to")]
     pub chat_jid: String,
     pub state: ChatPresenceState,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct SendLocationRequest {
+    #[serde(alias = "chat_jid")]
     pub to: String,
     pub latitude: f64,
     pub longitude: f64,
@@ -60,6 +65,7 @@ pub struct SendLocationRequest {
 
 #[derive(Debug, Deserialize)]
 pub struct SendContactRequest {
+    #[serde(alias = "chat_jid")]
     pub to: String,
     pub display_name: String,
     pub phone_number: Option<String>,
@@ -68,12 +74,14 @@ pub struct SendContactRequest {
 
 #[derive(Debug, Deserialize)]
 pub struct EditMessageRequest {
+    #[serde(alias = "to")]
     pub chat_jid: String,
     pub text: String,
 }
 
 #[derive(Debug, Deserialize)]
 pub struct RevokeMessageQuery {
+    #[serde(alias = "to")]
     pub chat_jid: String,
 }
 
@@ -90,6 +98,7 @@ pub struct ProfilePictureQuery {
 
 #[derive(Debug, Deserialize)]
 pub struct MarkReadRequest {
+    #[serde(alias = "to")]
     pub chat_jid: String,
     pub sender_jid: Option<String>,
     #[serde(default)]

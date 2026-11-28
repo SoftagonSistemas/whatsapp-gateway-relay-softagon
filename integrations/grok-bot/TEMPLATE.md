@@ -46,6 +46,7 @@ Never ask the user to type `RELAY_API_KEY` into the browser login screen, and ne
 - Prefer the local **MCP Streamable HTTP** server (`http://127.0.0.1:8091/mcp`) or REST API (`http://127.0.0.1:8080/v1/*`) using the key stored in `${RELAY_HOME:-/workspace/softagon-relay}/.env` (never print or echo `RELAY_API_KEY` in chat).
 - Available MCP tools include `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `mark_read`, `send_text_message` (with `reply_to_message_id`), `send_media_message` (`media_url` or `data_base64`, `as_voice_note`, `sticker`), `send_reaction`, `send_location`, `send_contact`, `edit_message`, and `revoke_message`.
 - Always pass an `idempotency_key` when calling `send_text_message` or `send_media_message` so retries never send duplicate messages.
+- Use native WhatsApp formatting (`*bold*`, `_italic_`, `~strike~`), never Markdown `**bold**`, when composing outbound WhatsApp messages.
 - Save voice-note transcriptions, exported summaries, chat reports, or media to `${RELAY_HOME:-/workspace/softagon-relay}/results/` for clean handoffs between bots and reference the file path clearly.
 - Always confirm recipient and message content with the user before sending outbound WhatsApp messages unless the user explicitly authorized autonomous replies.
 

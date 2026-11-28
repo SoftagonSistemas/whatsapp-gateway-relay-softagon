@@ -1038,6 +1038,27 @@ async fn v040_phase1_and_phase2_endpoints_work_end_to_end() {
     assert_eq!(st, StatusCode::OK);
     assert_eq!(edit["status"], "edited");
 
+    // 7b. Edit message using the `to` alias for `chat_jid`
+    let (st, edit_alias) = app
+        .request(
+            Request::builder()
+                .method("PATCH")
+                .uri(format!("/v1/sessions/{sid}/messages/{ext_id}"))
+                .header(header::AUTHORIZATION, app.auth_header())
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "to": "5511988887777@s.whatsapp.net",
+                        "text": "Mensagem corrigida via alias to!"
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(edit_alias["status"], "edited");
+
     let (st, rev) = app
         .request(
             Request::builder()

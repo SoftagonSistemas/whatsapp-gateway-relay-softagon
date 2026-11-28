@@ -6,6 +6,15 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [0.4.6] — 2026-11-28
+
+### Improved — Memory Reclamation & API Ergonomics
+- **Reclaim OS Memory After Whisper Transcription (`malloc_trim(0)`):** on Linux/glibc (`debian:bookworm-slim` Docker & Grok Bot computers), `WhisperEngine` now releases freed C++/ggml heap pages back to the OS kernel immediately after each transcription state drops and after `TRANSCRIPTION_IDLE_UNLOAD_SECONDS` unloads the idle model, keeping idle RSS low (~15–30 MiB) instead of plateauing at ~120–135 MiB.
+- **Consistent `to` / `chat_jid` Aliases on Message Endpoints:** all message REST endpoints (`POST /messages/text`, `media`, `location`, `contact`, `reaction`, `presence`, `mark-read`, `PATCH /messages/{id}`, `DELETE /messages/{id}`) now accept both `to` and `chat_jid` interchangeably via `#[serde(alias)]`, preventing `422` surprises for REST clients and AI agents.
+- **Grok Bot Template Polish:** added native WhatsApp formatting guidance (`*bold*`, `_italic_`, `~strike~` instead of Markdown `**bold**`) in `integrations/grok-bot/TEMPLATE.md`.
+
+---
+
 ## [0.4.5] — 2026-11-28
 
 ### Added — Observability Polish

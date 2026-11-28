@@ -121,6 +121,21 @@ pub struct WhisperEngine {
 }
 
 #[cfg(feature = "whisper")]
+fn reclaim_os_memory() {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    {
+        unsafe extern "C" {
+            fn malloc_trim(pad: usize) -> std::ffi::c_int;
+        }
+        // SAFETY: `malloc_trim(0)` is a thread-safe glibc call that returns free
+        // heap pages (e.g. freed ggml/whisper.cpp tensors) back to the OS kernel.
+        unsafe {
+            let _ = malloc_trim(0);
+        }
+    }
+}
+
+#[cfg(feature = "whisper")]
 impl WhisperEngine {
     pub fn new(config: TranscriptionConfig) -> Self {
         let loaded = Arc::new(Mutex::new(None::<LoadedModel>));
@@ -131,12 +146,20 @@ impl WhisperEngine {
                 let mut interval = tokio::time::interval(Duration::from_secs(30));
                 loop {
                     interval.tick().await;
-                    let mut guard = loaded_bg.lock().await;
-                    if let Some(model) = guard.as_ref()
-                        && model.last_used.elapsed() >= idle_ttl
-                    {
-                        info!("unloading idle Whisper model to reclaim memory");
-                        *guard = None;
+                    let unloaded = {
+                        let mut guard = loaded_bg.lock().await;
+                        if let Some(model) = guard.as_ref()
+                            && model.last_used.elapsed() >= idle_ttl
+                        {
+                            info!("unloading idle Whisper model to reclaim memory");
+                            guard.take()
+                        } else {
+                            None
+                        }
+                    };
+                    if let Some(model) = unloaded {
+                        drop(model);
+                        reclaim_os_memory();
                     }
                 }
             });
@@ -304,6 +327,9 @@ impl TranscriptionEngine for WhisperEngine {
                 let lang_id = state.full_lang_id_from_state();
                 whisper_rs::get_lang_str(lang_id).map(ToString::to_string)
             });
+
+            drop(state);
+            reclaim_os_memory();
 
             Ok::<EngineTranscriptionOutput, TranscriptionError>(EngineTranscriptionOutput {
                 text: full_text,
