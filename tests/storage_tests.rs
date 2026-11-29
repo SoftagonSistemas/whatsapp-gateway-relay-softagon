@@ -108,3 +108,100 @@ fn config_rejects_placeholder_api_key_and_invalid_s3() {
     });
     assert!(err_s3.is_err());
 }
+
+#[tokio::test]
+async fn backup_copies_relay_and_whatsapp_session_databases() {
+    use softagon_relay::storage::backup::{
+        RELAY_BACKUP_FILE, WHATSAPP_BACKUP_FILE, backup_databases,
+    };
+    use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
+
+    let dir = TempDir::new().unwrap();
+    let wa_path = dir.path().join("wa.db");
+    let cfg = SqliteConfig {
+        relay_database_path: dir.path().join("relay.db"),
+        whatsapp_database_path: wa_path.clone(),
+        busy_timeout_ms: 5000,
+        journal_mode: JournalMode::Wal,
+    };
+    let db = Database::connect(&cfg).await.unwrap();
+    db.create_session("sess_bk", "backup-me", "connected", Some("pt"))
+        .await
+        .unwrap();
+
+    // Stand-in for the WhatsApp session store (the real one is owned by whatsapp-rust).
+    let wa_pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&wa_path)
+                .create_if_missing(true),
+        )
+        .await
+        .unwrap();
+    sqlx::query("CREATE TABLE device (id INTEGER PRIMARY KEY, key BLOB)")
+        .execute(&wa_pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO device (id, key) VALUES (1, x'deadbeef')")
+        .execute(&wa_pool)
+        .await
+        .unwrap();
+    wa_pool.close().await;
+
+    let out = dir.path().join("out").join("nested");
+    let report = backup_databases(db.pool(), &wa_path, &out).await.unwrap();
+    assert_eq!(report.relay, out.join(RELAY_BACKUP_FILE));
+    assert_eq!(report.whatsapp, Some(out.join(WHATSAPP_BACKUP_FILE)));
+
+    let relay_copy = SqlitePoolOptions::new()
+        .connect_with(SqliteConnectOptions::new().filename(&report.relay))
+        .await
+        .unwrap();
+    let (name,): (String,) = sqlx::query_as("SELECT name FROM sessions WHERE id = 'sess_bk'")
+        .fetch_one(&relay_copy)
+        .await
+        .unwrap();
+    assert_eq!(name, "backup-me");
+
+    let wa_copy = SqlitePoolOptions::new()
+        .connect_with(SqliteConnectOptions::new().filename(report.whatsapp.as_ref().unwrap()))
+        .await
+        .unwrap();
+    let (n,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM device WHERE id = 1")
+        .fetch_one(&wa_copy)
+        .await
+        .unwrap();
+    assert_eq!(n, 1);
+
+    // Running again over the same directory replaces the files instead of failing.
+    backup_databases(db.pool(), &wa_path, &out).await.unwrap();
+}
+
+#[tokio::test]
+async fn backup_skips_missing_whatsapp_db_and_rejects_file_paths() {
+    use softagon_relay::storage::backup::backup_databases;
+
+    let dir = TempDir::new().unwrap();
+    let cfg = SqliteConfig {
+        relay_database_path: dir.path().join("relay.db"),
+        whatsapp_database_path: dir.path().join("never-created.db"),
+        busy_timeout_ms: 5000,
+        journal_mode: JournalMode::Wal,
+    };
+    let db = Database::connect(&cfg).await.unwrap();
+
+    let out = dir.path().join("bk");
+    let report = backup_databases(db.pool(), &cfg.whatsapp_database_path, &out)
+        .await
+        .unwrap();
+    assert!(report.whatsapp.is_none());
+    assert!(!cfg.whatsapp_database_path.exists());
+
+    let legacy_file_style = dir.path().join("old-style.db");
+    assert!(
+        backup_databases(db.pool(), &cfg.whatsapp_database_path, &legacy_file_style)
+            .await
+            .is_err()
+    );
+}
