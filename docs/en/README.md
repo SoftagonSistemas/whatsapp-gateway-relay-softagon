@@ -104,12 +104,27 @@ Authorization: Bearer <RELAY_API_KEY>
 | `GET` / `POST` | `/v1/messages/{id}/transcription` | Retrieve or retry Whisper transcription |
 | `GET` / `POST` | `/v1/webhooks` | List or create webhook subscriptions |
 | `GET` / `PATCH` / `DELETE` | `/v1/webhooks/{id}` | Inspect, update, or delete a webhook |
+| `GET` | `/v1/sessions/{id}/qr.png` | Pairing QR as PNG |
+| `POST` | `/v1/sessions/{id}/pair-link` | Create a zero-login `/pair/{token}` page (default TTL 600 s) |
+| `POST` | `/v1/sessions/{id}/pair-code` | Request the 8-character phone pairing code |
+| `POST` | `/v1/sessions/{id}/messages/reaction` | Send or remove a reaction |
+| `POST` | `/v1/sessions/{id}/messages/location` · `/messages/contact` | Send a location pin or a contact card |
+| `PATCH` / `DELETE` | `/v1/sessions/{id}/messages/{message_id}` | Edit a sent text message / revoke for everyone |
+| `POST` | `/v1/sessions/{id}/chats/read` · `/chats/presence` | Mark as read / send typing-recording presence |
+| `GET` | `/v1/sessions/{id}/contacts` | Search the persistent contacts directory |
+| `POST` | `/v1/sessions/{id}/contacts/sync` · `/contacts/check` | Sync the phone address book / check numbers on WhatsApp |
+| `GET` / `PUT` | `/v1/sessions/{id}/contacts/{jid}` | Resolve a contact (`@lid` ↔ phone) / save or rename it |
+| `GET` | `/v1/sessions/{id}/contacts/{jid}/profile-picture` | Contact or group profile picture URL |
+| `POST` | `/v1/sessions/{id}/contacts/{jid}/presence-subscribe` | Subscribe to a contact's presence |
+| `GET` | `/v1/sessions/{id}/groups` · `/groups/{group_jid}` | List groups / group details |
+| `GET` | `/v1/media/{media_id}` | Download stored media |
+| `GET` | `/v1/metrics` | Prometheus metrics (Bearer auth) |
 
 ---
 
 ## 4. Signed Webhooks (HMAC-SHA256)
 
-Events: `session.status`, `message.received`, `message.sent`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`.
+Events: `session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`.
 
 Headers on every delivery (**at-least-once** with exponential backoff + jitter):
 - `X-Relay-Event-Id`: stable UUIDv7 event ID for deduplication
@@ -126,13 +141,13 @@ Headers on every delivery (**at-least-once** with exponential backoff + jitter):
 
 ---
 
-## 6. Local MCP Server for AI Agents (`v0.3.0`)
+## 6. Local MCP Server for AI Agents (`v0.3.0+`)
 
 Softagon Relay ships with a native Rust **MCP Server (Model Context Protocol)** powered by `rmcp`, calling the shared `RelayService` directly (no HTTP REST dependency):
 
 - **STDIO (default local mode):** run `softagon-relay mcp` (or `softagon-relay mcp --stdio`). All logs are routed to `stderr` so `stdout` stays clean JSON-RPC.
 - **Streamable HTTP:** run `softagon-relay mcp --http` or enable `MCP_HTTP_ENABLED=true` alongside `softagon-relay serve` — binds to `127.0.0.1:8091/mcp` by default (in Docker behind `-p 127.0.0.1:8091:8091`, set `MCP_HTTP_HOST=0.0.0.0` + `MCP_ALLOW_CONTAINER_BIND=true`), always enforcing loopback `Host`/`Origin` validation (anti-DNS rebinding) and `Authorization: Bearer <RELAY_API_KEY>`.
-- **Tools:** `list_sessions`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `send_text_message`, plus destructive tools `logout_session` / `delete_session` (**disabled by default** unless `MCP_ALLOW_DESTRUCTIVE=true` and `confirm: true`).
+- **Tools:** `list_sessions`, `create_session`, `create_pairing_link`, `request_pair_code`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `mark_read`, `send_text_message`, `send_media_message`, `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, plus destructive tools `logout_session` / `delete_session` (**disabled by default** unless `MCP_ALLOW_DESTRUCTIVE=true` and `confirm: true`).
 - **Audit trail:** every MCP tool invocation is persisted to `mcp_audit_log` in SQLite.
 
 ```json
@@ -157,10 +172,10 @@ Softagon Relay ships with a native Rust **MCP Server (Model Context Protocol)** 
 
 > For **standalone** STDIO (when no `serve` container is running), add `"-e", "MCP_RESTORE_SESSIONS=true"` to `args`. Alongside a running server container, prefer **Streamable HTTP** inside the same container (`-p 127.0.0.1:8091:8091 -e MCP_HTTP_ENABLED=true -e MCP_HTTP_HOST=0.0.0.0 -e MCP_ALLOW_CONTAINER_BIND=true`).
 
-### 6.2 Grok Bot, Zero-Login Pairing & Agent Features (`v0.3.8`)
+### 6.2 Grok Bot, Zero-Login Pairing & Agent Features (`v0.3.8+`)
 
 - **Grok Bot Turnkey Kit:** import in 1 click with **[Add to Grok Bot](https://x.ai/bot/Xe4LpCGaepuE-J2BYH363)** or see [`docs/grok-bot.md`](../grok-bot.md) and [`integrations/grok-bot/TEMPLATE.md`](../../integrations/grok-bot/TEMPLATE.md) to install the native binary under `/workspace/softagon-relay`.
-- **Zero-Login Pairing Link (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (or MCP `create_pairing_link`) opens the **QR Code** directly without login or exposing `RELAY_API_KEY`, auto-renews expired 60s cycles for up to 10 minutes, and provides native `qr.png` plus an **8-digit code** alternative (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
+- **Zero-Login Pairing Link (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (or MCP `create_pairing_link`) opens the **QR Code** directly without login or exposing `RELAY_API_KEY`, auto-renews expired 60s cycles for up to 10 minutes, and provides native `qr.png` plus an **8-character code** alternative (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Custom Auth Headers:** pass `bearer_token` or `auth_header_name`/`auth_header_value` on `POST`/`PATCH /v1/webhooks` to talk directly to Grok Bot routines without a forwarder proxy. HTTP `401`/`403` responses stop retries immediately.
 - **Rich Conversation Context:** webhooks and SQLite history include `sender_name` (`push_name`), `sender_phone` (resolved even for `@lid` contacts), phone-sent team replies (`from_me: true`, `source: "device_sync"`), real timestamps with `is_history_sync` webhook suppression, plus `sticker`, `reaction`, `location`, and `contact` messages.
 - **Full Interactive MCP Tools & REST Endpoints (`v0.4.0`–`v0.4.6`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, persistent contacts directory (`list_contacts`, `save_contact`, `sync_contacts` with automatic phone address-book sync), `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, online `softagon-relay backup`, Prometheus `GET /v1/metrics`, `session.disconnected` alerts, automatic legacy `@lid` history migration, SQLite `quoted.text` fallback, and burst coalescing `WEBHOOK_COALESCE_SECONDS` (global default `0`; `4s` in Grok Bot kit).

@@ -87,15 +87,25 @@ volumes:
 
 | Tag | Architecture | Description |
 |---|---|---|
-| `latest` | `linux/amd64` | Latest stable release (`0.3.12`) |
-| `0.3` | `linux/amd64` | Latest `0.3.x` release |
+| `latest` | `linux/amd64` | Latest stable release (`0.4.6`) |
+| `0.4` | `linux/amd64` | Latest `0.4.x` release |
+| `0.4.6` | `linux/amd64` | `malloc_trim` OS memory reclamation after Whisper transcription, `to` / `chat_jid` interchangeable aliases on message endpoints, WhatsApp formatting guidance in the Grok Bot template |
+| `0.4.5` | `linux/amd64` | `softagon_relay_session_reconnects_total` metric, explicit media-retention cleanup logs |
+| `0.4.4` | `linux/amd64` | Fix `patch version mismatch` on `sync_contacts` for previously paired sessions |
+| `0.4.3` | `linux/amd64` | Automatic full address-book sync and contacts backfill for existing sessions, `POST /v1/sessions/{id}/contacts/sync` + MCP `sync_contacts` |
+| `0.4.2` | `linux/amd64` | Persistent contacts directory (`contacts` table), `list_contacts`, `save_contact`, address-book `full_name` resolution |
+| `0.4.1` | `linux/amd64` | Webhook burst coalescing (`WEBHOOK_COALESCE_SECONDS`), `session.disconnected` alerts, presence subscribe, clean `list_chats`, `quoted.text` SQLite fallback, legacy `@lid` migration |
+| `0.4.0` | `linux/amd64` | Interactive messaging (replies, reactions, presence, voice notes, stickers, locations, contacts, edit/revoke), groups & contacts discovery, media download/retention, `429 Retry-After`, `softagon-relay backup`, Prometheus `/v1/metrics` |
+| `0.3` | `linux/amd64` | Latest `0.3.x` release (`0.3.12`) |
 | `0.3.12` | `linux/amd64` | Retroactive `@lid` ↔ phone history unification in `get_chat_messages`, outbound `@lid` canonicalization, `quoted.text` media fallbacks (`[audio]`/`[image]`/`[sticker]`), dynamic `softagon-relay.service` generation in `setup.sh` |
-| `0.3.11` | `linux/amd64` | Unify `@lid` ↔ phone chat history, preserve media messages on download failure, default webhook events to `message.received`/`message.sent`, filter `@newsletter`, eliminate `SQLITE_BUSY`, updated MCP instructions, systemd service & Open Web Console CTA |
+| `0.3.11` | `linux/amd64` | Unify `@lid` ↔ phone chat history, preserve media messages on download failure, default webhook events, filter `@newsletter`, eliminate `SQLITE_BUSY`, updated MCP instructions, systemd service & Open Web Console CTA |
 | `0.3.10` | `linux/amd64` | Ignore `status@broadcast` noise, `quoted` + `is_group` + real `created_at` timestamps, live status in `GET /v1/sessions/{id}`, phone/JID on `Connected`, `chat.presence` events |
 | `0.3.9` | `linux/amd64` | Browser auto-language detection on `/pair/{token}`, clean credential wipe when reconnecting `logged_out` sessions, hidden broken-image fix |
 | `0.3.8` | `linux/amd64` | Complete Grok Bot kit: `mark_read`, `get_contact` (`@lid` resolution), `media_url` + MCP `send_media_message`, live `/v1/health`, 10-locale docs |
-| `0.3.7` | `linux/amd64` | Zero-login `/pair/{token}` auto-renewing QR, `qr.png`, 8-digit pairing code, webhook `bearer_token`/custom auth, `sender_name`, `from_me` phone sync, `is_history_sync` suppression |
+| `0.3.7` | `linux/amd64` | Zero-login `/pair/{token}` auto-renewing QR, `qr.png`, 8-character pairing code, webhook `bearer_token`/custom auth, `sender_name`, `from_me` phone sync, `is_history_sync` suppression |
 | `0.3.6` | `linux/amd64` | Chrome Modern Web Guidance & WebMCP (`document.modelContext` + declarative agentic forms), `--version` CLI flag |
+
+Older tags (`0.1.0`–`0.3.5`) remain available on Docker Hub; see [CHANGELOG.md](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/CHANGELOG.md).
 
 > *Multi-arch note:* Prebuilt images currently target `linux/amd64`. `linux/arm64` builds are on our roadmap.
 
@@ -120,6 +130,21 @@ All `/v1/*` routes except `GET /v1/health` require `Authorization: Bearer <RELAY
 | `GET` / `POST` | `/v1/messages/{message_id}/transcription` | Fetch or retry voice-note transcription |
 | `GET` / `POST` | `/v1/webhooks` | List or create webhook subscriptions |
 | `GET` / `PATCH` / `DELETE` | `/v1/webhooks/{webhook_id}` | Inspect, update, or remove a webhook |
+| `GET` | `/v1/sessions/{session_id}/qr.png` | Pairing QR as PNG |
+| `POST` | `/v1/sessions/{session_id}/pair-link` | Create a zero-login `/pair/{token}` page (default TTL 600 s) |
+| `POST` | `/v1/sessions/{session_id}/pair-code` | Request the 8-character phone pairing code |
+| `POST` | `/v1/sessions/{session_id}/messages/reaction` | Send or remove a reaction |
+| `POST` | `/v1/sessions/{session_id}/messages/location` · `/messages/contact` | Send a location pin or a contact card |
+| `PATCH` / `DELETE` | `/v1/sessions/{session_id}/messages/{message_id}` | Edit a sent text message / revoke for everyone |
+| `POST` | `/v1/sessions/{session_id}/chats/read` · `/chats/presence` | Mark as read / send typing-recording presence |
+| `GET` | `/v1/sessions/{session_id}/contacts` | Search the persistent contacts directory |
+| `POST` | `/v1/sessions/{session_id}/contacts/sync` · `/contacts/check` | Sync the phone address book / check numbers on WhatsApp |
+| `GET` / `PUT` | `/v1/sessions/{session_id}/contacts/{jid}` | Resolve a contact (`@lid` ↔ phone) / save or rename it |
+| `GET` | `/v1/sessions/{session_id}/contacts/{jid}/profile-picture` | Contact or group profile picture URL |
+| `POST` | `/v1/sessions/{session_id}/contacts/{jid}/presence-subscribe` | Subscribe to a contact's presence |
+| `GET` | `/v1/sessions/{session_id}/groups` · `/groups/{group_jid}` | List groups / group details |
+| `GET` | `/v1/media/{media_id}` | Download stored media |
+| `GET` | `/v1/metrics` | Prometheus metrics (Bearer auth) |
 | `GET` | `/docs` · `/openapi.json` · `/openapi.yaml` | Scalar API Reference & OpenAPI 3.2.1 spec (JSON/YAML) |
 
 ### Local MCP Server & Grok Bot Template
@@ -148,12 +173,32 @@ All `/v1/*` routes except `GET /v1/health` require `Authorization: Bearer <RELAY
 | `WEBHOOK_DELIVERY_TIMEOUT_SECONDS` / `WEBHOOK_MAX_ATTEMPTS` / `WEBHOOK_BACKOFF_BASE_SECONDS` | `10` / `8` / `2` | Webhook HTTP timeout and retry backoff policy |
 | `MCP_HTTP_ENABLED` / `MCP_HTTP_HOST` / `MCP_HTTP_PORT` | `false` / `127.0.0.1` / `8091` | Enable local MCP Streamable HTTP server (`/mcp`, loopback-only by default) |
 | `MCP_ALLOW_CONTAINER_BIND` / `MCP_ALLOW_DESTRUCTIVE` / `MCP_ALLOWED_ORIGINS` | `false` / `false` / *(loopback)* | Opt in to `0.0.0.0` bind inside Docker behind `-p 127.0.0.1:8091:8091`, destructive tools, and extra Origins |
+| `MCP_RESTORE_SESSIONS` | `false` | Only for **standalone** `mcp --stdio` (no `serve` container on the same `/data`): reconnect persisted WhatsApp sessions. Never enable while another server uses the same volume. |
+| `RELAY_DATABASE_PATH` / `WHATSAPP_DATABASE_PATH` | `$DATA_DIR/relay.db` / `$DATA_DIR/whatsapp-sessions.db` | SQLite files for Relay state and WhatsApp session keys |
+| `MEDIA_LOCAL_PATH` | `$DATA_DIR/media` | Local media directory (when `MEDIA_STORAGE=local`) |
+| `MEDIA_RETENTION_DAYS` | `0` | Hourly purge of media older than N days (`0` = keep forever) |
+| `TRANSCRIPTION_ENGINE` / `TRANSCRIPTION_MODEL_DIR` | `whisper` / `$DATA_DIR/models` | Transcription engine (only `whisper`) and model download directory |
+| `TRANSCRIPTION_THREADS` / `TRANSCRIPTION_WORKERS` / `TRANSCRIPTION_MAX_QUEUE` | `1` / `1` / `20` | Whisper CPU threads, parallel workers, and queue limit |
+| `TRANSCRIPTION_TIMEOUT_SECONDS` / `TRANSCRIPTION_DELETE_TEMP_AUDIO` | `180` / `true` | Per-job timeout and temp-audio cleanup |
+| `TRANSCRIPTION_INLINE_WAIT_SECONDS` | `0` | Optional wait so `message.received` can include the transcription inline |
+| `WEBHOOK_COALESCE_SECONDS` | `0` | Per-chat debounce that merges rapid inbound messages into one `message.received` (`4` in the Grok Bot kit; `0` = immediate) |
+
+---
+
+## Backups
+
+```bash
+docker exec softagon-relay softagon-relay backup /data/backups/manual
+docker cp softagon-relay:/data/backups/manual ./relay-backup
+```
+
+`backup [dir]` writes a WAL-safe snapshot of **both** `relay.db` and `whatsapp-sessions.db` (WhatsApp Web encryption keys, files created `0600`) into the directory (default `$DATA_DIR/backup-<timestamp>/`). Store the copy encrypted.
 
 ---
 
 ## Frequently Asked Questions (FAQ)
 
-- **Why Rust instead of Chromium / Puppeteer / Node.js?** Softagon Relay talks directly to WhatsApp Web over WebSocket (`whatsapp-rust`), keeping steady-state usage at **~38 MiB RAM** and **~55 MB** compressed Docker image size with zero external databases (PostgreSQL/Redis/RabbitMQ) or FFmpeg.
+- **Why Rust instead of Chromium / Puppeteer / Node.js?** Softagon Relay talks directly to WhatsApp Web over WebSocket (`whatsapp-rust`), keeping steady-state usage at **~32 MiB RAM** (31.7–32.1 MiB measured over 8 h) and **~55 MB** compressed Docker image size with zero external databases (PostgreSQL/Redis/RabbitMQ) or FFmpeg.
 - **Which languages are supported?** The embedded `/console` UI and visual docs support **10 languages**: Português (`pt-BR`), English (`en`), Español (`es`), Français (`fr`), Bahasa Indonesia (`id`), Basa Betawi (`bew` — Jakarta & Bekasi), Basa Sunda (`su` — Bandung & Bekasi), Basa Jawa (`jv` — Surabaya), Hata Batak Toba (`bbc` — Medan), and Bahasa Melayu (`ms` — Medan).
 - **Can I connect AI agents (Claude Desktop, Cursor, Antigravity) or n8n?** Yes — use the built-in **MCP Server** (`mcp --stdio` or Streamable HTTP `/mcp`) for local AI agents, **WebMCP** (`document.modelContext` + declarative forms in `/console`) for browser-based AI agents, and the `/v1` HTTP API + `/openapi.json` + HMAC-SHA256 signed webhooks for n8n and custom apps.
 
