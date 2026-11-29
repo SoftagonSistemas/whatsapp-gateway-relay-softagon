@@ -288,7 +288,20 @@
       "Conectada · 5511999990001@s.whatsapp.net",
       "Participante añadido al grupo",
       "Cola llena · reintento programado"
-    ]
+    ],
+    "evDesc": {
+      "session_status": "Cambió el estado de conexión de la sesión",
+      "session_disconnected": "Sesión desconectada o cerrada (incluye requires_reauth)",
+      "message_received": "Mensaje recibido",
+      "message_sent": "Mensaje enviado",
+      "message_edited": "Se editó un mensaje",
+      "message_revoked": "Se eliminó un mensaje para todos",
+      "message_ack": "Confirmación de entrega o lectura de un mensaje enviado",
+      "message_transcription_completed": "Transcripción de nota de voz finalizada",
+      "message_transcription_failed": "Falló la transcripción de nota de voz",
+      "group_updated": "Cambiaron los datos o los participantes del grupo",
+      "chat_presence": "El contacto está escribiendo, grabando o en línea"
+    }
   },
   "login": {
     "h1": "Entrar en Relay",

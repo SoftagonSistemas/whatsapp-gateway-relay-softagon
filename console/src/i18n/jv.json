@@ -288,7 +288,20 @@
       "Nyambung · 6281234567890@s.whatsapp.net",
       "Peserta ditambahaké menyang grup",
       "Antrian kebak · dijadwalaké manèh"
-    ]
+    ],
+    "evDesc": {
+      "session_status": "Status sambungan sèsi owah",
+      "session_disconnected": "Sèsi pedhot utawa wis metu (kalebu requires_reauth)",
+      "message_received": "Pesen mlebu ditampa",
+      "message_sent": "Pesen metu wis dikirim",
+      "message_edited": "Ana pesen sing disunting",
+      "message_revoked": "Ana pesen sing dibusak kanggo kabèh wong",
+      "message_ack": "Tandha kekirim utawa kewaca kanggo pesen sing dikirim",
+      "message_transcription_completed": "Transkripsi pesen swara rampung",
+      "message_transcription_failed": "Transkripsi pesen swara gagal",
+      "group_updated": "Info utawa anggota grup owah",
+      "chat_presence": "Kontak lagi ngetik, ngrekam, utawa online"
+    }
   },
   "login": {
     "h1": "Mlebu menyang Relay",

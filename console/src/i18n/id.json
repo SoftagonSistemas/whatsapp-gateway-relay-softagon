@@ -288,7 +288,20 @@
       "Terhubung · 6281234567890@s.whatsapp.net",
       "Peserta ditambahkan ke grup",
       "Antrean penuh · percobaan ulang dijadwalkan"
-    ]
+    ],
+    "evDesc": {
+      "session_status": "Status koneksi sesi berubah",
+      "session_disconnected": "Sesi terputus atau keluar (termasuk requires_reauth)",
+      "message_received": "Pesan masuk diterima",
+      "message_sent": "Pesan keluar terkirim",
+      "message_edited": "Sebuah pesan diedit",
+      "message_revoked": "Sebuah pesan dihapus untuk semua orang",
+      "message_ack": "Tanda terkirim atau terbaca untuk pesan yang dikirim",
+      "message_transcription_completed": "Transkripsi pesan suara selesai",
+      "message_transcription_failed": "Transkripsi pesan suara gagal",
+      "group_updated": "Info atau anggota grup berubah",
+      "chat_presence": "Kontak sedang mengetik, merekam, atau online"
+    }
   },
   "login": {
     "h1": "Masuk ke Relay",
