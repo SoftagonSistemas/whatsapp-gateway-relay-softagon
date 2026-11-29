@@ -6,11 +6,24 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **`softagon-relay backup` now backs up the WhatsApp session database too:** the command writes a consistent `VACUUM INTO` snapshot of both `relay.db` and `whatsapp-sessions.db` (WhatsApp Web encryption keys) into a **directory** (default `$DATA_DIR/backup-<timestamp>/`, created with `0700`; files `0600`). If `whatsapp-sessions.db` does not exist yet it is skipped with a message. **Behavior change:** the argument is now an output directory; passing an existing file or a `*.db` path is rejected with an explanatory error (previously it was the `relay.db` output file, and `whatsapp-sessions.db` was never copied). Covered by new integration tests in `tests/storage_tests.rs`.
+- **Web Console webhook picker offers every real event:** `session.disconnected`, `message.edited`, `message.revoked` and `chat.presence` were missing from `/console/events` (filter chips and "New webhook" form); each event chip now has a localized tooltip (`events.evDesc.*`) in all 10 console languages.
+- **`compose.yaml` publishes the port on loopback only** (`127.0.0.1:${HOST_PORT:-8080}:8080`), matching the `docker run` quick start.
+- **OpenAPI webhook event enums** now include `session.disconnected`, `message.edited` and `message.revoked`.
+
+### Documentation
+- Docs aligned with the code: all 29 MCP tools and 11 webhook events in the 10 language guides, a complete env-var table and endpoint list in `docs/dockerhub.md`, current Docker tags (0.4.x), RAM figure (`~32 MiB`), `SECURITY.md` supported versions (`0.4.x`), 8-character pairing code wording, and MCP security notes restored in the `bew`/`su`/`jv`/`bbc`/`ms` guides.
+
+---
+
 ## [0.4.6] — 2026-11-28
 
 ### Improved — Memory Reclamation & API Ergonomics
 - **Reclaim OS Memory After Whisper Transcription (`malloc_trim(0)`):** on Linux/glibc (`debian:bookworm-slim` Docker & Grok Bot computers), `WhisperEngine` now releases freed C++/ggml heap pages back to the OS kernel immediately after each transcription state drops and after `TRANSCRIPTION_IDLE_UNLOAD_SECONDS` unloads the idle model, keeping idle RSS low (~15–30 MiB) instead of plateauing at ~120–135 MiB.
-- **Consistent `to` / `chat_jid` Aliases on Message Endpoints:** all message REST endpoints (`POST /messages/text`, `media`, `location`, `contact`, `reaction`, `presence`, `mark-read`, `PATCH /messages/{id}`, `DELETE /messages/{id}`) now accept both `to` and `chat_jid` interchangeably via `#[serde(alias)]`, preventing `422` surprises for REST clients and AI agents.
+- **Consistent `to` / `chat_jid` Aliases on Message Endpoints:** all message REST endpoints (`POST /messages/text`, `media`, `location`, `contact`, `reaction`, `POST /chats/presence`, `POST /chats/read`, `PATCH /messages/{id}`, `DELETE /messages/{id}`) now accept both `to` and `chat_jid` interchangeably via `#[serde(alias)]`, preventing `422` surprises for REST clients and AI agents.
 - **Grok Bot Template Polish:** added native WhatsApp formatting guidance (`*bold*`, `_italic_`, `~strike~` instead of Markdown `**bold**`) in `integrations/grok-bot/TEMPLATE.md`.
 
 ---
@@ -89,7 +102,7 @@ All notable changes to **Softagon Relay** are documented in this file, following
   - `TRANSCRIPTION_INLINE_WAIT_SECONDS`: optional wait window (default `0`) so `message.received` webhooks can include `transcription` inline when local Whisper finishes within the budget.
 - **Operations & Observability:**
   - `GET /v1/metrics`: Prometheus text-format metrics (`softagon_relay_sessions_total`, `softagon_relay_sessions_connected`, `softagon_relay_messages_total`, `softagon_relay_webhook_deliveries_total`, `softagon_relay_media_objects_active`, `softagon_relay_media_storage_bytes`).
-  - `softagon-relay backup [output-dir]`: online WAL-safe SQLite backup via `VACUUM INTO` for `relay.db` and `whatsapp-sessions.db`.
+  - `softagon-relay backup [output-file]`: online WAL-safe SQLite backup of `relay.db` via `VACUUM INTO` (default `$DATA_DIR/relay-backup-<timestamp>.db`). `whatsapp-sessions.db` is **not** included — back it up separately (stop the container or copy the volume).
 
 ---
 

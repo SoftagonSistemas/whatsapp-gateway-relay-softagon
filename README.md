@@ -28,7 +28,7 @@ Open **`http://localhost:8080/console`** (or `/manager`), paste the printed `REL
 
 - **Single container, zero external databases:** native Rust binary (Tokio + Axum) with embedded **SQLite (WAL)** — no PostgreSQL, Redis, RabbitMQ, or Chromium required.
 - **Embedded Raycast-style Web Console (`/console`):** keyboard-first Vue 3 UI (`⌘K`/`Ctrl+K`), Light/Dark theme, **10 languages** — Português (`pt-BR`), English (`en`), Español (`es`), Français (`fr`), Bahasa Indonesia (`id`), Basa Betawi (`bew`, Jakarta & Bekasi), Basa Sunda (`su`, Bandung & Bekasi), Basa Jawa (`jv`, Surabaya), Hata Batak Toba (`bbc`, Medan), and Bahasa Melayu (`ms`, Medan) — **WebMCP-ready** (`document.modelContext.registerTool` + declarative agentic HTML forms so browser AI agents like Claude/ChatGPT can inspect health, sessions, webhooks, and send messages natively), live SVG QR pairing, test messaging, webhook management, and live OpenAPI runner.
-- **Native Local MCP Server (`v0.3.0`, `rmcp`):** connects local AI agents (Claude Desktop, Cursor, Antigravity, VS Code) directly to the internal `RelayService` without going through HTTP REST:
+- **Native Local MCP Server (`v0.3.0+`, `rmcp`):** connects local AI agents (Claude Desktop, Cursor, Antigravity, VS Code) directly to the internal `RelayService` without going through HTTP REST:
   - **STDIO** (default local mode): `softagon-relay mcp --stdio` (logs routed to `stderr`).
   - **Streamable HTTP**: `softagon-relay mcp --http` or `MCP_HTTP_ENABLED=true` — binds to `127.0.0.1` by default (Docker opt-in: `MCP_HTTP_HOST=0.0.0.0` + `MCP_ALLOW_CONTAINER_BIND=true` behind `-p 127.0.0.1:8091:8091`), `Origin` validation (anti-DNS rebinding), Bearer auth, destructive tools blocked by default, and SQLite audit log (`mcp_audit_log`).
 - **Versioned HTTP API (`/v1`) + OpenAPI 3.2.1:** available at `/openapi.json`, `/openapi.yaml`, and `/docs` (Scalar).
@@ -87,7 +87,7 @@ Measured in continuous real-world production (**2026-11-27/28**, `linux/amd64`, 
 
 If you prefer running natively without Docker, prebuilt `linux-x86_64` binaries are attached to [GitHub Releases](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases).
 
-Tools exposed: `list_sessions`, `create_session`, `create_pairing_link` (zero-login auto-renewing QR page `/pair/{token}` + `qr.png`), `request_pair_code` (8-digit phone code alternative), `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact` (`@lid` phone & display name resolution), `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `mark_read`, `send_text_message` (with `reply_to_message_id`), `send_media_message` (`media_url` or `data_base64`, `as_voice_note`, `sticker`), `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, and (disabled unless `MCP_ALLOW_DESTRUCTIVE=true` + `confirm: true`) `logout_session` / `delete_session`.
+Tools exposed: `list_sessions`, `create_session`, `create_pairing_link` (zero-login auto-renewing QR page `/pair/{token}` + `qr.png`), `request_pair_code` (8-character phone code alternative), `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact` (`@lid` phone & display name resolution), `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `mark_read`, `send_text_message` (with `reply_to_message_id`), `send_media_message` (`media_url` or `data_base64`, `as_voice_note`, `sticker`), `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, and (disabled unless `MCP_ALLOW_DESTRUCTIVE=true` + `confirm: true`) `logout_session` / `delete_session`.
 
 > **Using Grok Bot?** Import our official **[1-Click Grok Bot Template](https://x.ai/bot/Xe4LpCGaepuE-J2BYH363)** (or copy [`integrations/grok-bot/TEMPLATE.md`](integrations/grok-bot/TEMPLATE.md)) and follow the **[Grok Bot Integration Guide](docs/grok-bot.md)** — zero-login `/pair/{token}` QR pairing, direct `bearer_token` routine webhooks with `session.disconnected` alerts, `WEBHOOK_COALESCE_SECONDS=4` (global default `0` for zero-latency APIs; `4s` in Grok Bot kit to coalesce rapid client message bursts and preserve hourly routine quotas), HTTP `429 Retry-After`, automatic `@lid` history migration, and dynamic `RELAY_HOME` persistence.
 
@@ -95,7 +95,7 @@ Tools exposed: `list_sessions`, `create_session`, `create_pairing_link` (zero-lo
 
 ## Hardened Docker Compose
 
-Use the repository's [compose.yaml](compose.yaml) (`read_only: true`, `cap_drop: ALL`, `no-new-privileges:true`, non-root UID `10001`).
+Use the repository's [compose.yaml](compose.yaml) (`read_only: true`, `cap_drop: ALL`, `no-new-privileges:true`, non-root UID `10001`). It builds the image locally from the `Dockerfile` (tagged `softagon/relay:<version>`); to run the prebuilt Docker Hub image instead, replace the `build:` block with `image: softagon/relay:latest`. The port is published on host loopback only (`127.0.0.1:${HOST_PORT:-8080}:8080`); to expose it on a server, put a TLS reverse proxy in front of it or edit the `ports:` mapping deliberately.
 
 ```bash
 cp .env.example .env
@@ -105,10 +105,21 @@ docker compose up -d
 
 ---
 
+## Backups
+
+```bash
+docker exec softagon-relay softagon-relay backup /data/backups/manual
+docker cp softagon-relay:/data/backups/manual ./relay-backup
+```
+
+`backup [dir]` writes a WAL-safe snapshot of **both** `relay.db` and `whatsapp-sessions.db` (WhatsApp Web encryption keys, files created `0600`) into the directory (default `$DATA_DIR/backup-<timestamp>/`). Store the copy encrypted.
+
+---
+
 ## Frequently Asked Questions (FAQ)
 
 ### How much RAM does Softagon Relay use compared to Chromium-based WhatsApp gateways?
-Softagon Relay uses **~4–5 MiB RAM** at idle and **~38 MiB RAM** with an active WhatsApp WebSocket session in a **~55 MB** compressed Docker image, compared to 350–900+ MiB commonly required by headless Chromium/Puppeteer and Node.js stacks.
+Softagon Relay uses **~4–5 MiB RAM** at idle and **~32 MiB RAM** (31.7–32.1 MiB measured over 8 h) with an active WhatsApp WebSocket session in a **~55 MB** compressed Docker image, compared to 350–900+ MiB commonly required by headless Chromium/Puppeteer and Node.js stacks.
 
 ### Does Softagon Relay require PostgreSQL, Redis, RabbitMQ, or FFmpeg?
 No. Sessions, messages, webhook delivery retries, and MCP audit logs run on embedded **SQLite (WAL)**, and OGG/Opus voice-note decoding runs in pure Rust (`symphonia` + `rubato`) before local `whisper.cpp` transcription.
