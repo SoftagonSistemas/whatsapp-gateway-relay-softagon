@@ -105,11 +105,13 @@ Authorization: Bearer <RELAY_API_KEY>
 | `GET` / `POST` | `/v1/webhooks` | Senarai atau cipta langganan webhook |
 | `GET` / `PATCH` / `DELETE` | `/v1/webhooks/{id}` | Periksa, kemas kini, atau padam webhook |
 
+> Jadual ini menunjukkan titik akhir utama. Senarai lengkap (kenalan, kumpulan, reaksi, lokasi, media, metrik dan gandingan) terdapat dalam `/openapi.yaml` atau `/docs` pada instans anda, dan dalam [versi bahasa Inggeris](../en/README.md).
+
 ---
 
 ## 4. Webhook Bertandatangan (HMAC-SHA256)
 
-Acara: `session.status`, `message.received`, `message.sent`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`.
+Acara: `session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`.
 
 Pengepala pada setiap penghantaran (**at-least-once** dengan exponential backoff + jitter):
 - `X-Relay-Event-Id`: ID acara UUIDv7 stabil untuk penyahduplikasian
@@ -126,13 +128,13 @@ Pengepala pada setiap penghantaran (**at-least-once** dengan exponential backoff
 
 ---
 
-## 6. Pelayan MCP Setempat untuk Ejen AI (`v0.3.0`)
+## 6. Pelayan MCP Setempat untuk Ejen AI (`v0.3.0+`)
 
 Softagon Relay disertakan dengan **MCP Server (Model Context Protocol)** Rust natif dikuasakan oleh `rmcp`:
 
-- **STDIO (mod setempat lalai):** jalankan `softagon-relay mcp --stdio`. Semua log dihalakan ke `stderr` supaya `stdout` kekal bersih untuk JSON-RPC.
-- **Streamable HTTP:** jalankan `softagon-relay mcp --http` atau dayakan `MCP_HTTP_ENABLED=true` (ikat ke `127.0.0.1:8091/mcp`; dalam Docker tetapkan `MCP_HTTP_HOST=0.0.0.0` + `MCP_ALLOW_CONTAINER_BIND=true`).
-- **Alat (Tools):** `list_sessions`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `send_text_message`, serta `logout_session` / `delete_session` (**dinyahdayakan secara lalai** melainkan `MCP_ALLOW_DESTRUCTIVE=true` + `confirm: true`).
+- **STDIO (mod setempat lalai):** jalankan `softagon-relay mcp` (atau `softagon-relay mcp --stdio`). Semua log dihalakan ke `stderr` supaya `stdout` kekal bersih untuk JSON-RPC.
+- **Streamable HTTP:** jalankan `softagon-relay mcp --http` atau dayakan `MCP_HTTP_ENABLED=true` bersama `softagon-relay serve` — ikat ke `127.0.0.1:8091/mcp` secara lalai (dalam Docker di sebalik `-p 127.0.0.1:8091:8091`, tetapkan `MCP_HTTP_HOST=0.0.0.0` + `MCP_ALLOW_CONTAINER_BIND=true`), sentiasa menguatkuasakan pengesahan `Host`/`Origin` loopback dan `Authorization: Bearer <RELAY_API_KEY>`.
+- **Alat (Tools):** `list_sessions`, `create_session`, `create_pairing_link`, `request_pair_code`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `mark_read`, `send_text_message`, `send_media_message`, `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, serta `logout_session` / `delete_session` (**dinyahdayakan secara lalai** melainkan `MCP_ALLOW_DESTRUCTIVE=true` + `confirm: true`).
 - **Jejak audit:** setiap pemanggilan alat MCP direkodkan ke `mcp_audit_log` dalam SQLite.
 
 ```json
@@ -155,10 +157,12 @@ Softagon Relay disertakan dengan **MCP Server (Model Context Protocol)** Rust na
 }
 ```
 
-### 6.2 Grok Bot, Gandingan Tanpa Log Masuk & Ciri Ejen (`v0.3.8`)
+> Untuk STDIO **kendiri** (apabila tiada bekas `serve` sedang berjalan), tambah `"-e", "MCP_RESTORE_SESSIONS=true"` pada `args`. Jika bekas pelayan sedang berjalan, gunakan **Streamable HTTP** dalam bekas yang sama (`-p 127.0.0.1:8091:8091 -e MCP_HTTP_ENABLED=true -e MCP_HTTP_HOST=0.0.0.0 -e MCP_ALLOW_CONTAINER_BIND=true`).
+
+### 6.2 Grok Bot, Gandingan Tanpa Log Masuk & Ciri Ejen (`v0.3.8+`)
 
 - **Kit Sedia Guna Grok Bot:** import 1 klik dengan **[Tambah ke Grok Bot](https://x.ai/bot/Xe4LpCGaepuE-J2BYH363)** atau lihat [`docs/grok-bot.md`](../grok-bot.md) dan [`integrations/grok-bot/TEMPLATE.md`](../../integrations/grok-bot/TEMPLATE.md) untuk memasang binari asli di `/workspace/softagon-relay`.
-- **Pautan Gandingan Sementara (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (atau MCP `create_pairing_link`) membuka **Kod QR** terus tanpa log masuk atau mendedahkan `RELAY_API_KEY`, memperbaharui kitaran QR tamat tempoh secara automatik sehingga 10 minit, serta menyediakan `qr.png` dan **kod 8 digit** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
+- **Pautan Gandingan Sementara (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (atau MCP `create_pairing_link`) membuka **Kod QR** terus tanpa log masuk atau mendedahkan `RELAY_API_KEY`, memperbaharui kitaran QR tamat tempoh secara automatik sehingga 10 minit, serta menyediakan `qr.png` dan **kod 8 aksara** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Pengepala Tersuai:** hantarkan `bearer_token` atau `auth_header_name`/`auth_header_value` pada `POST`/`PATCH /v1/webhooks`. Respons `401`/`403` menghentikan cubaan semula serta-merta.
 - **Konteks Perbualan Lengkap:** merangkumi `sender_name`, `sender_phone` (termasuk resolusi `@lid`), balasan pasukan daripada telefon (`from_me: true`, `source: "device_sync"`), cap masa sebenar tanpa mencetuskan webhook bagi `is_history_sync`, serta mesej `sticker`, `reaction`, `location` dan `contact`.
 - **Alat MCP & Titik Akhir REST Lengkap (`v0.4.0`–`v0.4.6`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, direktori kenalan berterusan (`list_contacts`, `save_contact`, `sync_contacts` dengan penyegerakan automatik buku alamat telefon), `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, amaran `session.disconnected`, migrasi automatik sejarah `@lid`, fallback SQLite `quoted.text`, dan penggabungan mesej berturutan `WEBHOOK_COALESCE_SECONDS` (lalai global `0`; `4s` dalam kit Grok Bot).

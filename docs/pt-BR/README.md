@@ -105,11 +105,13 @@ Authorization: Bearer <RELAY_API_KEY>
 | `GET` / `POST` | `/v1/webhooks` | Listar ou criar webhook |
 | `GET` / `PATCH` / `DELETE` | `/v1/webhooks/{id}` | Inspecionar, atualizar ou remover webhook |
 
+> Esta tabela mostra os endpoints principais. A lista completa (contatos, grupos, reações, localização, mídia, métricas e pareamento) está em `/openapi.yaml` ou `/docs` na sua instância e na [versão em inglês](../en/README.md).
+
 ---
 
 ## 4. Webhooks Assinados (HMAC-SHA256)
 
-Eventos emitidos: `session.status`, `message.received`, `message.sent`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`.
+Eventos emitidos: `session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`.
 
 Cabeçalhos enviados em cada entrega (**at-least-once** com backoff exponencial + jitter):
 - `X-Relay-Event-Id`: ID único UUIDv7 para deduplicação
@@ -126,13 +128,13 @@ Cabeçalhos enviados em cada entrega (**at-least-once** com backoff exponencial 
 
 ---
 
-## 6. Servidor MCP Local para Agentes de IA (`v0.3.0`)
+## 6. Servidor MCP Local para Agentes de IA (`v0.3.0+`)
 
 O Softagon Relay inclui um **MCP Server (Model Context Protocol)** nativo em Rust (`rmcp`) conectado diretamente à camada interna `RelayService` (sem depender do HTTP REST):
 
 - **STDIO (padrão local):** execute `softagon-relay mcp` (ou `softagon-relay mcp --stdio`). Logs vão estritamente para `stderr`, mantendo `stdout` limpo para JSON-RPC.
 - **Streamable HTTP:** execute `softagon-relay mcp --http` ou ative `MCP_HTTP_ENABLED=true` junto com `softagon-relay serve` — escuta em `127.0.0.1:8091/mcp` por padrão (no Docker, atrás de `-p 127.0.0.1:8091:8091`, use `MCP_HTTP_HOST=0.0.0.0` + `MCP_ALLOW_CONTAINER_BIND=true`), sempre com validação de `Host`/`Origin` contra DNS rebinding e `Authorization: Bearer <RELAY_API_KEY>`.
-- **Ferramentas disponíveis:** `list_sessions`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `send_text_message`, e (desabilitadas por padrão) `logout_session` / `delete_session` (exigem `MCP_ALLOW_DESTRUCTIVE=true` e `confirm: true`).
+- **Ferramentas disponíveis:** `list_sessions`, `create_session`, `create_pairing_link`, `request_pair_code`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `mark_read`, `send_text_message`, `send_media_message`, `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, e (desabilitadas por padrão) `logout_session` / `delete_session` (exigem `MCP_ALLOW_DESTRUCTIVE=true` e `confirm: true`).
 - **Auditoria:** todas as chamadas MCP são gravadas em `mcp_audit_log` no SQLite.
 
 ```json
@@ -157,10 +159,10 @@ O Softagon Relay inclui um **MCP Server (Model Context Protocol)** nativo em Rus
 
 > Para uso **standalone** sem outro container `softagon-relay` rodando, adicione `"-e", "MCP_RESTORE_SESSIONS=true"` em `args`. Com o container principal rodando, prefira **Streamable HTTP** no mesmo container (`-p 127.0.0.1:8091:8091 -e MCP_HTTP_ENABLED=true -e MCP_HTTP_HOST=0.0.0.0 -e MCP_ALLOW_CONTAINER_BIND=true`).
 
-### 6.2 Grok Bot, Pareamento Sem Login e Recursos de Atendimento (`v0.3.8`)
+### 6.2 Grok Bot, Pareamento Sem Login e Recursos de Atendimento (`v0.3.8+`)
 
 - **Grok Bot (Template 1 clique + Guia):** importe direto com **[Adicionar ao Grok Bot](https://x.ai/bot/Xe4LpCGaepuE-J2BYH363)** ou veja [`docs/grok-bot.md`](../grok-bot.md) e [`integrations/grok-bot/TEMPLATE.md`](../../integrations/grok-bot/TEMPLATE.md) para instalar o binário nativo em `/workspace/softagon-relay`.
-- **Link temporário de pareamento (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (ou MCP `create_pairing_link`) abre o **QR Code** direto no navegador sem pedir `RELAY_API_KEY`, renova automaticamente ciclos expirados por até 10 min e oferece `qr.png` nativo e **código de 8 dígitos** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`) como alternativa.
+- **Link temporário de pareamento (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (ou MCP `create_pairing_link`) abre o **QR Code** direto no navegador sem pedir `RELAY_API_KEY`, renova automaticamente ciclos expirados por até 10 min e oferece `qr.png` nativo e **código de 8 caracteres** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`) como alternativa.
 - **Webhooks com autenticação Bearer ou cabeçalho customizado:** passe `bearer_token` ou `auth_header_name`/`auth_header_value` em `POST`/`PATCH /v1/webhooks` (sem precisar de proxy para rotinas do Grok Bot). Respostas `401`/`403` interrompem retentativas automaticamente.
 - **Contexto completo de atendimento:** webhooks e histórico incluem `sender_name` (nome no WhatsApp), `sender_phone` (resolvido inclusive para contatos `@lid`), mensagens enviadas pela equipe pelo celular (`from_me: true`, `source: "device_sync"`), timestamp real sem flood de `is_history_sync`, além de `sticker`, `reaction`, `location` e `contact`.
 - **Novas ferramentas MCP e endpoints REST (`v0.4.0`–`v0.4.6`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, agenda persistente de contatos (`list_contacts`, `save_contact`, `sync_contacts` com sync automático da agenda do aparelho), `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, download direto `GET /v1/media/{media_id}`, retenção `MEDIA_RETENTION_DAYS`, backup online `softagon-relay backup`, métricas Prometheus `GET /v1/metrics`, alertas `session.disconnected`, migração automática de histórico `@lid`, fallback SQLite para `quoted.text` e agrupamento de rajadas `WEBHOOK_COALESCE_SECONDS` (padrão global `0` para latência zero; `4s` no kit Grok Bot).

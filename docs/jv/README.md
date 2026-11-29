@@ -105,11 +105,13 @@ Authorization: Bearer <RELAY_API_KEY>
 | `GET` / `POST` | `/v1/webhooks` | Dhaptar utawa gawé langganan webhook |
 | `GET` / `PATCH` / `DELETE` | `/v1/webhooks/{id}` | Priksa, ubah, utawa busak webhook |
 
+> Tabel iki isine endpoint utama wae. Dhaftar lengkap (kontak, grup, réaksi, lokasi, média, métrik, lan pairing) ana ing `/openapi.yaml` utawa `/docs` ing instance sampeyan, lan ing [versi Inggris](../en/README.md).
+
 ---
 
 ## 4. Webhook Ditandatangani (HMAC-SHA256)
 
-Kedadéan: `session.status`, `message.received`, `message.sent`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`.
+Kedadéan: `session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`.
 
 Header ing saben pangiriman (**at-least-once** kanthi exponential backoff + jitter):
 - `X-Relay-Event-Id`: ID kedadéan UUIDv7 stabil kanggo déduplikasi
@@ -126,13 +128,13 @@ Header ing saben pangiriman (**at-least-once** kanthi exponential backoff + jitt
 
 ---
 
-## 6. Sèrver MCP Lokal kanggo Agèn AI (`v0.3.0`)
+## 6. Sèrver MCP Lokal kanggo Agèn AI (`v0.3.0+`)
 
 Softagon Relay nduwèni **MCP Server (Model Context Protocol)** Rust native nganggo `rmcp`:
 
-- **STDIO (mode lokal baku):** lakokaké `softagon-relay mcp --stdio`. Kabèh log diarahaké menyang `stderr` supaya `stdout` tetep resik kanggo JSON-RPC.
-- **Streamable HTTP:** lakokaké `softagon-relay mcp --http` utawa aktifaké `MCP_HTTP_ENABLED=true` (bind menyang `127.0.0.1:8091/mcp`; ing Docker atur `MCP_HTTP_HOST=0.0.0.0` + `MCP_ALLOW_CONTAINER_BIND=true`).
-- **Tools:** `list_sessions`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `send_text_message`, lan `logout_session` / `delete_session` (**nonaktif kanthi baku** kajaba `MCP_ALLOW_DESTRUCTIVE=true` + `confirm: true`).
+- **STDIO (mode lokal baku):** lakokaké `softagon-relay mcp` (utawa `softagon-relay mcp --stdio`). Kabèh log diarahaké menyang `stderr` supaya `stdout` tetep resik kanggo JSON-RPC.
+- **Streamable HTTP:** lakokaké `softagon-relay mcp --http` utawa aktifaké `MCP_HTTP_ENABLED=true` bareng `softagon-relay serve` — bind menyang `127.0.0.1:8091/mcp` kanthi baku (ing Docker ing mburi `-p 127.0.0.1:8091:8091`, atur `MCP_HTTP_HOST=0.0.0.0` + `MCP_ALLOW_CONTAINER_BIND=true`), tansah njaga validasi `Host`/`Origin` loopback lan `Authorization: Bearer <RELAY_API_KEY>`.
+- **Tools:** `list_sessions`, `create_session`, `create_pairing_link`, `request_pair_code`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `mark_read`, `send_text_message`, `send_media_message`, `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, lan `logout_session` / `delete_session` (**nonaktif kanthi baku** kajaba `MCP_ALLOW_DESTRUCTIVE=true` + `confirm: true`).
 - **Cathetan audit:** saben pangundang tool MCP dicathet menyang `mcp_audit_log` ing SQLite.
 
 ```json
@@ -155,10 +157,12 @@ Softagon Relay nduwèni **MCP Server (Model Context Protocol)** Rust native ngan
 }
 ```
 
-### 6.2 Grok Bot, Pairing Tanpa Login & Fitur Agèn (`v0.3.8`)
+> Kanggo STDIO **mandiri** (nalika ora ana container `serve` sing mlaku), tambahaké `"-e", "MCP_RESTORE_SESSIONS=true"` ing `args`. Yen container server lagi mlaku, gunakna **Streamable HTTP** ing container sing padha (`-p 127.0.0.1:8091:8091 -e MCP_HTTP_ENABLED=true -e MCP_HTTP_HOST=0.0.0.0 -e MCP_ALLOW_CONTAINER_BIND=true`).
+
+### 6.2 Grok Bot, Pairing Tanpa Login & Fitur Agèn (`v0.3.8+`)
 
 - **Kit Siap Anggo Grok Bot:** impor 1 klik nganggo **[Tambahaké menyang Grok Bot](https://x.ai/bot/Xe4LpCGaepuE-J2BYH363)** utawa deleng [`docs/grok-bot.md`](../grok-bot.md) lan [`integrations/grok-bot/TEMPLATE.md`](../../integrations/grok-bot/TEMPLATE.md) kanggo masang binèr lokal ing `/workspace/softagon-relay`.
-- **Link Pairing Sauntara (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (utawa MCP `create_pairing_link`) mbukak **QR Code** tanpa login `RELAY_API_KEY`, nganyari QR otomatis nganti 10 menit, sarta ana `qr.png` lan **kode 8 digit** (`POST /v1/sessions/{id}/pair-code`).
+- **Link Pairing Sauntara (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (utawa MCP `create_pairing_link`) mbukak **QR Code** tanpa login `RELAY_API_KEY`, nganyari QR otomatis nganti 10 menit, sarta ana `qr.png` lan **kode 8 karakter** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Header Kustom:** lebokake `bearer_token` utawa `auth_header_name`/`auth_header_value` ing `POST`/`PATCH /v1/webhooks`. Tanggepan `401`/`403` langsung mandheg nyoba manèh.
 - **Kontèks Obrolan Jangkep:** kalebu `sender_name`, `sender_phone` (kalebu résolusi `@lid`), wangsulan tim saka HP (`from_me: true`, `source: "device_sync"`), wektu asli tanpa micu webhook nalika `is_history_sync`, uga `sticker`, `reaction`, `location`, lan `contact`.
 - **Alat MCP & REST Lengkap (`v0.4.0`–`v0.4.6`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, buku kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` kanthi sinkronisasi otomatis buku kontak HP), `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, `softagon-relay backup`, métrik Prometheus `GET /v1/metrics`, kabar `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, lan nggabungaké pesen runtut `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` ing kit Grok Bot).
