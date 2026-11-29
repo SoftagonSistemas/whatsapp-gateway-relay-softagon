@@ -105,11 +105,13 @@ Authorization: Bearer <RELAY_API_KEY>
 | `GET` / `POST` | `/v1/webhooks` | Listar o crear webhooks |
 | `GET` / `PATCH` / `DELETE` | `/v1/webhooks/{id}` | Inspeccionar, actualizar o eliminar webhook |
 
+> Esta tabla muestra los endpoints principales. La lista completa (contactos, grupos, reacciones, ubicación, medios, métricas y vinculación) está en `/openapi.yaml` o `/docs` de tu instancia y en la [versión en inglés](../en/README.md).
+
 ---
 
 ## 4. Webhooks Firmados (HMAC-SHA256)
 
-Eventos: `session.status`, `message.received`, `message.sent`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`.
+Eventos: `session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`.
 
 Cabeceras en cada entrega (**at-least-once** con backoff exponencial + jitter):
 - `X-Relay-Event-Id`: ID único UUIDv7 para deduplicación
@@ -126,13 +128,13 @@ Cabeceras en cada entrega (**at-least-once** con backoff exponencial + jitter):
 
 ---
 
-## 6. Servidor MCP Local para Agentes de IA (`v0.3.0`)
+## 6. Servidor MCP Local para Agentes de IA (`v0.3.0+`)
 
 Softagon Relay incluye un **MCP Server (Model Context Protocol)** nativo en Rust (`rmcp`) conectado directamente a `RelayService` (sin depender del HTTP REST):
 
 - **STDIO (modo local predeterminado):** ejecuta `softagon-relay mcp` (o `softagon-relay mcp --stdio`). Los logs se envían a `stderr` para mantener `stdout` limpio para JSON-RPC.
 - **Streamable HTTP:** ejecuta `softagon-relay mcp --http` o activa `MCP_HTTP_ENABLED=true` junto con `softagon-relay serve` — escucha en `127.0.0.1:8091/mcp` por defecto (en Docker detrás de `-p 127.0.0.1:8091:8091`, usa `MCP_HTTP_HOST=0.0.0.0` + `MCP_ALLOW_CONTAINER_BIND=true`), siempre con validación de `Host`/`Origin` (anti-DNS rebinding) y `Authorization: Bearer <RELAY_API_KEY>`.
-- **Herramientas:** `list_sessions`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `send_text_message` y (deshabilitadas por defecto) `logout_session` / `delete_session` (`MCP_ALLOW_DESTRUCTIVE=true` y `confirm: true`).
+- **Herramientas:** `list_sessions`, `create_session`, `create_pairing_link`, `request_pair_code`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `mark_read`, `send_text_message`, `send_media_message`, `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message` y (deshabilitadas por defecto) `logout_session` / `delete_session` (`MCP_ALLOW_DESTRUCTIVE=true` y `confirm: true`).
 - **Auditoría:** cada invocación MCP se registra en `mcp_audit_log` en SQLite.
 
 ```json
@@ -157,10 +159,10 @@ Softagon Relay incluye un **MCP Server (Model Context Protocol)** nativo en Rust
 
 > Para uso **standalone** sin otro contenedor `softagon-relay` en ejecución, añade `"-e", "MCP_RESTORE_SESSIONS=true"` en `args`. Con el servidor principal activo, prefiere **Streamable HTTP** dentro del mismo contenedor (`-p 127.0.0.1:8091:8091 -e MCP_HTTP_ENABLED=true -e MCP_HTTP_HOST=0.0.0.0 -e MCP_ALLOW_CONTAINER_BIND=true`).
 
-### 6.2 Grok Bot, Vinculación sin Inicio de Sesión y Funciones para Agentes (`v0.3.8`)
+### 6.2 Grok Bot, Vinculación sin Inicio de Sesión y Funciones para Agentes (`v0.3.8+`)
 
 - **Kit listo para Grok Bot:** impórtalo en 1 clic con **[Añadir a Grok Bot](https://x.ai/bot/Xe4LpCGaepuE-J2BYH363)** o consulta [`docs/grok-bot.md`](../grok-bot.md) e [`integrations/grok-bot/TEMPLATE.md`](../../integrations/grok-bot/TEMPLATE.md) para instalar el binario nativo en `/workspace/softagon-relay`.
-- **Enlace temporal de vinculación (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (o MCP `create_pairing_link`) abre el **código QR** sin pedir `RELAY_API_KEY`, renueva automáticamente ciclos expirados hasta 10 minutos e incluye `qr.png` nativo y **código de 8 dígitos** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
+- **Enlace temporal de vinculación (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (o MCP `create_pairing_link`) abre el **código QR** sin pedir `RELAY_API_KEY`, renueva automáticamente ciclos expirados hasta 10 minutos e incluye `qr.png` nativo y **código de 8 caracteres** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhooks con Bearer o cabecera personalizada:** pasa `bearer_token` o `auth_header_name`/`auth_header_value` en `POST`/`PATCH /v1/webhooks` para conectar directo a rutinas sin proxy. Las respuestas `401`/`403` detienen los reintentos.
 - **Contexto completo de atención:** incluye `sender_name`, `sender_phone` (resuelto incluso para `@lid`), respuestas enviadas desde el móvil del equipo (`from_me: true`, `source: "device_sync"`), marca de tiempo real sin alertas por `is_history_sync`, además de `sticker`, `reaction`, `location` y `contact`.
 - **Herramientas MCP y endpoints REST completos (`v0.4.0`–`v0.4.6`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, directorio persistente de contactos (`list_contacts`, `save_contact`, `sync_contacts` con sincronización automática de la agenda del teléfono), `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, `softagon-relay backup`, métricas Prometheus `GET /v1/metrics`, alertas `session.disconnected`, migración automática de historial `@lid`, fallback SQLite para `quoted.text` y agrupación de ráfagas `WEBHOOK_COALESCE_SECONDS` (predeterminado global `0`; `4s` en el kit Grok Bot).

@@ -8,10 +8,10 @@
 
 | Grok Bot Concept | How Softagon Relay Adapts |
 |---|---|
-| **Computer & Apps** (`/workspace`) | Runs as a single native Rust binary (~38 MiB RAM) stored in `/workspace/softagon-relay/` — no Chromium, Node.js, PostgreSQL, or Redis. |
+| **Computer & Apps** (`/workspace`) | Runs as a single native Rust binary (~32 MiB RAM) stored in `/workspace/softagon-relay/` — no Chromium, Node.js, PostgreSQL, or Redis. |
 | **Zero-Login QR Pairing** | `create_pairing_link` (`POST /v1/sessions/{id}/pair-link`) opens `http://127.0.0.1:8080/pair/<token>` directly in Chrome **without asking for `RELAY_API_KEY`**. |
 | **10-Minute Auto-Renewing QR** | WhatsApp rotates QR tokens every ~20–60s. Our `/pair/<token>` page automatically renews expired QR cycles for up to **10 minutes** so you never hit a dead QR screen. |
-| **8-Digit Code Fallback** | If you don't have a camera handy, `/pair/<token>` and MCP `request_pair_code` also support WhatsApp's native 8-character phone pairing code. |
+| **8-Character Code Fallback** | If you don't have a camera handy, `/pair/<token>` and MCP `request_pair_code` also support WhatsApp's native 8-character phone pairing code. |
 | **Files & Results** | Download `qr.png` (`/pair/<token>/qr.png`) or save voice-note transcriptions and chat reports to `/workspace/softagon-relay/results/` for clean handoffs across bots. |
 | **Multi-Bot Shared Computer** | One `softagon-relay serve` process owns the WhatsApp WebSocket and SQLite DB; multiple Grok Bots connect safely via REST (`127.0.0.1:8080`) or MCP Streamable HTTP (`127.0.0.1:8091/mcp`). |
 | **Direct Routine Webhooks** | `POST /v1/webhooks` supports `bearer_token` (or custom auth headers) out of the box, emits `sender_name`, `sender_phone`, and `from_me` phone replies, suppresses history-sync floods, and stops retrying on `401`/`403`. |
