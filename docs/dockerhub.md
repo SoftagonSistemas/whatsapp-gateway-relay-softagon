@@ -49,7 +49,7 @@ Measured across **8 continuous hours** of real production traffic (**2026-11-27/
 ```yaml
 services:
   relay:
-    image: softagon/relay:0.4.6
+    image: softagon/relay:0.4.7
     container_name: softagon-relay
     restart: unless-stopped
     ports:
@@ -87,9 +87,9 @@ volumes:
 
 | Tag | Architecture | Description |
 |---|---|---|
-| `latest` | `linux/amd64` | Latest stable release (`0.4.6`) |
+| `latest` | `linux/amd64` | Latest stable release (`0.4.7`) |
 | `0.4` | `linux/amd64` | Latest `0.4.x` release |
-| `0.4.6` | `linux/amd64` | `malloc_trim` OS memory reclamation after Whisper transcription, `to` / `chat_jid` interchangeable aliases on message endpoints, WhatsApp formatting guidance in the Grok Bot template |
+| `0.4.7` | `linux/amd64` | `malloc_trim` OS memory reclamation after Whisper transcription, `to` / `chat_jid` interchangeable aliases on message endpoints, WhatsApp formatting guidance in the Grok Bot template |
 | `0.4.5` | `linux/amd64` | `softagon_relay_session_reconnects_total` metric, explicit media-retention cleanup logs |
 | `0.4.4` | `linux/amd64` | Fix `patch version mismatch` on `sync_contacts` for previously paired sessions |
 | `0.4.3` | `linux/amd64` | Automatic full address-book sync and contacts backfill for existing sessions, `POST /v1/sessions/{id}/contacts/sync` + MCP `sync_contacts` |

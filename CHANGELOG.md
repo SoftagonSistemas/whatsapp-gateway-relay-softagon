@@ -6,7 +6,7 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
-## [Unreleased]
+## [0.4.7] — 2026-11-29
 
 ### Fixed
 - **`softagon-relay backup` now backs up the WhatsApp session database too:** the command writes a consistent `VACUUM INTO` snapshot of both `relay.db` and `whatsapp-sessions.db` (WhatsApp Web encryption keys) into a **directory** (default `$DATA_DIR/backup-<timestamp>/`, created with `0700`; files `0600`). If `whatsapp-sessions.db` does not exist yet it is skipped with a message. **Behavior change:** the argument is now an output directory; passing an existing file or a `*.db` path is rejected with an explanatory error (previously it was the `relay.db` output file, and `whatsapp-sessions.db` was never copied). Covered by new integration tests in `tests/storage_tests.rs`.
