@@ -47,7 +47,7 @@ fn parse_cli_mode() -> anyhow::Result<RunMode> {
         }
         Some("--help" | "-h" | "help") => {
             eprintln!(
-                "Softagon Relay v{}\n\nUSAGE:\n  softagon-relay [serve]          Run REST API + Web Console (and optional MCP HTTP if MCP_HTTP_ENABLED=true)\n  softagon-relay mcp [--stdio]    Run local MCP server over STDIO (default local mode)\n  softagon-relay mcp --http       Run local MCP Streamable HTTP server on 127.0.0.1\n  softagon-relay backup [path]    Create a hot SQLite online backup of relay.db (WAL-safe)\n  softagon-relay --version        Print version information",
+                "Softagon Relay v{}\n\nUSAGE:\n  softagon-relay [serve]          Run REST API + Web Console (and optional MCP HTTP if MCP_HTTP_ENABLED=true)\n  softagon-relay mcp [--stdio]    Run local MCP server over STDIO (default local mode)\n  softagon-relay mcp --http       Run local MCP Streamable HTTP server on 127.0.0.1\n  softagon-relay backup [dir]     Create a hot SQLite online backup of relay.db and whatsapp-sessions.db into a directory (WAL-safe)\n  softagon-relay --version        Print version information",
                 env!("CARGO_PKG_VERSION")
             );
             std::process::exit(0);
@@ -84,22 +84,24 @@ async fn main() -> anyhow::Result<()> {
     let db = Database::connect(&config.sqlite).await?;
 
     if let RunMode::Backup(dest_opt) = mode {
-        let dest = dest_opt.unwrap_or_else(|| {
+        let dest_dir = dest_opt.map(std::path::PathBuf::from).unwrap_or_else(|| {
             let ts = chrono::Utc::now().format("%Y%m%d-%H%M%S");
-            config
-                .data_dir
-                .join(format!("relay-backup-{ts}.db"))
-                .to_string_lossy()
-                .to_string()
+            config.data_dir.join(format!("backup-{ts}"))
         });
-        if std::path::Path::new(&dest).exists() {
-            let _ = std::fs::remove_file(&dest);
+        let report = softagon_relay::storage::backup::backup_databases(
+            db.pool(),
+            &config.sqlite.whatsapp_database_path,
+            &dest_dir,
+        )
+        .await?;
+        println!("Backup created in {}", dest_dir.display());
+        println!("  relay.db               -> {}", report.relay.display());
+        match report.whatsapp {
+            Some(path) => println!("  whatsapp-sessions.db   -> {}", path.display()),
+            None => println!(
+                "  whatsapp-sessions.db   -> skipped (file not found; no session paired yet)"
+            ),
         }
-        sqlx::query("VACUUM INTO ?1")
-            .bind(&dest)
-            .execute(db.pool())
-            .await?;
-        println!("Backup created at {dest}");
         return Ok(());
     }
     let media: Arc<dyn MediaStorage> =

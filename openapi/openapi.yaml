@@ -1108,6 +1108,9 @@ components:
               - message.transcription.failed
               - group.updated
               - chat.presence
+              - session.disconnected
+              - message.edited
+              - message.revoked
         enabled:
           type: boolean
           default: true
@@ -1192,6 +1195,9 @@ components:
             - message.transcription.failed
             - group.updated
             - chat.presence
+            - session.disconnected
+            - message.edited
+            - message.revoked
         session_id:
           type: string
         timestamp:
