@@ -288,7 +288,20 @@
       "Disambungkan · 6281234567890@s.whatsapp.net",
       "Peserta ditambah ke kumpulan",
       "Giliran penuh · cubaan semula dijadualkan"
-    ]
+    ],
+    "evDesc": {
+      "session_status": "Status sambungan sesi berubah",
+      "session_disconnected": "Sesi terputus atau dilog keluar (termasuk requires_reauth)",
+      "message_received": "Mesej masuk diterima",
+      "message_sent": "Mesej keluar dihantar",
+      "message_edited": "Satu mesej telah disunting",
+      "message_revoked": "Satu mesej dipadam untuk semua orang",
+      "message_ack": "Pengesahan penghantaran atau bacaan bagi mesej yang dihantar",
+      "message_transcription_completed": "Transkripsi nota suara selesai",
+      "message_transcription_failed": "Transkripsi nota suara gagal",
+      "group_updated": "Maklumat atau ahli kumpulan berubah",
+      "chat_presence": "Kenalan sedang menaip, merakam atau dalam talian"
+    }
   },
   "login": {
     "h1": "Log masuk ke Relay",

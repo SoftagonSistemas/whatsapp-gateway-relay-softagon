@@ -288,7 +288,20 @@
       "Nyambung · 6281234567890@s.whatsapp.net",
       "Pamilon ditambahkeun ka grup",
       "Antrian pinuh · dijadwalkeun deui"
-    ]
+    ],
+    "evDesc": {
+      "session_status": "Status sambungan sési robih",
+      "session_disconnected": "Sési pegat atawa kaluar (kaasup requires_reauth)",
+      "message_received": "Pesen asup katampi",
+      "message_sent": "Pesen kaluar kakirim",
+      "message_edited": "Aya pesen nu diédit",
+      "message_revoked": "Aya pesen nu dihapus pikeun sadayana",
+      "message_ack": "Tanda kakirim atawa kabaca pikeun pesen nu dikirim",
+      "message_transcription_completed": "Transkripsi pesen sora réngsé",
+      "message_transcription_failed": "Transkripsi pesen sora gagal",
+      "group_updated": "Inpo atawa anggota grup robih",
+      "chat_presence": "Kontak keur ngetik, ngarékam, atawa online"
+    }
   },
   "login": {
     "h1": "Asup ka Relay",

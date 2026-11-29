@@ -288,7 +288,20 @@
       "Conectada · 5511999990001@s.whatsapp.net",
       "Participante adicionado ao grupo",
       "Fila cheia · nova tentativa agendada"
-    ]
+    ],
+    "evDesc": {
+      "session_status": "O status de conexão da sessão mudou",
+      "session_disconnected": "Sessão desconectada ou deslogada (inclui requires_reauth)",
+      "message_received": "Mensagem recebida",
+      "message_sent": "Mensagem enviada",
+      "message_edited": "Uma mensagem foi editada",
+      "message_revoked": "Uma mensagem foi apagada para todos",
+      "message_ack": "Confirmação de entrega ou leitura de uma mensagem enviada",
+      "message_transcription_completed": "Transcrição de áudio concluída",
+      "message_transcription_failed": "Falha na transcrição de áudio",
+      "group_updated": "Dados ou participantes do grupo mudaram",
+      "chat_presence": "Contato digitando, gravando ou online"
+    }
   },
   "login": {
     "h1": "Entrar no Relay",

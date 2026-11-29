@@ -7,15 +7,24 @@ import TopBar from '../components/TopBar.vue';
 import { useApi, type WebhookRecord } from '../composables/useApi';
 import { useSessions } from '../composables/useSessions';
 
+// Keep in sync with `ALL_EVENT_TYPES` in src/core/events/mod.rs (and the webhook enums in openapi/openapi.yaml).
 const ALL_EVENTS = [
   'session.status',
+  'session.disconnected',
   'message.received',
   'message.sent',
+  'message.edited',
+  'message.revoked',
   'message.ack',
   'message.transcription.completed',
   'message.transcription.failed',
   'group.updated',
+  'chat.presence',
 ] as const;
+
+function eventDesc(ev: string): string {
+  return t(`events.evDesc.${ev.replace(/\./g, '_')}`);
+}
 
 const route = useRoute();
 const { t } = useI18n();
@@ -194,6 +203,7 @@ onMounted(() => {
         type="button"
         class="chip mono"
         :class="{ active: selectedEventFilter === ev }"
+        :title="eventDesc(ev)"
         @click="selectedEventFilter = ev"
       >
         {{ ev }}
@@ -311,6 +321,7 @@ onMounted(() => {
               type="button"
               class="chip mono"
               :class="{ active: formEvents.includes(ev) }"
+              :title="eventDesc(ev)"
               @click="toggleEventChoice(ev)"
             >
               {{ ev }}
