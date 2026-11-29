@@ -288,7 +288,20 @@
       "Nyambung · 6281234567890@s.whatsapp.net",
       "Anggota ditambahin ke grup",
       "Antrean penuh · dijadwalin ulang"
-    ]
+    ],
+    "evDesc": {
+      "session_status": "Status koneksi sesi berubah",
+      "session_disconnected": "Sesi putus atawa udeh logout (termasuk requires_reauth)",
+      "message_received": "Pesen masuk nyampe",
+      "message_sent": "Pesen keluar udeh dikirim",
+      "message_edited": "Ada pesen nyang diedit",
+      "message_revoked": "Ada pesen nyang dihapus buat semua orang",
+      "message_ack": "Tanda nyampe atawa kebaca buat pesen nyang dikirim",
+      "message_transcription_completed": "Transkripsi pesen suara kelar",
+      "message_transcription_failed": "Transkripsi pesen suara gagal",
+      "group_updated": "Info atawa anggota grup berubah",
+      "chat_presence": "Kontak lagi ngetik, ngerekam, atawa online"
+    }
   },
   "login": {
     "h1": "Masuk ke Relay",

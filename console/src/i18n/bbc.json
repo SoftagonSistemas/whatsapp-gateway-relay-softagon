@@ -288,7 +288,20 @@
       "Terhubung · 6281234567890@s.whatsapp.net",
       "Anggota ditambahon tu grup",
       "Antrean gok · dijadwalhon muse"
-    ]
+    ],
+    "evDesc": {
+      "session_status": "Status koneksi sesi marubah",
+      "session_disconnected": "Sesi mulak manang logout (dohot requires_reauth)",
+      "message_received": "Tona na masuk diterima",
+      "message_sent": "Tona na lao dipaima",
+      "message_edited": "Adong tona na diedit",
+      "message_revoked": "Adong tona na dihapus tu sude jolma",
+      "message_ack": "Tanda sampe manang dibaca ni tona na dipaima",
+      "message_transcription_completed": "Transkripsi tona soara dung sae",
+      "message_transcription_failed": "Transkripsi tona soara gagal",
+      "group_updated": "Info manang pangisi ni grup marubah",
+      "chat_presence": "Kontak mangkatik, mangrekam, manang online"
+    }
   },
   "login": {
     "h1": "Masuk tu Relay",

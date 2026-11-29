@@ -288,7 +288,20 @@
       "Connected · 5511999990001@s.whatsapp.net",
       "Participant added to group",
       "Queue full · retry scheduled"
-    ]
+    ],
+    "evDesc": {
+      "session_status": "Session connection status changed",
+      "session_disconnected": "Session disconnected or logged out (includes requires_reauth)",
+      "message_received": "Inbound message received",
+      "message_sent": "Outbound message sent",
+      "message_edited": "A message was edited",
+      "message_revoked": "A message was deleted for everyone",
+      "message_ack": "Delivery or read receipt for a sent message",
+      "message_transcription_completed": "Voice-note transcription finished",
+      "message_transcription_failed": "Voice-note transcription failed",
+      "group_updated": "Group details or participants changed",
+      "chat_presence": "Contact is typing, recording or online"
+    }
   },
   "login": {
     "h1": "Sign in to Relay",
