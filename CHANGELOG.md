@@ -6,6 +6,20 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [0.4.8] — 2026-11-30
+
+### Fixed — Grok Bot reliability
+- **Pairing links survive restarts & hardened headers:** `/pair/{token}` links are now persisted in `relay.db` (migration `0006_pairing_links.sql`, **SHA-256 of the token only**, same TTL, expired rows pruned on write) and served with `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: frame-ancestors 'none'`. A Grok Bot computer that hibernates and has Relay restarted by the watchdog routine no longer breaks a QR scan in progress, and a link created by `mcp --stdio` can be served by `serve` sharing the same `relay.db`.
+- **Webhook custom auth headers are validated up front:** `auth_header_name`/`auth_header_value` must be valid HTTP tokens; reserved names (`X-Relay-*`, `Host`, `Content-Type`, `Content-Length`, `Transfer-Encoding`, `Connection`, `User-Agent`) are rejected with `400` on create/update instead of silently failing every delivery or duplicating the signature header. `Authorization` (`bearer_token`, Grok Bot Routines) keeps working. The dispatcher also skips invalid legacy values with a warning.
+- **Webhook `User-Agent`** now reports the real version (`softagon-relay/<version>`) instead of `0.1`.
+- **`SQLITE_BUSY_TIMEOUT_MS` default** is `15000`, matching the enforced minimum (docs and `.env.example` updated).
+
+### Build & CI
+- **Reproducible console build:** the `Dockerfile` frontend stage uses `node:22-alpine` + `npm ci` against the committed `package-lock.json` (the previous `bun install --frozen-lockfile || bun install` fallback silently ignored the lockfile).
+- **GitHub Actions CI** (`.github/workflows/ci.yml`) mirrors the pre-push hook plus `npm audit --omit=dev` and `cargo audit`, with cache and cancel-in-progress (free on standard runners for public repos).
+
+---
+
 ## [0.4.7] — 2026-11-29
 
 ### Fixed

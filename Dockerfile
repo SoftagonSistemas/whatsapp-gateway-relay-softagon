@@ -1,12 +1,13 @@
 # syntax=docker/dockerfile:1.7
 
-FROM oven/bun:1-alpine AS frontend
+FROM node:22-alpine AS frontend
 
 WORKDIR /app/console
-COPY console/package.json console/package-lock.json* ./
-RUN bun install --frozen-lockfile || bun install
+# Reproducible install: fail the build if package-lock.json is out of sync.
+COPY console/package.json console/package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY console ./
-RUN bun run build
+RUN npm run build
 
 FROM rust:1.94-bookworm AS builder
 
@@ -30,7 +31,7 @@ RUN cargo build --release --features whisper
 
 FROM debian:bookworm-slim AS runtime
 
-ARG VERSION=0.4.7
+ARG VERSION=0.4.8
 ARG REVISION=dev
 ARG CREATED=unknown
 

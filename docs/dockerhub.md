@@ -49,7 +49,7 @@ Measured across **8 continuous hours** of real production traffic (**2026-11-27/
 ```yaml
 services:
   relay:
-    image: softagon/relay:0.4.7
+    image: softagon/relay:0.4.8
     container_name: softagon-relay
     restart: unless-stopped
     ports:
@@ -87,9 +87,10 @@ volumes:
 
 | Tag | Architecture | Description |
 |---|---|---|
-| `latest` | `linux/amd64` | Latest stable release (`0.4.7`) |
+| `latest` | `linux/amd64` | Latest stable release (`0.4.8`) |
 | `0.4` | `linux/amd64` | Latest `0.4.x` release |
-| `0.4.7` | `linux/amd64` | `malloc_trim` OS memory reclamation after Whisper transcription, `to` / `chat_jid` interchangeable aliases on message endpoints, WhatsApp formatting guidance in the Grok Bot template |
+| `0.4.8` | `linux/amd64` | Persistent `/pair/{token}` links across restarts (SHA-256 hash only + security headers), upfront webhook custom auth header validation, real `User-Agent` version, `SQLITE_BUSY_TIMEOUT_MS=15000` default, reproducible `npm ci` Docker build & GitHub Actions CI |
+| `0.4.7` | `linux/amd64` | Dual-database `softagon-relay backup` (`relay.db` + `whatsapp-sessions.db`), all 11 webhook events in Console & OpenAPI, loopback `compose.yaml`, `malloc_trim` Whisper memory reclamation & `to`/`chat_jid` aliases |
 | `0.4.5` | `linux/amd64` | `softagon_relay_session_reconnects_total` metric, explicit media-retention cleanup logs |
 | `0.4.4` | `linux/amd64` | Fix `patch version mismatch` on `sync_contacts` for previously paired sessions |
 | `0.4.3` | `linux/amd64` | Automatic full address-book sync and contacts backfill for existing sessions, `POST /v1/sessions/{id}/contacts/sync` + MCP `sync_contacts` |
@@ -165,7 +166,7 @@ All `/v1/*` routes except `GET /v1/health` require `Authorization: Bearer <RELAY
 | `DOCS_ENABLED` / `DOCS_PUBLIC` | `true` / `false` | Controls `/docs`, `/openapi.json`, and `/openapi.yaml` availability & auth |
 | `MEDIA_MAX_UPLOAD_BYTES` | `26214400` | Max upload size (25 MiB) |
 | `SESSION_RATE_LIMIT_PER_MINUTE` | `60` | Per-session outbound message rate limit |
-| `SQLITE_JOURNAL_MODE` / `SQLITE_BUSY_TIMEOUT_MS` | `wal` / `5000` | SQLite WAL & lock timeout (use local disk, not NFS) |
+| `SQLITE_JOURNAL_MODE` / `SQLITE_BUSY_TIMEOUT_MS` | `wal` / `15000` | SQLite WAL & lock timeout (minimum 15000) (use local disk, not NFS) |
 | `MEDIA_STORAGE` | `local` | `local` (`/data/media`) or `s3` (AWS S3, Cloudflare R2, MinIO) |
 | `S3_ENDPOINT_URL`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PREFIX` | `auto`, `softagon-relay/` | S3-compatible object storage settings (used when `MEDIA_STORAGE=s3`) |
 | `TRANSCRIPTION_ENABLED` / `TRANSCRIPTION_MODEL` / `TRANSCRIPTION_LANGUAGE` | `true` / `base` / `auto` | Offline Whisper transcription settings (`tiny`, `base`, `small`, `medium`, `large`) |
