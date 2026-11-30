@@ -296,12 +296,12 @@ pub async fn pair_reconnect(
         return Ok(Json(serde_json::json!({ "status": "connected" })));
     }
     match state.pairing_links.try_mark_reconnect(&token).await {
-        Ok(true) => {
+        Some(true) => {
             let _ = state.sessions.reconnect_session(&link.session_id).await?;
             Ok(Json(serde_json::json!({ "status": "reconnecting" })))
         }
-        Ok(false) => Ok(Json(serde_json::json!({ "status": "cooldown" }))),
-        Err(()) => Err(ApiError::NotFound(
+        Some(false) => Ok(Json(serde_json::json!({ "status": "cooldown" }))),
+        None => Err(ApiError::NotFound(
             "pairing link is invalid or expired".into(),
         )),
     }

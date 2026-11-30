@@ -241,8 +241,8 @@ async fn pairing_links_survive_restart_and_store_only_token_hash() {
         .await
         .expect("link survives");
     assert_eq!(found.session_id, "sess_pair");
-    assert_eq!(restarted.try_mark_reconnect(&link.token).await, Ok(true));
-    assert_eq!(restarted.try_mark_reconnect(&link.token).await, Ok(false));
+    assert_eq!(restarted.try_mark_reconnect(&link.token).await, Some(true));
+    assert_eq!(restarted.try_mark_reconnect(&link.token).await, Some(false));
     assert!(restarted.get_valid("not-a-token").await.is_none());
 
     // Invalidation (e.g. after connect) removes it everywhere.

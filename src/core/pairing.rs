@@ -145,29 +145,25 @@ impl PairingLinkStore {
     }
 
     /// Checks and records a reconnect attempt for this pairing token.
-    /// Returns `Ok(true)` if allowed, `Ok(false)` if still within cooldown,
-    /// or `Err(())` if token is missing/expired.
-    pub async fn try_mark_reconnect(&self, token: &str) -> Result<bool, ()> {
+    /// Returns `Some(true)` if allowed, `Some(false)` if still within cooldown,
+    /// or `None` if token is missing/expired.
+    pub async fn try_mark_reconnect(&self, token: &str) -> Option<bool> {
         // Make sure a persisted link is cached before mutating cooldown state.
-        if self.get_valid(token).await.is_none() {
-            return Err(());
-        }
+        self.get_valid(token).await?;
         let now = Utc::now();
         let mut guard = self.inner.write().await;
-        let Some(rec) = guard.get_mut(token) else {
-            return Err(());
-        };
+        let rec = guard.get_mut(token)?;
         if rec.expires_at <= now {
             guard.remove(token);
-            return Err(());
+            return None;
         }
         if let Some(last) = rec.last_reconnect_at
             && (now - last).num_seconds() < PAIR_LINK_RECONNECT_COOLDOWN_SECONDS
         {
-            return Ok(false);
+            return Some(false);
         }
         rec.last_reconnect_at = Some(now);
-        Ok(true)
+        Some(true)
     }
 
     pub async fn invalidate(&self, token: &str) {
