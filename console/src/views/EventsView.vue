@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Check, Copy, Plus, Trash2, Webhook, X } from 'lucide-vue-next';
 import TopBar from '../components/TopBar.vue';
+import { translateApiError } from '../i18n';
 import { useApi, type WebhookRecord } from '../composables/useApi';
 import { useSessions } from '../composables/useSessions';
 
@@ -68,7 +69,7 @@ async function loadWebhooks() {
     const res = await api.listWebhooks();
     webhooks.value = res.webhooks ?? [];
   } catch (err) {
-    errorMsg.value = err instanceof Error ? err.message : 'Failed to load webhooks';
+    errorMsg.value = translateApiError(err, t, 'errors.webhooksLoad');
   } finally {
     loading.value = false;
   }
@@ -106,7 +107,7 @@ async function submitWebhook() {
     showCreate.value = false;
     await loadWebhooks();
   } catch (err) {
-    errorMsg.value = err instanceof Error ? err.message : 'Failed to create webhook';
+    errorMsg.value = translateApiError(err, t, 'errors.webhooksCreate');
   } finally {
     creating.value = false;
   }
@@ -118,7 +119,7 @@ async function toggleEnabled(w: WebhookRecord) {
     const idx = webhooks.value.findIndex((x) => x.id === w.id);
     if (idx !== -1) webhooks.value[idx] = updated;
   } catch (err) {
-    errorMsg.value = err instanceof Error ? err.message : 'Failed to update webhook';
+    errorMsg.value = translateApiError(err, t, 'errors.webhooksUpdate');
   }
 }
 
@@ -128,7 +129,7 @@ async function removeWebhook(w: WebhookRecord) {
     await api.deleteWebhook(w.id);
     webhooks.value = webhooks.value.filter((x) => x.id !== w.id);
   } catch (err) {
-    errorMsg.value = err instanceof Error ? err.message : 'Failed to delete webhook';
+    errorMsg.value = translateApiError(err, t, 'errors.webhooksDelete');
   }
 }
 

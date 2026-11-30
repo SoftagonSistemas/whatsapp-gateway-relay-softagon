@@ -27,6 +27,7 @@ const { clearApiKey } = useAuth();
 const { health, healthOnline, fetchHealth } = useSessions();
 
 const themeLabel = computed(() => (isDark.value ? t('common.toLight') : t('common.toDark')));
+const displayVersion = computed(() => health.value?.version || APP_VERSION);
 
 const healthPillText = computed(() => {
   if (healthOnline.value === false) return 'offline';
@@ -63,7 +64,7 @@ onMounted(() => {
       />
       <span aria-hidden="true" class="brand-sep"></span>
       <span class="brand-name">Relay</span>
-      <span class="brand-ver hide-sm mono">v{{ APP_VERSION }}</span>
+      <span class="brand-ver mono">v{{ displayVersion }}</span>
     </router-link>
 
     <button

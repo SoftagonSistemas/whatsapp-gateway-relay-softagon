@@ -141,7 +141,10 @@
         "b": "código de 8 caracteres",
         "c": " que ves aquí."
       }
-    ]
+    ],
+    "renewing": "Renovando código QR…",
+    "generatingCode": "Generando código…",
+    "errorPair": "No se pudo vincular con WhatsApp. Haz clic en \"Nuevo QR\" para intentarlo de nuevo."
   },
   "connectMobile": {
     "backAria": "Volver y editar el número",
@@ -253,8 +256,11 @@
       "connecting": "Conectando",
       "pairing_required": "Requiere vinculación",
       "qr_ready": "QR listo",
-      "logged_out": "Sesión cerrada"
-    }
+      "logged_out": "Sesión cerrada",
+      "created": "Creada",
+      "error": "Error"
+    },
+    "aDelete": "Eliminar sesión"
   },
   "events": {
     "title": "Eventos",
@@ -360,5 +366,32 @@
       "422": "Cuerpo inválido",
       "2xx": "Tu servidor confirma la recepción"
     }
+  },
+  "errors": {
+    "notConnected": "WhatsApp aún se está conectando al servidor. Espera unos segundos e inténtalo de nuevo.",
+    "pairCodeRateLimited": "WhatsApp limitó temporalmente la generación de códigos para este número. Espera unos minutos o usa el código QR.",
+    "pairCodeAlreadyActive": "Ya existe un código de vinculación activo. Espera a que expire o genera un nuevo QR.",
+    "pairCodeFailed": "No se pudo generar el código de conexión. Espera unos segundos e inténtalo de nuevo.",
+    "alreadyConnected": "Esta sesión ya está conectada a WhatsApp.",
+    "sessionNotFound": "Sesión no encontrada.",
+    "invalidPhone": "Ingresa el número con código de país y área (8 a 15 dígitos, ej.: 5511999990001).",
+    "logoutBeforeDelete": "Desconecta la sesión antes de eliminarla.",
+    "sessionLoggedOut": "Sesión desconectada por WhatsApp. Reconecta antes de continuar.",
+    "accountRestricted": "WhatsApp aplicó una restricción temporal a esta cuenta. Revisa la app en tu teléfono.",
+    "clientOutdated": "La versión del protocolo de WhatsApp necesita actualizarse. Contacta a soporte.",
+    "pairFailed": "No se pudo completar la vinculación. Genera un nuevo código QR e inténtalo de nuevo.",
+    "rateLimited": "Demasiadas solicitudes seguidas. Espera un momento e inténtalo de nuevo.",
+    "network": "No se pudo comunicar con el servidor. Revisa tu conexión.",
+    "createSession": "No se pudo crear la sesión. Inténtalo de nuevo.",
+    "pollStatus": "No se pudo consultar el estado de la sesión.",
+    "reconnect": "No se pudo reconectar la sesión. Inténtalo de nuevo.",
+    "loadSession": "No se pudieron cargar los datos de la sesión.",
+    "deleteSession": "No se pudo eliminar la sesión.",
+    "sendFailed": "No se pudo enviar el mensaje.",
+    "webhooksLoad": "No se pudieron cargar los webhooks.",
+    "webhooksCreate": "No se pudo crear el webhook.",
+    "webhooksUpdate": "No se pudo actualizar el webhook.",
+    "webhooksDelete": "No se pudo eliminar el webhook.",
+    "generic": "Ocurrió un error inesperado. Inténtalo de nuevo."
   }
 }

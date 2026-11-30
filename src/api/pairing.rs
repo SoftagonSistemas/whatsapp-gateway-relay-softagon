@@ -408,7 +408,7 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
 <body>
   <main class="card">
     <div class="top">
-      <div class="brand">Softagon Relay · {session_name}</div>
+      <div class="brand">Softagon Relay <span style="opacity:.7;font-weight:600;font-size:12px">v{version}</span> · {session_name}</div>
       <span id="status-pill" class="pill">Waiting for scan</span>
     </div>
 
@@ -462,7 +462,7 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
       </section>
     </div>
 
-    <div id="t-foot" class="foot">Scoped temporary link · No API key exposed · Auto-expires after pairing</div>
+    <div class="foot"><span id="t-foot">Scoped temporary link · No API key exposed · Auto-expires after pairing</span> · <span style="font-family:ui-monospace,monospace">v{version}</span></div>
   </main>
 
   <script>
@@ -485,6 +485,11 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
         getCode: 'Get 8-Digit Code', copyCode: 'Copy Code', copied: 'Copied!',
         codeSteps: ['Open <strong>WhatsApp → Linked devices → Link a device</strong>.', 'Tap <strong>Link with phone number instead</strong>.', 'Type the 8-character code shown above.'],
         foot: 'Scoped temporary link · No API key exposed · Auto-expires after pairing',
+        errNotConnected: 'WhatsApp is still connecting to the server. Wait a few seconds and try again.',
+        errRateLimited: 'WhatsApp temporarily rate-limited code generation for this number. Wait a few minutes or use the QR code.',
+        errAlreadyConnected: 'This session is already connected to WhatsApp.',
+        errInvalidPhone: 'Enter the phone number with country and area code (8 to 15 digits).',
+        errGeneric: 'Could not generate the pairing code. Please try again in a few seconds.',
       }},
       pt: {{
         waiting: 'Aguardando leitura', connected: 'Conectado', expired: 'Link expirado',
@@ -503,6 +508,11 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
         getCode: 'Gerar código de 8 dígitos', copyCode: 'Copiar código', copied: 'Copiado!',
         codeSteps: ['Abra <strong>WhatsApp → Aparelhos conectados → Conectar aparelho</strong>.', 'Toque em <strong>Conectar com número de telefone</strong>.', 'Digite o código de 8 caracteres exibido acima.'],
         foot: 'Link temporário restrito · Nenhuma chave exposta · Expira ao conectar',
+        errNotConnected: 'O WhatsApp ainda está conectando ao servidor. Aguarde alguns segundos e tente novamente.',
+        errRateLimited: 'O WhatsApp limitou temporariamente a geração de códigos para este número. Aguarde alguns minutos ou use o QR Code.',
+        errAlreadyConnected: 'Esta sessão já está conectada ao WhatsApp.',
+        errInvalidPhone: 'Digite o número com DDI e DDD (8 a 15 dígitos, ex.: 5511999990001).',
+        errGeneric: 'Não foi possível gerar o código de conexão. Tente novamente em alguns segundos.',
       }},
       es: {{
         waiting: 'Esperando escaneo', connected: 'Conectado', expired: 'Enlace expirado',
@@ -521,6 +531,11 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
         getCode: 'Obtener código de 8 dígitos', copyCode: 'Copiar código', copied: '¡Copiado!',
         codeSteps: ['Abre <strong>WhatsApp → Dispositivos vinculados → Vincular dispositivo</strong>.', 'Toca <strong>Vincular con el número de teléfono</strong>.', 'Escribe el código de 8 caracteres mostrado arriba.'],
         foot: 'Enlace temporal limitado · Sin clave API expuesta · Expira al conectar',
+        errNotConnected: 'WhatsApp aún se está conectando al servidor. Espera unos segundos e inténtalo de nuevo.',
+        errRateLimited: 'WhatsApp limitó temporalmente la generación de códigos para este número. Espera unos minutos o usa el código QR.',
+        errAlreadyConnected: 'Esta sesión ya está conectada a WhatsApp.',
+        errInvalidPhone: 'Ingresa el número con código de país y área (8 a 15 dígitos).',
+        errGeneric: 'No se pudo generar el código de conexión. Inténtalo de nuevo en unos segundos.',
       }},
       fr: {{
         waiting: 'En attente de scan', connected: 'Connecté', expired: 'Lien expiré',
@@ -539,6 +554,11 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
         getCode: 'Obtenir le code à 8 chiffres', copyCode: 'Copier le code', copied: 'Copié !',
         codeSteps: ['Ouvrez <strong>WhatsApp → Appareils connectés → Connecter un appareil</strong>.', 'Touchez <strong>Connecter avec le numéro de téléphone</strong>.', 'Saisissez le code à 8 caractères affiché ci-dessus.'],
         foot: 'Lien temporaire restreint · Aucune clé API exposée · Expire après connexion',
+        errNotConnected: 'WhatsApp est encore en cours de connexion au serveur. Patientez quelques secondes et réessayez.',
+        errRateLimited: 'WhatsApp a temporairement limité les codes pour ce numéro. Patientez quelques minutes ou utilisez le QR Code.',
+        errAlreadyConnected: 'Cette session est déjà connectée à WhatsApp.',
+        errInvalidPhone: 'Saisissez le numéro avec l’indicatif pays (8 à 15 chiffres).',
+        errGeneric: 'Impossible de générer le code de connexion. Réessayez dans quelques secondes.',
       }},
       id: {{
         waiting: 'Menunggu pemindaian', connected: 'Terhubung', expired: 'Tautan kedaluwarsa',
@@ -557,6 +577,11 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
         getCode: 'Dapatkan Kode 8 Digit', copyCode: 'Salin Kode', copied: 'Tersalin!',
         codeSteps: ['Buka <strong>WhatsApp → Perangkat tertaut → Tautkan perangkat</strong>.', 'Ketuk <strong>Tautkan dengan nomor telepon</strong>.', 'Masukkan kode 8 karakter di atas.'],
         foot: 'Tautan sementara · Tanpa kunci API · Otomatis kedaluwarsa setelah terhubung',
+        errNotConnected: 'WhatsApp masih menghubungkan ke server. Tunggu beberapa detik lalu coba lagi.',
+        errRateLimited: 'WhatsApp sementara membatasi pembuatan kode untuk nomor ini. Tunggu beberapa menit atau gunakan kode QR.',
+        errAlreadyConnected: 'Sesi ini sudah terhubung ke WhatsApp.',
+        errInvalidPhone: 'Masukkan nomor dengan kode negara (8 sampai 15 digit).',
+        errGeneric: 'Gagal membuat kode koneksi. Coba lagi dalam beberapa detik.',
       }},
       ms: {{
         waiting: 'Menunggu imbasan', connected: 'Disambungkan', expired: 'Pautan tamat tempoh',
@@ -575,6 +600,11 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
         getCode: 'Dapatkan Kod 8 Digit', copyCode: 'Salin Kod', copied: 'Disalin!',
         codeSteps: ['Buka <strong>WhatsApp → Peranti dipautkan → Pautkan peranti</strong>.', 'Ketik <strong>Pautkan dengan nombor telefon</strong>.', 'Masukkan kod 8 aksara yang dipaparkan di atas.'],
         foot: 'Pautan sementara terhad · Tiada kunci API didedahkan · Tamat selepas bersambung',
+        errNotConnected: 'WhatsApp masih menyambung ke pelayan. Tunggu beberapa saat dan cuba lagi.',
+        errRateLimited: 'WhatsApp mengehadkan sementara penjanaan kod untuk nombor ini. Tunggu beberapa minit atau guna kod QR.',
+        errAlreadyConnected: 'Sesi ini sudah disambungkan ke WhatsApp.',
+        errInvalidPhone: 'Masukkan nombor dengan kod negara (8 hingga 15 digit).',
+        errGeneric: 'Tidak dapat menjana kod sambungan. Cuba lagi dalam beberapa saat.',
       }},
     }};
 
@@ -625,6 +655,15 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
       setTimeout(poll, 900);
     }}
 
+    function localizeError(raw) {{
+      const msg = String(raw || '').toLowerCase();
+      if (msg.includes('not connected') || msg.includes('timeout') || msg.includes('socket')) return T.errNotConnected;
+      if (msg.includes('bad-request') || msg.includes('rate') || msg.includes('429') || msg.includes('throttl')) return T.errRateLimited;
+      if (msg.includes('already connected')) return T.errAlreadyConnected;
+      if (msg.includes('phone_number') || msg.includes('phone number')) return T.errInvalidPhone;
+      return T.errGeneric;
+    }}
+
     async function requestCode(ev) {{
       ev.preventDefault();
       const errEl = document.getElementById('code-error');
@@ -643,7 +682,7 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
         document.getElementById('code-value').textContent = data.formatted_code;
         document.getElementById('code-result').classList.remove('hide');
       }} catch (e) {{
-        errEl.textContent = e.message;
+        errEl.textContent = localizeError(e && e.message);
         errEl.classList.remove('hide');
       }} finally {{
         btn.disabled = false;
@@ -693,7 +732,11 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
             const secs = Math.max(0, Math.round((new Date(st.qr_expires_at).getTime() - Date.now()) / 1000));
             document.getElementById('qr-timer').textContent = secs > 0 ? T.autoIn.replace('{{s}}', String(secs)) : T.autoNow;
           }}
-        }} else if ((st.status === 'disconnected' || st.status === 'logged_out' || st.status_reason === 'qr_expired') && !autoReconnectInFlight) {{
+        }} else if (
+          st.status_reason !== 'account_restricted' &&
+          (st.status === 'disconnected' || st.status === 'logged_out' || st.status === 'error' || st.status_reason === 'qr_expired') &&
+          !autoReconnectInFlight
+        ) {{
           autoReconnectInFlight = true;
           document.getElementById('qr-timer').textContent = T.renewing;
           try {{
@@ -710,6 +753,7 @@ fn build_pair_page_html(token: &str, session_name: &str) -> String {
   </script>
 </body>
 </html>"#,
+        version = env!("CARGO_PKG_VERSION"),
         session_name = session_name,
         token_json = serde_json::to_string(token).unwrap_or_else(|_| "\"\"".to_string()),
     )

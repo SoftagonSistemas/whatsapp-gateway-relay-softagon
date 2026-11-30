@@ -141,7 +141,10 @@
         "b": "code à 8 caractères",
         "c": " affiché ici."
       }
-    ]
+    ],
+    "renewing": "Renouvellement du QR Code…",
+    "generatingCode": "Génération du code…",
+    "errorPair": "Impossible de jumeler avec WhatsApp. Cliquez sur « Nouveau QR » pour réessayer."
   },
   "connectMobile": {
     "backAria": "Revenir et modifier le numéro",
@@ -253,8 +256,11 @@
       "connecting": "Connexion",
       "pairing_required": "Appairage requis",
       "qr_ready": "QR prêt",
-      "logged_out": "Déconnectée"
-    }
+      "logged_out": "Déconnectée",
+      "created": "Créée",
+      "error": "Erreur"
+    },
+    "aDelete": "Supprimer la session"
   },
   "events": {
     "title": "Événements",
@@ -360,5 +366,32 @@
       "422": "Corps invalide",
       "2xx": "Votre serveur accuse réception"
     }
+  },
+  "errors": {
+    "notConnected": "WhatsApp est encore en cours de connexion au serveur. Patientez quelques secondes et réessayez.",
+    "pairCodeRateLimited": "WhatsApp a temporairement limité la génération de codes pour ce numéro. Patientez quelques minutes ou utilisez le QR Code.",
+    "pairCodeAlreadyActive": "Un code de jumelage est déjà actif. Attendez son expiration ou générez un nouveau QR.",
+    "pairCodeFailed": "Impossible de générer le code de connexion. Patientez quelques secondes et réessayez.",
+    "alreadyConnected": "Cette session est déjà connectée à WhatsApp.",
+    "sessionNotFound": "Session introuvable.",
+    "invalidPhone": "Saisissez le numéro avec l’indicatif pays (8 à 15 chiffres, ex. 5511999990001).",
+    "logoutBeforeDelete": "Déconnectez la session avant de la supprimer.",
+    "sessionLoggedOut": "Session déconnectée par WhatsApp. Reconnectez-la avant de continuer.",
+    "accountRestricted": "WhatsApp a appliqué une restriction temporaire à ce compte. Vérifiez l’application sur votre téléphone.",
+    "clientOutdated": "La version du protocole WhatsApp doit être mise à jour. Contactez le support.",
+    "pairFailed": "Le jumelage a échoué. Générez un nouveau QR Code et réessayez.",
+    "rateLimited": "Trop de requêtes. Patientez un instant et réessayez.",
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion.",
+    "createSession": "Impossible de créer la session. Veuillez réessayer.",
+    "pollStatus": "Impossible de vérifier l’état de la session.",
+    "reconnect": "Impossible de reconnecter la session. Veuillez réessayer.",
+    "loadSession": "Impossible de charger les détails de la session.",
+    "deleteSession": "Impossible de supprimer la session.",
+    "sendFailed": "Impossible d’envoyer le message.",
+    "webhooksLoad": "Impossible de charger les webhooks.",
+    "webhooksCreate": "Impossible de créer le webhook.",
+    "webhooksUpdate": "Impossible de mettre à jour le webhook.",
+    "webhooksDelete": "Impossible de supprimer le webhook.",
+    "generic": "Une erreur inattendue s’est produite. Veuillez réessayer."
   }
 }

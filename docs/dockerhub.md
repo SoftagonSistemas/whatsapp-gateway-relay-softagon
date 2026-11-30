@@ -49,7 +49,7 @@ Measured across **8 continuous hours** of real production traffic (**2026-11-27/
 ```yaml
 services:
   relay:
-    image: softagon/relay:0.4.8
+    image: softagon/relay:0.4.9
     container_name: softagon-relay
     restart: unless-stopped
     ports:
@@ -87,8 +87,9 @@ volumes:
 
 | Tag | Architecture | Description |
 |---|---|---|
-| `latest` | `linux/amd64` | Latest stable release (`0.4.8`) |
+| `latest` | `linux/amd64` | Latest stable release (`0.4.9`) |
 | `0.4` | `linux/amd64` | Latest `0.4.x` release |
+| `0.4.9` | `linux/amd64` | Reliable QR & 8-character pair-code linking (wait for Noise socket, evict expired/disconnected QR cache, zombie-bot guard & auto-retry), localized protocol errors in all 10 Console languages + `/pair/{token}`, and live `v0.4.9` version badge across `/v1/health`, TopBar (mobile + desktop), footer & pairing screens |
 | `0.4.8` | `linux/amd64` | Persistent `/pair/{token}` links across restarts (SHA-256 hash only + security headers), upfront webhook custom auth header validation, real `User-Agent` version, `SQLITE_BUSY_TIMEOUT_MS=15000` default, reproducible `npm ci` Docker build & GitHub Actions CI |
 | `0.4.7` | `linux/amd64` | Dual-database `softagon-relay backup` (`relay.db` + `whatsapp-sessions.db`), all 11 webhook events in Console & OpenAPI, loopback `compose.yaml`, `malloc_trim` Whisper memory reclamation & `to`/`chat_jid` aliases |
 | `0.4.5` | `linux/amd64` | `softagon_relay_session_reconnects_total` metric, explicit media-retention cleanup logs |

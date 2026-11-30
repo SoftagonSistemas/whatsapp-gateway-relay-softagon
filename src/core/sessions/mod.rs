@@ -226,11 +226,29 @@ impl SessionManager {
     }
 
     pub async fn get_qr(&self, session_id: &str) -> Result<Option<QrPayload>, SessionError> {
-        let _ = self.get_session(session_id).await?;
-        if let Ok(Some(qr)) = self.engine.get_qr(session_id).await {
-            return Ok(Some(qr));
+        let rec = self.get_session(session_id).await?;
+        let now = chrono::Utc::now();
+        match self.engine.get_qr(session_id).await {
+            Ok(Some(qr)) if qr.expires_at > now => Ok(Some(qr)),
+            Ok(_) => {
+                // Engine knows this session has no active (or non-expired) QR; drop any stale cache entry.
+                self.qr_cache.write().await.remove(session_id);
+                Ok(None)
+            }
+            Err(_) => {
+                if rec.status == SessionConnectionState::PairingRequired.as_str() {
+                    Ok(self
+                        .qr_cache
+                        .read()
+                        .await
+                        .get(session_id)
+                        .filter(|q| q.expires_at > now)
+                        .cloned())
+                } else {
+                    Ok(None)
+                }
+            }
         }
-        Ok(self.qr_cache.read().await.get(session_id).cloned())
     }
 
     pub async fn request_pair_code(
@@ -256,17 +274,60 @@ impl SessionManager {
                 "session is already connected".into(),
             ));
         }
-        // Ensure session socket is running before requesting pair code
-        if self.engine.get_status(session_id).await.is_err()
+        // Ensure session socket is running (and clear revoked/broken credentials if logged out or failed unpaired)
+        let needs_start = self.engine.get_status(session_id).await.is_err()
+            || live_status == SessionConnectionState::Created.as_str()
             || live_status == SessionConnectionState::Disconnected.as_str()
             || live_status == SessionConnectionState::LoggedOut.as_str()
-        {
+            || live_status == SessionConnectionState::Error.as_str();
+        let should_wipe = rec.status == SessionConnectionState::LoggedOut.as_str()
+            || live_status == SessionConnectionState::LoggedOut.as_str()
+            || (live_status == SessionConnectionState::Error.as_str() && rec.jid.is_none());
+        if needs_start {
+            let _ = self.engine.stop_session(session_id).await;
+            if should_wipe {
+                let _ = self.engine.delete_session_data(session_id).await;
+            }
+            self.qr_cache.write().await.remove(session_id);
+            let _ = self
+                .db
+                .update_session_status(
+                    session_id,
+                    SessionConnectionState::Connecting.as_str(),
+                    None,
+                    None,
+                    None,
+                )
+                .await;
             self.engine
                 .start_session(session_id, self.event_tx.clone())
                 .await?;
         }
-        let payload = self.engine.request_pair_code(session_id, &digits).await?;
-        Ok(payload)
+        match self.engine.request_pair_code(session_id, &digits).await {
+            Ok(payload) => Ok(payload),
+            Err(err) if !needs_start && is_transient_disconnect_error(&err) => {
+                // Socket died right before pair-code request; restart once cleanly and retry.
+                warn!(session_id = %session_id, error = %err, "pair code hit dead socket; restarting session and retrying once");
+                let _ = self.engine.stop_session(session_id).await;
+                self.qr_cache.write().await.remove(session_id);
+                let _ = self
+                    .db
+                    .update_session_status(
+                        session_id,
+                        SessionConnectionState::Connecting.as_str(),
+                        None,
+                        None,
+                        None,
+                    )
+                    .await;
+                self.engine
+                    .start_session(session_id, self.event_tx.clone())
+                    .await?;
+                let payload = self.engine.request_pair_code(session_id, &digits).await?;
+                Ok(payload)
+            }
+            Err(err) => Err(err.into()),
+        }
     }
 
     pub async fn get_pair_code(
@@ -294,11 +355,12 @@ impl SessionManager {
 
     pub async fn reconnect_session(&self, session_id: &str) -> Result<SessionRecord, SessionError> {
         let (rec, live_status) = self.get_status(session_id).await?;
-        let was_logged_out = rec.status == SessionConnectionState::LoggedOut.as_str()
-            || live_status == SessionConnectionState::LoggedOut.as_str();
+        let should_wipe = rec.status == SessionConnectionState::LoggedOut.as_str()
+            || live_status == SessionConnectionState::LoggedOut.as_str()
+            || (live_status == SessionConnectionState::Error.as_str() && rec.jid.is_none());
         let _ = self.engine.stop_session(session_id).await;
-        if was_logged_out {
-            // Clear revoked WhatsApp credentials so re-pairing generates a fresh QR code
+        if should_wipe {
+            // Clear revoked or partially-paired WhatsApp credentials so re-pairing generates fresh keys
             let _ = self.engine.delete_session_data(session_id).await;
         }
         self.qr_cache.write().await.remove(session_id);
@@ -1246,9 +1308,13 @@ impl SessionManager {
                 jid,
                 reason,
             } => {
-                if status == SessionConnectionState::Connected
-                    || status == SessionConnectionState::LoggedOut
-                {
+                if matches!(
+                    status,
+                    SessionConnectionState::Connected
+                        | SessionConnectionState::LoggedOut
+                        | SessionConnectionState::Disconnected
+                        | SessionConnectionState::Error
+                ) {
                     self.qr_cache.write().await.remove(&session_id);
                 }
                 if let Err(err) = self
@@ -1757,6 +1823,14 @@ impl SessionManager {
                 }
             }
         }
+    }
+}
+
+fn is_transient_disconnect_error(err: &EngineError) -> bool {
+    match err {
+        EngineError::NotConnected(_) => true,
+        EngineError::Protocol(msg) => msg.to_ascii_lowercase().contains("not connected"),
+        _ => false,
     }
 }
 

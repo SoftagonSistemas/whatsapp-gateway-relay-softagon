@@ -6,7 +6,7 @@ import { Eye, EyeOff, Info, KeyRound, Moon, Sun } from 'lucide-vue-next';
 import lockupDark from '../assets/softagon-lockup-dark.png';
 import lockupLight from '../assets/softagon-lockup-light.png';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
-import { APP_VERSION } from '../i18n';
+import { APP_VERSION, translateApiError } from '../i18n';
 import { useTheme } from '../composables/useTheme';
 import { useAuth } from '../composables/useAuth';
 import { ApiError, useApi } from '../composables/useApi';
@@ -18,7 +18,8 @@ const { t, locale } = useI18n();
 const { isDark, toggleTheme } = useTheme();
 const { setApiKey } = useAuth();
 const api = useApi();
-const { healthOnline, fetchHealth } = useSessions();
+const { health, healthOnline, fetchHealth } = useSessions();
+const displayVersion = computed(() => health.value?.version || APP_VERSION);
 
 const key = ref('');
 const show = ref(false);
@@ -56,7 +57,7 @@ async function onSubmit() {
     if (err instanceof ApiError && err.status === 401) {
       errorMsg.value = t('login.helpErr');
     } else {
-      errorMsg.value = err instanceof Error ? err.message : 'Network error';
+      errorMsg.value = translateApiError(err, t, 'errors.network');
     }
     keyInput.value?.focus();
   } finally {
@@ -98,7 +99,7 @@ onMounted(() => {
       <section aria-labelledby="lg-h" class="login-card">
         <form class="login-form pad-sm" @submit.prevent="onSubmit">
           <div class="login-head">
-            <span class="badge-pill cyan">Relay · v{{ APP_VERSION }}</span>
+            <span class="badge-pill cyan">Relay · v{{ displayVersion }}</span>
             <h1 id="lg-h" class="login-h1">{{ t('login.h1') }}</h1>
             <p class="login-sub">{{ t('login.sub') }}</p>
           </div>

@@ -6,6 +6,20 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [0.4.9] — 2026-11-30
+
+### Fixed — QR & 8-Character Pair-Code Reliability
+- **Eliminate `client is not connected` race on pair-code requests:** `WhatsAppRustEngine::request_pair_code` now waits for the underlying Noise WebSocket (`client.wait_for_socket(20s)`) before issuing the pair-code IQ, cancels superseded codes when the phone number changes, and `SessionManager::request_pair_code` wipes revoked/broken unpaired credentials and performs one clean restart-and-retry if the socket dropped right before the request.
+- **Stop serving stale/expired QR codes after disconnect:** `qr_cache` is now cleared on `Disconnected` and `Error` transitions (not only `Connected`/`LoggedOut`), `get_qr` never falls back to stale cache entries when the engine reports no active QR or when `expires_at` has passed, and `ConnectView` clears expired QRs immediately and auto-renews `disconnected`/`logged_out`/`error` sessions cleanly.
+- **Handle WhatsApp connection & pairing error events + zombie-bot detection:** `whatsapp_rust_adapter` now handles `Event::PairError`, `Event::PairingCodeError`, `Event::ClientOutdated`, `Event::TemporaryBan`, `Event::ConnectFailure`, and `PairingQrCodesExhausted { disconnected }`, and watches `BotHandle` exit so dead sessions never remain stuck in `connecting`.
+- **Higher QR error correction (`EcLevel::Q`)** on `/v1/sessions/{id}/qr.svg` to keep QR scans reliable with the centered brand icon.
+
+### Improved — Localized Errors & Visible Version for Support
+- **Localized API & protocol errors across all 10 Console languages + `/pair/{token}`:** added `translateApiError` in the Web Console (`pt-BR`, `en`, `es`, `fr`, `id`, `ms`, `bew`, `su`, `jv`, `bbc`) and `localizeError` on the public pairing page so protocol/backend errors (e.g. `client is not connected`, pair-code rate limits, invalid phone, already connected) are shown in the user's language instead of raw English. Also replaced hardcoded `"Excluir sessão"` labels in `SessionView` with `session.aDelete`.
+- **Version exposed everywhere for support:** `GET /v1/health` now returns `"version"`, TopBar displays `v0.4.9` on mobile and desktop (removed `hide-sm`), and the version is shown in the global Console footer, `ConnectView` card footer, and `/pair/{token}` header/footer.
+
+---
+
 ## [0.4.8] — 2026-11-30
 
 ### Fixed — Grok Bot reliability

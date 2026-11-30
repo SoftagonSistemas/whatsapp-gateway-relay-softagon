@@ -1,6 +1,7 @@
 import { useAuth } from './useAuth';
 
 export interface HealthResponse {
+  version?: string;
   status: string;
   database: string;
   media_storage: string;

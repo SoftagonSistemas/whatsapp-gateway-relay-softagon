@@ -8,6 +8,7 @@ use crate::api::AppState;
 
 #[derive(Debug, Serialize)]
 pub struct HealthResponse {
+    pub version: &'static str,
     pub status: &'static str,
     pub database: &'static str,
     pub media_storage: &'static str,
@@ -37,6 +38,7 @@ pub async fn health(State(state): State<AppState>) -> (StatusCode, Json<HealthRe
     (
         status,
         Json(HealthResponse {
+            version: env!("CARGO_PKG_VERSION"),
             status: if db_ok { "ok" } else { "degraded" },
             database: if db_ok { "ok" } else { "error" },
             media_storage: state.media.backend_name(),

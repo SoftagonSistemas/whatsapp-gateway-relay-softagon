@@ -116,7 +116,7 @@ pub async fn get_qr_svg(
             "no active QR code for this session (already connected or expired)".into(),
         ));
     };
-    let code = QrCode::new(qr.code.as_bytes())
+    let code = QrCode::with_error_correction_level(qr.code.as_bytes(), qrcode::EcLevel::Q)
         .map_err(|e| ApiError::Internal(format!("qr render error: {e}")))?;
     let svg_str = code
         .render::<svg::Color>()

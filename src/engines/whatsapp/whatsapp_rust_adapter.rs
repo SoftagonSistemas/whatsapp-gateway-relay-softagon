@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::str::FromStr;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use async_trait::async_trait;
 use bytes::Bytes;
@@ -23,11 +24,28 @@ use super::{
     format_pair_code,
 };
 
+#[derive(Clone)]
+struct CachedPairCode {
+    phone_number: String,
+    payload: PairCodePayload,
+}
+
 struct ActiveSession {
-    handle: BotHandle,
+    client: Arc<whatsapp_rust::Client>,
     status: Arc<RwLock<SessionConnectionState>>,
     qr: Arc<RwLock<Option<QrPayload>>>,
-    pair_code: Arc<RwLock<Option<PairCodePayload>>>,
+    pair_code: Arc<RwLock<Option<CachedPairCode>>>,
+    finished: Arc<AtomicBool>,
+    done_rx: tokio::sync::Mutex<Option<tokio::sync::oneshot::Receiver<()>>>,
+}
+
+impl ActiveSession {
+    async fn shutdown(self) {
+        self.client.disconnect().await;
+        if let Some(rx) = self.done_rx.into_inner() {
+            let _ = tokio::time::timeout(std::time::Duration::from_secs(5), rx).await;
+        }
+    }
 }
 
 pub struct WhatsAppRustEngine {
@@ -76,7 +94,7 @@ impl WhatsAppRustEngine {
         if *active.status.read().await != SessionConnectionState::Connected {
             return Err(EngineError::NotConnected(session_id.to_string()));
         }
-        Ok(active.handle.client())
+        Ok(active.client.clone())
     }
 }
 
@@ -178,15 +196,17 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             let mut guard = self.sessions.write().await;
             if let Some(existing) = guard.get(session_id) {
                 let st = *existing.status.read().await;
-                if st == SessionConnectionState::Connected
-                    || st == SessionConnectionState::PairingRequired
-                    || st == SessionConnectionState::Connecting
+                let is_dead = existing.finished.load(Ordering::Acquire);
+                if !is_dead
+                    && (st == SessionConnectionState::Connected
+                        || st == SessionConnectionState::PairingRequired
+                        || st == SessionConnectionState::Connecting)
                 {
                     return Ok(());
                 }
             }
             if let Some(old) = guard.remove(session_id) {
-                old.handle.shutdown().await;
+                old.shutdown().await;
             }
         }
 
@@ -197,7 +217,7 @@ impl WhatsAppEngine for WhatsAppRustEngine {
 
         let status_cell = Arc::new(RwLock::new(SessionConnectionState::Connecting));
         let qr_cell = Arc::new(RwLock::new(None::<QrPayload>));
-        let pair_code_cell = Arc::new(RwLock::new(None::<PairCodePayload>));
+        let pair_code_cell = Arc::new(RwLock::new(None::<CachedPairCode>));
 
         let sid_ev = session_id.to_string();
         let tx_ev = event_tx.clone();
@@ -227,16 +247,52 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             .map_err(|e| EngineError::Protocol(format!("failed to build whatsapp bot: {e}")))?;
 
         let handle = bot.spawn();
+        let client = handle.client();
+        let finished = Arc::new(AtomicBool::new(false));
+        let (done_tx, done_rx) = tokio::sync::oneshot::channel();
+        {
+            let sid_watch = session_id.to_string();
+            let tx_watch = event_tx.clone();
+            let status_watch = status_cell.clone();
+            let qr_watch = qr_cell.clone();
+            let pair_watch = pair_code_cell.clone();
+            let finished_watch = finished.clone();
+            tokio::spawn(async move {
+                handle.await;
+                finished_watch.store(true, Ordering::Release);
+                let prev = *status_watch.read().await;
+                if matches!(
+                    prev,
+                    SessionConnectionState::Connecting | SessionConnectionState::PairingRequired
+                ) {
+                    *status_watch.write().await = SessionConnectionState::Disconnected;
+                    *qr_watch.write().await = None;
+                    *pair_watch.write().await = None;
+                    let _ = tx_watch
+                        .send(EngineEvent::StatusChanged {
+                            session_id: sid_watch,
+                            status: SessionConnectionState::Disconnected,
+                            phone_number: None,
+                            jid: None,
+                            reason: Some("disconnected".into()),
+                        })
+                        .await;
+                }
+                let _ = done_tx.send(());
+            });
+        }
         info!(session_id = %session_id, "started whatsapp-rust session");
 
         let mut guard = self.sessions.write().await;
         guard.insert(
             session_id.to_string(),
             ActiveSession {
-                handle,
+                client,
                 status: status_cell,
                 qr: qr_cell,
                 pair_code: pair_code_cell,
+                finished,
+                done_rx: tokio::sync::Mutex::new(Some(done_rx)),
             },
         );
 
@@ -250,7 +306,7 @@ impl WhatsAppEngine for WhatsAppRustEngine {
         };
         if let Some(active) = removed {
             *active.status.write().await = SessionConnectionState::Disconnected;
-            active.handle.shutdown().await;
+            active.shutdown().await;
         }
         Ok(())
     }
@@ -263,11 +319,11 @@ impl WhatsAppEngine for WhatsAppRustEngine {
         let Some(active) = removed else {
             return Err(EngineError::SessionNotFound(session_id.to_string()));
         };
-        let client = active.handle.client();
+        let client = active.client.clone();
         client.logout().await;
         *active.status.write().await = SessionConnectionState::LoggedOut;
         *active.qr.write().await = None;
-        active.handle.shutdown().await;
+        active.shutdown().await;
         Ok(())
     }
 
@@ -294,7 +350,12 @@ impl WhatsAppEngine for WhatsAppRustEngine {
         let Some(active) = guard.get(session_id) else {
             return Err(EngineError::SessionNotFound(session_id.to_string()));
         };
-        let qr = active.qr.read().await.clone();
+        let qr = active
+            .qr
+            .read()
+            .await
+            .clone()
+            .filter(|q| q.expires_at > Utc::now());
         Ok(qr)
     }
 
@@ -303,33 +364,54 @@ impl WhatsAppEngine for WhatsAppRustEngine {
         session_id: &str,
         phone_number: &str,
     ) -> Result<PairCodePayload, EngineError> {
-        let (client, pair_code_cell) = {
-            let guard = self.sessions.read().await;
-            let Some(active) = guard.get(session_id) else {
-                return Err(EngineError::SessionNotFound(session_id.to_string()));
-            };
-            if *active.status.read().await == SessionConnectionState::Connected {
-                return Err(EngineError::Protocol("session is already connected".into()));
-            }
-            if let Some(existing) = active
-                .pair_code
-                .read()
-                .await
-                .clone()
-                .filter(|p| p.expires_at > Utc::now())
-            {
-                return Ok(existing);
-            }
-            (active.handle.client(), active.pair_code.clone())
-        };
-
         let digits: String = phone_number
             .chars()
             .filter(|c| c.is_ascii_digit())
             .collect();
+
+        let (client, pair_code_cell, had_other_phone) = {
+            let guard = self.sessions.read().await;
+            let Some(active) = guard.get(session_id) else {
+                return Err(EngineError::SessionNotFound(session_id.to_string()));
+            };
+            if active.finished.load(Ordering::Acquire) {
+                return Err(EngineError::NotConnected(session_id.to_string()));
+            }
+            if *active.status.read().await == SessionConnectionState::Connected {
+                return Err(EngineError::Protocol("session is already connected".into()));
+            }
+            let cached = active.pair_code.read().await.clone();
+            if let Some(existing) = cached
+                .as_ref()
+                .filter(|c| c.payload.expires_at > Utc::now() && c.phone_number == digits)
+            {
+                return Ok(existing.payload.clone());
+            }
+            let had_other = cached.is_some_and(|c| c.payload.expires_at > Utc::now());
+            (active.client.clone(), active.pair_code.clone(), had_other)
+        };
+
+        // Wait for the underlying WhatsApp Noise WebSocket to finish connecting before
+        // sending the pair-code IQ (avoids racing `Bot::spawn()` / reconnect handshakes).
+        if !client.is_connected() {
+            client
+                .wait_for_socket(std::time::Duration::from_secs(20))
+                .await
+                .map_err(|e| {
+                    EngineError::Protocol(format!(
+                        "pair code request failed: client is not connected ({e})"
+                    ))
+                })?;
+        }
+
+        if had_other_phone {
+            client.cancel_pair_code().await;
+            *pair_code_cell.write().await = None;
+        }
+
         let code = client
             .pair_with_code(PairCodeOptions {
-                phone_number: digits,
+                phone_number: digits.clone(),
                 ..Default::default()
             })
             .await
@@ -340,7 +422,10 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             code,
             expires_at: Utc::now() + Duration::seconds(180),
         };
-        *pair_code_cell.write().await = Some(payload.clone());
+        *pair_code_cell.write().await = Some(CachedPairCode {
+            phone_number: digits,
+            payload: payload.clone(),
+        });
         Ok(payload)
     }
 
@@ -357,7 +442,8 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             .read()
             .await
             .clone()
-            .filter(|p| p.expires_at > Utc::now());
+            .filter(|c| c.payload.expires_at > Utc::now())
+            .map(|c| c.payload);
         Ok(current)
     }
 
@@ -374,7 +460,7 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             if *active.status.read().await != SessionConnectionState::Connected {
                 return Err(EngineError::NotConnected(session_id.to_string()));
             }
-            active.handle.client()
+            active.client.clone()
         };
 
         let to = resolve_recipient_jid(&client, &params.to).await?;
@@ -426,7 +512,7 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             if *active.status.read().await != SessionConnectionState::Connected {
                 return Err(EngineError::NotConnected(session_id.to_string()));
             }
-            active.handle.client()
+            active.client.clone()
         };
 
         let to = resolve_recipient_jid(&client, &params.to).await?;
@@ -564,7 +650,7 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             if *active.status.read().await != SessionConnectionState::Connected {
                 return Err(EngineError::NotConnected(session_id.to_string()));
             }
-            active.handle.client()
+            active.client.clone()
         };
 
         let chat = resolve_recipient_jid(&client, chat_jid).await?;
@@ -593,7 +679,7 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             if *active.status.read().await != SessionConnectionState::Connected {
                 return Err(EngineError::NotConnected(session_id.to_string()));
             }
-            active.handle.client()
+            active.client.clone()
         };
 
         let trimmed = jid_or_phone.trim();
@@ -966,7 +1052,7 @@ async fn handle_wa_event(
     tx: &mpsc::Sender<EngineEvent>,
     status_cell: &Arc<RwLock<SessionConnectionState>>,
     qr_cell: &Arc<RwLock<Option<QrPayload>>>,
-    pair_code_cell: &Arc<RwLock<Option<PairCodePayload>>>,
+    pair_code_cell: &Arc<RwLock<Option<CachedPairCode>>>,
 ) {
     match event.as_ref() {
         Event::PairingQrCode(qr) => {
@@ -1033,21 +1119,89 @@ async fn handle_wa_event(
                 })
                 .await;
         }
-        Event::PairingQrCodesExhausted(_) => {
-            *status_cell.write().await = SessionConnectionState::Disconnected;
+        Event::PairingQrCodesExhausted(ex) => {
             *qr_cell.write().await = None;
+            if ex.disconnected {
+                *status_cell.write().await = SessionConnectionState::Disconnected;
+                *pair_code_cell.write().await = None;
+                let _ = tx
+                    .send(EngineEvent::StatusChanged {
+                        session_id: session_id.to_string(),
+                        status: SessionConnectionState::Disconnected,
+                        phone_number: None,
+                        jid: None,
+                        reason: Some("qr_expired".into()),
+                    })
+                    .await;
+            }
+        }
+        Event::PairError(pe) => {
+            warn!(session_id = %session_id, error = %pe.error, "whatsapp pairing failed");
+            *status_cell.write().await = SessionConnectionState::Error;
+            *qr_cell.write().await = None;
+            *pair_code_cell.write().await = None;
             let _ = tx
                 .send(EngineEvent::StatusChanged {
                     session_id: session_id.to_string(),
-                    status: SessionConnectionState::Disconnected,
+                    status: SessionConnectionState::Error,
                     phone_number: None,
                     jid: None,
-                    reason: Some("qr_expired".into()),
+                    reason: Some("pair_failed".into()),
+                })
+                .await;
+        }
+        Event::PairingCodeError(pce) => {
+            warn!(session_id = %session_id, error = %pce.error, "whatsapp pair-code flow failed");
+            *pair_code_cell.write().await = None;
+        }
+        Event::ClientOutdated(_) => {
+            warn!(session_id = %session_id, "whatsapp rejected client as outdated");
+            *status_cell.write().await = SessionConnectionState::Error;
+            *qr_cell.write().await = None;
+            *pair_code_cell.write().await = None;
+            let _ = tx
+                .send(EngineEvent::StatusChanged {
+                    session_id: session_id.to_string(),
+                    status: SessionConnectionState::Error,
+                    phone_number: None,
+                    jid: None,
+                    reason: Some("client_outdated".into()),
+                })
+                .await;
+        }
+        Event::TemporaryBan(tb) => {
+            warn!(session_id = %session_id, code = ?tb.code, "whatsapp temporary ban received");
+            *status_cell.write().await = SessionConnectionState::LoggedOut;
+            *qr_cell.write().await = None;
+            *pair_code_cell.write().await = None;
+            let _ = tx
+                .send(EngineEvent::StatusChanged {
+                    session_id: session_id.to_string(),
+                    status: SessionConnectionState::LoggedOut,
+                    phone_number: None,
+                    jid: None,
+                    reason: Some("account_restricted".into()),
+                })
+                .await;
+        }
+        Event::ConnectFailure(cf) => {
+            warn!(session_id = %session_id, reason = ?cf.reason, "whatsapp connect failure");
+            *status_cell.write().await = SessionConnectionState::Error;
+            *qr_cell.write().await = None;
+            *pair_code_cell.write().await = None;
+            let _ = tx
+                .send(EngineEvent::StatusChanged {
+                    session_id: session_id.to_string(),
+                    status: SessionConnectionState::Error,
+                    phone_number: None,
+                    jid: None,
+                    reason: Some(format!("connect_failure:{:?}", cf.reason)),
                 })
                 .await;
         }
         Event::Disconnected(_) => {
             *status_cell.write().await = SessionConnectionState::Disconnected;
+            *qr_cell.write().await = None;
             let _ = tx
                 .send(EngineEvent::StatusChanged {
                     session_id: session_id.to_string(),

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { Check, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-vue-next';
 import TopBar from '../components/TopBar.vue';
 import iconImg from '../assets/softagon-icon.png';
+import { APP_VERSION, translateApiError } from '../i18n';
 import { useApi, type SessionRecord } from '../composables/useApi';
 import { useSessions } from '../composables/useSessions';
 import { formatPhoneDigits, parsePhoneInput } from '../composables/usePhone';
@@ -14,14 +15,17 @@ const route = useRoute();
 const router = useRouter();
 const { t, tm } = useI18n();
 const api = useApi();
-const { sessions, fetchSessions } = useSessions();
+const { sessions, fetchSessions, health } = useSessions();
+const displayVersion = computed(() => health.value?.version || APP_VERSION);
 
 const phoneInput = ref(typeof route.query.phone === 'string' ? route.query.phone : '');
 const session = ref<SessionRecord | null>(null);
 const qrSvg = ref<string | null>(null);
+const lastQrCode = ref<string | null>(null);
 const expiresAt = ref<number | null>(null);
 const secondsLeft = ref<number>(60);
 const liveStatus = ref<string>('created');
+const liveStatusReason = ref<string | null>(null);
 const loading = ref(false);
 const errorMsg = ref<string | null>(null);
 const isMobile = ref(false);
@@ -74,11 +78,31 @@ async function startConnectFlow(rawTarget?: string) {
     }
 
     if (session.value) {
+      if (!pairCodePhone.value) {
+        const candidate = (phoneInput.value || session.value.phone_number || session.value.name).trim();
+        const parsed = parsePhoneInput(candidate);
+        if (parsed.isPhone) {
+          pairCodePhone.value = parsed.digits;
+        }
+      }
+      if (
+        (session.value.status === 'disconnected' ||
+          session.value.status === 'logged_out' ||
+          session.value.status === 'error') &&
+        session.value.status_reason !== 'account_restricted'
+      ) {
+        autoReconnectAt = Date.now();
+        try {
+          session.value = await api.reconnectSession(session.value.id);
+        } catch {
+          // status polling will handle errors cleanly
+        }
+      }
       await refreshStatusAndQr();
       startTimers();
     }
   } catch (err) {
-    errorMsg.value = err instanceof Error ? err.message : 'Failed to create session';
+    errorMsg.value = translateApiError(err, t, 'errors.createSession');
   } finally {
     loading.value = false;
   }
@@ -89,6 +113,7 @@ async function refreshStatusAndQr() {
   try {
     const st = await api.getSessionStatus(session.value.id);
     liveStatus.value = st.status;
+    liveStatusReason.value = st.status_reason ?? null;
     if (st.status === 'connected') {
       stopTimers();
       await fetchSessions();
@@ -96,22 +121,53 @@ async function refreshStatusAndQr() {
       return;
     }
 
+    if (st.status_reason === 'account_restricted') {
+      qrSvg.value = null;
+      lastQrCode.value = null;
+      errorMsg.value = t('errors.accountRestricted');
+      return;
+    }
+
+    if (st.status_reason === 'client_outdated') {
+      qrSvg.value = null;
+      lastQrCode.value = null;
+      errorMsg.value = t('errors.clientOutdated');
+      return;
+    }
+
+    if (st.status === 'error' && st.status_reason === 'pair_failed') {
+      qrSvg.value = null;
+      lastQrCode.value = null;
+      errorMsg.value = t('connect.errorPair');
+      return;
+    }
+
     try {
-      const [qrMeta, svg] = await Promise.all([
-        api.getSessionQr(session.value.id),
-        api.getSessionQrSvg(session.value.id),
-      ]);
-      qrSvg.value = svg;
-      if (qrMeta.qr?.expires_at) {
-        expiresAt.value = new Date(qrMeta.qr.expires_at).getTime();
-        updateCountdown();
+      const qrMeta = await api.getSessionQr(session.value.id);
+      const qr = qrMeta.qr;
+      const expMs = qr?.expires_at ? new Date(qr.expires_at).getTime() : 0;
+      if (!qr || expMs <= Date.now()) {
+        throw new Error('qr_unavailable');
       }
+      if (qr.code !== lastQrCode.value || !qrSvg.value) {
+        const svg = await api.getSessionQrSvg(session.value.id);
+        qrSvg.value = svg;
+        lastQrCode.value = qr.code;
+      }
+      errorMsg.value = null;
+      expiresAt.value = expMs;
+      updateCountdown();
     } catch {
       qrSvg.value = null;
-      // Auto-renew expired QR cycle seamlessly (rate-limited to once every 12s)
+      lastQrCode.value = null;
+      // Auto-renew expired/disconnected/logged-out QR cycle seamlessly (rate-limited to once every 12s)
       if (
         pairMethod.value === 'qr' &&
-        (st.status === 'disconnected' || st.status_reason === 'qr_expired') &&
+        (st.status === 'disconnected' ||
+          st.status === 'logged_out' ||
+          st.status === 'error' ||
+          st.status === 'created' ||
+          st.status_reason === 'qr_expired') &&
         Date.now() - autoReconnectAt > 12_000
       ) {
         autoReconnectAt = Date.now();
@@ -123,7 +179,7 @@ async function refreshStatusAndQr() {
       }
     }
   } catch (err) {
-    errorMsg.value = err instanceof Error ? err.message : 'Failed to poll status';
+    errorMsg.value = translateApiError(err, t, 'errors.pollStatus');
   }
 }
 
@@ -132,8 +188,8 @@ async function requestEightDigitCode() {
   const raw = (pairCodePhone.value || phoneInput.value || session.value.name).trim();
   const parsed = parsePhoneInput(raw);
   const digits = parsed.isPhone ? parsed.digits : raw.replace(/\D/g, '');
-  if (digits.length < 8) {
-    pairCodeError.value = t('connectMobile.bad');
+  if (digits.length < 8 || digits.length > 15) {
+    pairCodeError.value = t('errors.invalidPhone');
     return;
   }
   pairCodeLoading.value = true;
@@ -142,7 +198,7 @@ async function requestEightDigitCode() {
     const res = await api.requestPairCode(session.value.id, digits);
     pairCodeValue.value = res.formatted_code;
   } catch (err) {
-    pairCodeError.value = err instanceof Error ? err.message : 'Failed to generate pairing code';
+    pairCodeError.value = translateApiError(err, t, 'errors.pairCodeFailed');
   } finally {
     pairCodeLoading.value = false;
   }
@@ -165,6 +221,11 @@ function updateCountdown() {
   if (!expiresAt.value) return;
   const diff = Math.max(0, Math.ceil((expiresAt.value - Date.now()) / 1000));
   secondsLeft.value = diff;
+  if (diff === 0 && qrSvg.value) {
+    // Never keep a dead/expired QR visible for the user to scan
+    qrSvg.value = null;
+    lastQrCode.value = null;
+  }
 }
 
 async function regenerateQr() {
@@ -172,11 +233,15 @@ async function regenerateQr() {
   loading.value = true;
   errorMsg.value = null;
   qrSvg.value = null;
+  lastQrCode.value = null;
+  pairCodeValue.value = null;
+  pairCodeError.value = null;
+  autoReconnectAt = Date.now();
   try {
     await api.reconnectSession(session.value.id);
     window.setTimeout(refreshStatusAndQr, 900);
   } catch (err) {
-    errorMsg.value = err instanceof Error ? err.message : 'Reconnect failed';
+    errorMsg.value = translateApiError(err, t, 'errors.reconnect');
   } finally {
     loading.value = false;
   }
@@ -311,7 +376,7 @@ onUnmounted(() => {
               ></div>
               <div v-else class="qr-placeholder">
                 <span v-if="errorMsg" role="alert" style="color: var(--danger)">{{ errorMsg }}</span>
-                <span v-else>{{ t('connect.waiting') }}…</span>
+                <span v-else>{{ liveStatusReason === 'qr_expired' || secondsLeft === 0 ? t('connect.renewing') : `${t('connect.waiting')}…` }}</span>
               </div>
               <span v-if="qrSvg" class="qr-center-logo" aria-hidden="true">
                 <img :src="iconImg" alt="" style="width: 36px; height: 36px; display: block" />
@@ -359,7 +424,7 @@ onUnmounted(() => {
                 />
               </div>
               <button type="submit" class="btn btn-primary" :disabled="pairCodeLoading">
-                {{ t('connectMobile.cta') }}
+                {{ pairCodeLoading ? t('connect.generatingCode') : t('connectMobile.cta') }}
               </button>
             </form>
             <p v-if="pairCodeError" role="alert" style="color: var(--danger); font-size: 13px; margin: 0">
@@ -407,12 +472,12 @@ onUnmounted(() => {
               <span style="flex: 1"></span>
               <span class="mono muted-sm">POST /v1/sessions</span>
             </div>
-            <div class="progress-row" :class="{ done: !!qrSvg }">
-              <Check v-if="qrSvg" :size="16" aria-hidden="true" style="color: var(--accent)" />
+            <div class="progress-row" :class="{ done: pairMethod === 'qr' ? !!qrSvg : !!pairCodeValue }">
+              <Check v-if="pairMethod === 'qr' ? !!qrSvg : !!pairCodeValue" :size="16" aria-hidden="true" style="color: var(--accent)" />
               <span v-else class="dot-pending" aria-hidden="true"></span>
-              <span>{{ t('connect.qrGen') }}</span>
+              <span>{{ pairMethod === 'qr' ? t('connect.qrGen') : t('connect.codeGen') }}</span>
               <span style="flex: 1"></span>
-              <span class="mono muted-sm">GET /qr.svg</span>
+              <span class="mono muted-sm">{{ pairMethod === 'qr' ? 'GET /qr.svg' : 'POST /pair-code' }}</span>
             </div>
             <div class="progress-row active">
               <span class="pulse waiting-dot" aria-hidden="true" style="margin: 0 4px"></span>
@@ -431,7 +496,10 @@ onUnmounted(() => {
       </div>
 
       <footer class="connect-foot">
-        <span>{{ t('connect.foot') }}</span>
+        <span>
+          {{ t('connect.foot') }}
+          <span class="mono" style="margin-left: 6px; opacity: 0.85">v{{ displayVersion }}</span>
+        </span>
         <router-link to="/" class="btn">{{ t('connect.back') }}</router-link>
       </footer>
     </section>

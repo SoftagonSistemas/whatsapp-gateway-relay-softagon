@@ -237,6 +237,23 @@ async fn session_manager_handles_inbound_messages_and_logout() {
         "expected friendly device_removed error, got: {send_err}"
     );
 
+    // Verify pair-code recovery from a logged_out session and stale QR cache eviction on qr_expired
+    let pair = sessions
+        .request_pair_code(&sess.id, "5587933003215")
+        .await
+        .expect("request_pair_code should restart logged_out session cleanly");
+    assert!(!pair.formatted_code.is_empty());
+
+    // After QR expires & disconnects, get_qr MUST return None (never stale cached QR)
+    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    assert!(sessions.get_qr(&sess.id).await.unwrap().is_some());
+    engine.simulate_qr_expired(&sess.id).await;
+    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    assert!(
+        sessions.get_qr(&sess.id).await.unwrap().is_none(),
+        "expired/disconnected session must not serve stale QR from qr_cache"
+    );
+
     let _ = shutdown_tx.send(true);
     let _ = loop_handle.await;
 }

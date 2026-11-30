@@ -141,7 +141,10 @@
         "b": "kode 8 karakter",
         "c": " na tarida di son."
       }
-    ]
+    ],
+    "renewing": "Paimbaruhon kode QR…",
+    "generatingCode": "Mambahen kode…",
+    "errorPair": "Dang boi marsambung tu WhatsApp. Klik \"QR Imbaru\" asa dicoba muse."
   },
   "connectMobile": {
     "backAria": "Mulak jala pauba nomor",
@@ -253,8 +256,11 @@
       "connecting": "Pahubungkon",
       "pairing_required": "Porlu tautan",
       "qr_ready": "QR rade",
-      "logged_out": "Kaluar"
-    }
+      "logged_out": "Kaluar",
+      "created": "Dibahen",
+      "error": "Hasalaan"
+    },
+    "aDelete": "Sesa sesi"
   },
   "events": {
     "title": "Event",
@@ -360,5 +366,32 @@
       "422": "Body ndang sintong",
       "2xx": "Servermu mangonfirmasi panjaloan"
     }
+  },
+  "errors": {
+    "notConnected": "WhatsApp dope marsambung tu server. Paima satongkin jala coba muse.",
+    "pairCodeRateLimited": "WhatsApp mambatasi kode satongkin tu nomor on. Paima pigapiga menit manang pangke kode QR.",
+    "pairCodeAlreadyActive": "Kode sambungan nunga aktif. Paima sahat tu na habis manang bahen QR imbaru.",
+    "pairCodeFailed": "Dang boi mambahen kode sambungan. Paima satongkin jala coba muse.",
+    "alreadyConnected": "Sesi on nunga marsambung tu WhatsApp.",
+    "sessionNotFound": "Sesi dang jumpang.",
+    "invalidPhone": "Pasahat nomor dohot kode negara (8 sahat tu 15 angka).",
+    "logoutBeforeDelete": "Putushon jolo sesi andorang so disesa.",
+    "sessionLoggedOut": "Sesi kaluar sian WhatsApp. Sambung muse andorang so dilanjuthon.",
+    "accountRestricted": "WhatsApp mambahen batas satongkin tu akun on. Pariksa aplikasi di HP mu.",
+    "clientOutdated": "Versi protokol WhatsApp porlu dipaimbaru. Hubungi pangurupion.",
+    "pairFailed": "Dang boi marsambung. Bahen kode QR imbaru jala coba muse.",
+    "rateLimited": "Pagodanghu pangidoan. Paima satongkin jala coba muse.",
+    "network": "Dang boi marsambung tu server. Pariksa jaringanmu.",
+    "createSession": "Gagal mambahen sesi. Coba muse.",
+    "pollStatus": "Gagal mamariksa status sesi.",
+    "reconnect": "Gagal marsambung muse sesi. Coba muse.",
+    "loadSession": "Gagal mambuka detail sesi.",
+    "deleteSession": "Gagal manesa sesi.",
+    "sendFailed": "Gagal mangirim barita.",
+    "webhooksLoad": "Gagal mambuka webhook.",
+    "webhooksCreate": "Gagal mambahen webhook.",
+    "webhooksUpdate": "Gagal paimbaruhon webhook.",
+    "webhooksDelete": "Gagal manesa webhook.",
+    "generic": "Adong hasalaan na so dipingkirhon. Coba muse."
   }
 }

@@ -1270,3 +1270,76 @@ async fn v040_phase1_and_phase2_endpoints_work_end_to_end() {
     assert_eq!(st, StatusCode::OK);
     assert_eq!(synced["status"], "synced");
 }
+
+#[tokio::test]
+async fn health_and_pairing_page_expose_version_and_localized_errors() {
+    let app = TestHarness::new(false).await;
+
+    let (st, health) = app
+        .request(
+            Request::builder()
+                .uri("/v1/health")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(health["version"], env!("CARGO_PKG_VERSION"));
+
+    let (st, created) = app
+        .request(
+            Request::builder()
+                .method("POST")
+                .uri("/v1/sessions")
+                .header(header::AUTHORIZATION, app.auth_header())
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(json!({ "name": "version-check" }).to_string()))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::CREATED);
+    let sid = created["id"].as_str().unwrap();
+
+    let (st, link) = app
+        .request(
+            Request::builder()
+                .method("POST")
+                .uri(format!("/v1/sessions/{sid}/pair-link"))
+                .header(header::AUTHORIZATION, app.auth_header())
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from("{}"))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::CREATED);
+    let pair_path = link["pair_path"].as_str().unwrap();
+
+    let resp = app
+        .router
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri(pair_path)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    let html = String::from_utf8(
+        axum::body::to_bytes(resp.into_body(), usize::MAX)
+            .await
+            .unwrap()
+            .to_vec(),
+    )
+    .unwrap();
+    let expected_ver = format!("v{}", env!("CARGO_PKG_VERSION"));
+    assert!(
+        html.contains(&expected_ver),
+        "pairing page HTML should display version {expected_ver}"
+    );
+    assert!(
+        html.contains("localizeError("),
+        "pairing page HTML should localize protocol errors"
+    );
+}

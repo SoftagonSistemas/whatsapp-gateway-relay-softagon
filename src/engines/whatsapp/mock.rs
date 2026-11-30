@@ -68,6 +68,30 @@ impl MockWhatsAppEngine {
                 .await;
         }
     }
+
+    pub async fn simulate_qr_expired(&self, session_id: &str) {
+        let tx = {
+            let mut guard = self.sessions.write().await;
+            if let Some(s) = guard.get_mut(session_id) {
+                s.status = SessionConnectionState::Disconnected;
+                s.qr = None;
+                Some(s.event_tx.clone())
+            } else {
+                None
+            }
+        };
+        if let Some(tx) = tx {
+            let _ = tx
+                .send(EngineEvent::StatusChanged {
+                    session_id: session_id.to_string(),
+                    status: SessionConnectionState::Disconnected,
+                    phone_number: None,
+                    jid: None,
+                    reason: Some("qr_expired".to_string()),
+                })
+                .await;
+        }
+    }
 }
 
 #[async_trait]

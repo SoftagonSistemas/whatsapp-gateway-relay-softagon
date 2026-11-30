@@ -141,7 +141,10 @@
         "b": "8-character code",
         "c": " shown here."
       }
-    ]
+    ],
+    "renewing": "Refreshing QR code…",
+    "generatingCode": "Generating code…",
+    "errorPair": "Could not pair with WhatsApp. Click \"New QR\" to try again."
   },
   "connectMobile": {
     "backAria": "Go back and edit the number",
@@ -253,8 +256,11 @@
       "connecting": "Connecting",
       "pairing_required": "Pairing required",
       "qr_ready": "QR ready",
-      "logged_out": "Logged out"
-    }
+      "logged_out": "Logged out",
+      "created": "Created",
+      "error": "Error"
+    },
+    "aDelete": "Delete session"
   },
   "events": {
     "title": "Events",
@@ -360,5 +366,32 @@
       "422": "Invalid body",
       "2xx": "Your server acknowledges receipt"
     }
+  },
+  "errors": {
+    "notConnected": "WhatsApp is still connecting to the server. Wait a few seconds and try again.",
+    "pairCodeRateLimited": "WhatsApp temporarily limited code generation for this number. Wait a few minutes or use the QR code.",
+    "pairCodeAlreadyActive": "A pairing code is already active. Wait for it to expire or generate a new QR.",
+    "pairCodeFailed": "Could not generate the pairing code. Wait a few seconds and try again.",
+    "alreadyConnected": "This session is already connected to WhatsApp.",
+    "sessionNotFound": "Session not found.",
+    "invalidPhone": "Enter the phone number with country and area code (8 to 15 digits, e.g. 5511999990001).",
+    "logoutBeforeDelete": "Disconnect the session before deleting it.",
+    "sessionLoggedOut": "Session was logged out by WhatsApp. Reconnect before continuing.",
+    "accountRestricted": "WhatsApp placed a temporary restriction on this account. Check the app on your phone.",
+    "clientOutdated": "The WhatsApp protocol version needs an update. Contact support.",
+    "pairFailed": "Pairing could not be completed. Generate a new QR code and try again.",
+    "rateLimited": "Too many requests. Wait a moment and try again.",
+    "network": "Could not reach the server. Check your connection.",
+    "createSession": "Could not create the session. Please try again.",
+    "pollStatus": "Could not check session status.",
+    "reconnect": "Could not reconnect the session. Please try again.",
+    "loadSession": "Could not load session details.",
+    "deleteSession": "Could not delete the session.",
+    "sendFailed": "Could not send the message.",
+    "webhooksLoad": "Could not load webhooks.",
+    "webhooksCreate": "Could not create the webhook.",
+    "webhooksUpdate": "Could not update the webhook.",
+    "webhooksDelete": "Could not delete the webhook.",
+    "generic": "An unexpected error occurred. Please try again."
   }
 }

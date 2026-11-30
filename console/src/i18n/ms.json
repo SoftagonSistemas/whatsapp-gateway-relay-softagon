@@ -141,7 +141,10 @@
         "b": "kod 8 aksara",
         "c": " yang dipaparkan di sini."
       }
-    ]
+    ],
+    "renewing": "Memperbaharui kod QR…",
+    "generatingCode": "Menjana kod…",
+    "errorPair": "Gagal memautkan WhatsApp. Klik \"QR Baharu\" untuk cuba lagi."
   },
   "connectMobile": {
     "backAria": "Kembali dan sunting nombor",
@@ -253,8 +256,11 @@
       "connecting": "Menyambung",
       "pairing_required": "Pemautan diperlukan",
       "qr_ready": "QR sedia",
-      "logged_out": "Log keluar"
-    }
+      "logged_out": "Log keluar",
+      "created": "Dicipta",
+      "error": "Ralat"
+    },
+    "aDelete": "Padam sesi"
   },
   "events": {
     "title": "Acara",
@@ -360,5 +366,32 @@
       "422": "Badan tidak sah",
       "2xx": "Pelayan anda mengesahkan penerimaan"
     }
+  },
+  "errors": {
+    "notConnected": "WhatsApp masih menyambung ke pelayan. Tunggu beberapa saat dan cuba lagi.",
+    "pairCodeRateLimited": "WhatsApp mengehadkan sementara penjanaan kod untuk nombor ini. Tunggu beberapa minit atau guna kod QR.",
+    "pairCodeAlreadyActive": "Kod gandingan sudah aktif. Tunggu sehingga tamat tempoh atau jana QR baharu.",
+    "pairCodeFailed": "Tidak dapat menjana kod sambungan. Tunggu beberapa saat dan cuba lagi.",
+    "alreadyConnected": "Sesi ini sudah disambungkan ke WhatsApp.",
+    "sessionNotFound": "Sesi tidak ditemui.",
+    "invalidPhone": "Masukkan nombor dengan kod negara (8 hingga 15 digit, cth. 60123456789).",
+    "logoutBeforeDelete": "Putuskan sambungan sesi sebelum memadamkannya.",
+    "sessionLoggedOut": "Sesi telah dilog keluar oleh WhatsApp. Sambung semula sebelum meneruskan.",
+    "accountRestricted": "WhatsApp mengenakan sekatan sementara pada akaun ini. Semak aplikasi pada telefon anda.",
+    "clientOutdated": "Versi protokol WhatsApp perlu dikemas kini. Hubungi sokongan.",
+    "pairFailed": "Gandingan tidak dapat diselesaikan. Jana kod QR baharu dan cuba lagi.",
+    "rateLimited": "Terlalu banyak permintaan. Tunggu sebentar dan cuba lagi.",
+    "network": "Tidak dapat menghubungi pelayan. Semak sambungan anda.",
+    "createSession": "Gagal mencipta sesi. Sila cuba lagi.",
+    "pollStatus": "Gagal menyemak status sesi.",
+    "reconnect": "Gagal menyambung semula sesi. Sila cuba lagi.",
+    "loadSession": "Gagal memuatkan butiran sesi.",
+    "deleteSession": "Gagal memadam sesi.",
+    "sendFailed": "Gagal menghantar mesej.",
+    "webhooksLoad": "Gagal memuatkan webhook.",
+    "webhooksCreate": "Gagal mencipta webhook.",
+    "webhooksUpdate": "Gagal mengemas kini webhook.",
+    "webhooksDelete": "Gagal memadam webhook.",
+    "generic": "Ralat tidak dijangka berlaku. Sila cuba lagi."
   }
 }

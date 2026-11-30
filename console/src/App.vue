@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useTheme } from './composables/useTheme';
 import { useAuth } from './composables/useAuth';
 import { useSessions } from './composables/useSessions';
+import { APP_VERSION } from './i18n';
 import { useGlobalHotkeys } from './composables/useHotkeys';
 import { useWebMcp } from './composables/useWebMcp';
 import { setUnauthorizedHandler } from './composables/useApi';
@@ -14,7 +15,8 @@ const router = useRouter();
 const { locale } = useI18n();
 const { theme } = useTheme();
 const { isAuthenticated } = useAuth();
-const { sessions } = useSessions();
+const { sessions, health } = useSessions();
+const displayVersion = computed(() => health.value?.version || APP_VERSION);
 
 const showShortcuts = ref(false);
 const docsUrl = computed(
@@ -70,6 +72,8 @@ useGlobalHotkeys({
   <div class="rt" :data-theme="theme" :lang="locale">
     <router-view />
     <footer v-if="isAuthenticated" class="app-brand-footer">
+      <span class="mono footer-ver">Softagon Relay v{{ displayVersion }}</span>
+      <span aria-hidden="true">·</span>
       <span>{{ $t('common.bySoftagon') }}</span>
       <span aria-hidden="true">·</span>
       <a :href="docsUrl" target="_blank" rel="noopener">
@@ -119,5 +123,10 @@ useGlobalHotkeys({
 
 .app-brand-footer a:hover {
   text-decoration: underline;
+}
+
+.footer-ver {
+  font-weight: 600;
+  color: var(--text-2);
 }
 </style>

@@ -101,6 +101,7 @@ export function setAppLocale(locale: SupportedLocale) {
 }
 
 export const APP_VERSION = __APP_VERSION__;
+export { translateApiError } from './errors';
 
 export function formatSessionStatus(status: string, t: (key: string) => string): string {
   const key = `session.status.${status}`;

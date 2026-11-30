@@ -141,7 +141,10 @@
         "b": "kode 8 karakter",
         "c": " anu katémbong di dieu."
       }
-    ]
+    ],
+    "renewing": "Ngarobah kode QR anyar…",
+    "generatingCode": "Nyiapkeun kode…",
+    "errorPair": "Gagal nyambungkeun WhatsApp. Klik \"QR Anyar\" pikeun nyobaan deui."
   },
   "connectMobile": {
     "backAria": "Balik deui sareng édit nomer",
@@ -253,8 +256,11 @@
       "connecting": "Nyambungkeun",
       "pairing_required": "Peryogi tautan",
       "qr_ready": "QR siap",
-      "logged_out": "Kaluar"
-    }
+      "logged_out": "Kaluar",
+      "created": "Dijieun",
+      "error": "Kasalahan"
+    },
+    "aDelete": "Hapus sési"
   },
   "events": {
     "title": "Kajadian",
@@ -360,5 +366,32 @@
       "422": "Body teu sah",
       "2xx": "Sérver anjeun mastikeun panampian"
     }
+  },
+  "errors": {
+    "notConnected": "WhatsApp masih nyambung ka sérver. Antosan sababaraha detik teras cobian deui.",
+    "pairCodeRateLimited": "WhatsApp ngawatesan kode samentawis pikeun nomer ieu. Antosan sababaraha menit atanapi nganggo QR.",
+    "pairCodeAlreadyActive": "Kode sambungan parantos aktip. Antosan dugi ka béak atanapi jieun QR anyar.",
+    "pairCodeFailed": "Teu tiasa ngadamel kode sambungan. Antosan sababaraha detik teras cobian deui.",
+    "alreadyConnected": "Sési ieu parantos nyambung ka WhatsApp.",
+    "sessionNotFound": "Sési teu kapendak.",
+    "invalidPhone": "Lebetkeun nomer sareng kode nagara (8 dugi ka 15 angka).",
+    "logoutBeforeDelete": "Pegatkeun heula sési sateuacan dihapus.",
+    "sessionLoggedOut": "Sési kaluar ti WhatsApp. Sambungkeun deui sateuacan neraskeun.",
+    "accountRestricted": "WhatsApp masihan watesan samentawis ka akun ieu. Pariksa aplikasi dina HP anjeun.",
+    "clientOutdated": "Vérsi protokol WhatsApp kedah diénggalan. Hubungi dukungan.",
+    "pairFailed": "Gagal nyambungkeun alat. Jieun kode QR anyar teras cobian deui.",
+    "rateLimited": "Seueur teuing paménta. Antosan sakedap teras cobian deui.",
+    "network": "Teu tiasa nyambung ka sérver. Pariksa konéksi anjeun.",
+    "createSession": "Gagal ngadamel sési. Mangga cobian deui.",
+    "pollStatus": "Gagal mariksa status sési.",
+    "reconnect": "Gagal nyambungkeun deui sési. Mangga cobian deui.",
+    "loadSession": "Gagal muka detail sési.",
+    "deleteSession": "Gagal ngahapus sési.",
+    "sendFailed": "Gagal ngirim pesen.",
+    "webhooksLoad": "Gagal muka webhook.",
+    "webhooksCreate": "Gagal ngadamel webhook.",
+    "webhooksUpdate": "Gagal ngarobah webhook.",
+    "webhooksDelete": "Gagal ngahapus webhook.",
+    "generic": "Aya kasalahan anu teu disangka. Mangga cobian deui."
   }
 }

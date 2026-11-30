@@ -42,7 +42,8 @@ interface PaletteItem {
 const router = useRouter();
 const route = useRoute();
 const { t, locale } = useI18n();
-const { sessions, fetchSessions, fetchHealth } = useSessions();
+const { sessions, fetchSessions, health, fetchHealth } = useSessions();
+const displayVersion = computed(() => health.value?.version || APP_VERSION);
 const { toggleTheme } = useTheme();
 const { apiKey } = useAuth();
 
@@ -315,7 +316,7 @@ onMounted(() => {
   <TopBar :show-search="false" />
 
   <main class="hero-pad home-main">
-    <p class="eyebrow">{{ t('home.eyebrow', { version: APP_VERSION }) }}</p>
+    <p class="eyebrow">{{ t('home.eyebrow', { version: displayVersion }) }}</p>
     <h1 class="hero-h1 home-h1">{{ t('home.h1') }}</h1>
     <p class="home-sub">{{ t('home.sub') }}</p>
 

@@ -141,7 +141,10 @@
         "b": "kode 8 karakter",
         "c": " yang tampil di sini."
       }
-    ]
+    ],
+    "renewing": "Memperbarui kode QR…",
+    "generatingCode": "Membuat kode…",
+    "errorPair": "Gagal menautkan dengan WhatsApp. Klik \"QR Baru\" untuk mencoba lagi."
   },
   "connectMobile": {
     "backAria": "Kembali dan ubah nomor",
@@ -253,8 +256,11 @@
       "connecting": "Menghubungkan",
       "pairing_required": "Perlu penautan",
       "qr_ready": "QR siap",
-      "logged_out": "Keluar"
-    }
+      "logged_out": "Keluar",
+      "created": "Dibuat",
+      "error": "Kesalahan"
+    },
+    "aDelete": "Hapus sesi"
   },
   "events": {
     "title": "Event",
@@ -360,5 +366,32 @@
       "422": "Body tidak valid",
       "2xx": "Server Anda mengonfirmasi penerimaan"
     }
+  },
+  "errors": {
+    "notConnected": "WhatsApp masih menghubungkan ke server. Tunggu beberapa detik lalu coba lagi.",
+    "pairCodeRateLimited": "WhatsApp sementara membatasi pembuatan kode untuk nomor ini. Tunggu beberapa menit atau gunakan kode QR.",
+    "pairCodeAlreadyActive": "Kode penautan sudah aktif. Tunggu hingga kedaluwarsa atau buat QR baru.",
+    "pairCodeFailed": "Gagal membuat kode koneksi. Tunggu beberapa detik lalu coba lagi.",
+    "alreadyConnected": "Sesi ini sudah terhubung ke WhatsApp.",
+    "sessionNotFound": "Sesi tidak ditemukan.",
+    "invalidPhone": "Masukkan nomor dengan kode negara (8 sampai 15 digit, mis. 6281234567890).",
+    "logoutBeforeDelete": "Putuskan sesi terlebih dahulu sebelum menghapusnya.",
+    "sessionLoggedOut": "Sesi keluar dari WhatsApp. Hubungkan kembali sebelum melanjutkan.",
+    "accountRestricted": "WhatsApp menerapkan pembatasan sementara pada akun ini. Periksa aplikasi di ponsel Anda.",
+    "clientOutdated": "Versi protokol WhatsApp perlu diperbarui. Hubungi dukungan.",
+    "pairFailed": "Penautan gagal diselesaikan. Buat kode QR baru lalu coba lagi.",
+    "rateLimited": "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
+    "network": "Tidak dapat menghubungi server. Periksa koneksi Anda.",
+    "createSession": "Gagal membuat sesi. Silakan coba lagi.",
+    "pollStatus": "Gagal memeriksa status sesi.",
+    "reconnect": "Gagal menghubungkan ulang sesi. Silakan coba lagi.",
+    "loadSession": "Gagal memuat detail sesi.",
+    "deleteSession": "Gagal menghapus sesi.",
+    "sendFailed": "Gagal mengirim pesan.",
+    "webhooksLoad": "Gagal memuat webhook.",
+    "webhooksCreate": "Gagal membuat webhook.",
+    "webhooksUpdate": "Gagal memperbarui webhook.",
+    "webhooksDelete": "Gagal menghapus webhook.",
+    "generic": "Terjadi kesalahan tak terduga. Silakan coba lagi."
   }
 }

@@ -141,7 +141,10 @@
         "b": "kode 8 karakter",
         "c": " sing katon ing kéné."
       }
-    ]
+    ],
+    "renewing": "Nganyari kode QR…",
+    "generatingCode": "Nggawe kode…",
+    "errorPair": "Gagal nyambungake WhatsApp. Klik \"QR Anyar\" kanggo nyoba maneh."
   },
   "connectMobile": {
     "backAria": "Bali lan ubah nomer",
@@ -253,8 +256,11 @@
       "connecting": "Nyambungaké",
       "pairing_required": "Perlu tautan",
       "qr_ready": "QR siap",
-      "logged_out": "Metu"
-    }
+      "logged_out": "Metu",
+      "created": "Digawe",
+      "error": "Kesalahan"
+    },
+    "aDelete": "Busak sesi"
   },
   "events": {
     "title": "Kedadéan",
@@ -360,5 +366,32 @@
       "422": "Body ora sah",
       "2xx": "Sèrver sampeyan ngonfirmasi panampan"
     }
+  },
+  "errors": {
+    "notConnected": "WhatsApp isih nyambung menyang server. Enteni sawetara detik banjur coba maneh.",
+    "pairCodeRateLimited": "WhatsApp matesi kode sauntara kanggo nomer iki. Enteni sawetara menit utawa gunakake kode QR.",
+    "pairCodeAlreadyActive": "Kode sambungan wis aktif. Enteni nganti rampung utawa gawe QR anyar.",
+    "pairCodeFailed": "Ora bisa nggawe kode sambungan. Enteni sawetara detik banjur coba maneh.",
+    "alreadyConnected": "Sesi iki wis nyambung menyang WhatsApp.",
+    "sessionNotFound": "Sesi ora ditemokake.",
+    "invalidPhone": "Lebokake nomer nganggo kode negara (8 nganti 15 angka).",
+    "logoutBeforeDelete": "Pedhot sesi dhisik sadurunge dibusak.",
+    "sessionLoggedOut": "Sesi metu saka WhatsApp. Sambungake maneh sadurunge nerusake.",
+    "accountRestricted": "WhatsApp matesi akun iki sauntara. Priksa aplikasi ing HP sampeyan.",
+    "clientOutdated": "Versi protokol WhatsApp perlu dianyari. Hubungi dhukungan.",
+    "pairFailed": "Gagal nyambungake piranti. Gawe kode QR anyar banjur coba maneh.",
+    "rateLimited": "Kakehan panjalukan. Enteni sedhela banjur coba maneh.",
+    "network": "Ora bisa nyambung menyang server. Priksa sambungan internet sampeyan.",
+    "createSession": "Gagal nggawe sesi. Mangga coba maneh.",
+    "pollStatus": "Gagal mriksa status sesi.",
+    "reconnect": "Gagal nyambungake maneh sesi. Mangga coba maneh.",
+    "loadSession": "Gagal mbukak rincian sesi.",
+    "deleteSession": "Gagal mbusak sesi.",
+    "sendFailed": "Gagal ngirim pesen.",
+    "webhooksLoad": "Gagal mbukak webhook.",
+    "webhooksCreate": "Gagal nggawe webhook.",
+    "webhooksUpdate": "Gagal nganyari webhook.",
+    "webhooksDelete": "Gagal mbusak webhook.",
+    "generic": "Ana kesalahan sing ora dikarepake. Mangga coba maneh."
   }
 }

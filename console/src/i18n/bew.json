@@ -141,7 +141,10 @@
         "b": "kode 8 karakter",
         "c": " nyang nongol di sini."
       }
-    ]
+    ],
+    "renewing": "Lagi nyegerin kode QR…",
+    "generatingCode": "Lagi bikin kode…",
+    "errorPair": "Gagal nyambungin WhatsApp. Klik \"QR Baru\" buat nyoba lagi."
   },
   "connectMobile": {
     "backAria": "Balik terus ubah nomor",
@@ -253,8 +256,11 @@
       "connecting": "Lagi nyambung",
       "pairing_required": "Perlu tautin",
       "qr_ready": "QR siap",
-      "logged_out": "Udeh keluar"
-    }
+      "logged_out": "Udeh keluar",
+      "created": "Dibikin",
+      "error": "Error"
+    },
+    "aDelete": "Apus sesi"
   },
   "events": {
     "title": "Event",
@@ -360,5 +366,32 @@
       "422": "Body kagak valid",
       "2xx": "Server ente konfirmasi udeh terima"
     }
+  },
+  "errors": {
+    "notConnected": "WhatsApp masih nyambung ke server. Tunggu bentar terus coba lagi.",
+    "pairCodeRateLimited": "WhatsApp lagi ngebatasin kode buat nomor ini. Tunggu beberapa menit atau pake QR Code.",
+    "pairCodeAlreadyActive": "Kode sambungan masih aktif. Tunggu abis dulu atau bikin QR baru.",
+    "pairCodeFailed": "Kagak bisa bikin kode sambungan. Tunggu bentar terus coba lagi.",
+    "alreadyConnected": "Sesi ini udah nyambung ke WhatsApp.",
+    "sessionNotFound": "Sesi kagak ketemu.",
+    "invalidPhone": "Masukin nomor pake kode negara (8 sampe 15 angka).",
+    "logoutBeforeDelete": "Putusin sesi dulu sebelum diapuss.",
+    "sessionLoggedOut": "Sesi dikeluarin sama WhatsApp. Sambungin lagi sebelum lanjut.",
+    "accountRestricted": "WhatsApp lagi ngebatasin akun ini sementara. Cek aplikasi di hape lu.",
+    "clientOutdated": "Versi protokol WhatsApp perlu di-update. Hubungin support.",
+    "pairFailed": "Gagal nyambungin perangkat. Bikin QR baru terus coba lagi.",
+    "rateLimited": "Kebanyakan permintaan. Tunggu bentar terus coba lagi.",
+    "network": "Kagak bisa nyambung ke server. Cek internet lu.",
+    "createSession": "Gagal bikin sesi. Coba lagi ya.",
+    "pollStatus": "Gagal ngecek status sesi.",
+    "reconnect": "Gagal nyambungin ulang sesi. Coba lagi ya.",
+    "loadSession": "Gagal muat detail sesi.",
+    "deleteSession": "Gagal ngapus sesi.",
+    "sendFailed": "Gagal ngirim pesan.",
+    "webhooksLoad": "Gagal muat webhook.",
+    "webhooksCreate": "Gagal bikin webhook.",
+    "webhooksUpdate": "Gagal ngubah webhook.",
+    "webhooksDelete": "Gagal ngapus webhook.",
+    "generic": "Ada error tak terduga. Coba lagi ya."
   }
 }

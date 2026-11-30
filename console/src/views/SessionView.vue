@@ -19,7 +19,7 @@ import {
   X,
 } from 'lucide-vue-next';
 import TopBar from '../components/TopBar.vue';
-import { formatSessionStatus } from '../i18n';
+import { formatSessionStatus, translateApiError } from '../i18n';
 import { useApi, type SessionRecord } from '../composables/useApi';
 import { useSessions } from '../composables/useSessions';
 import { MOD_KEY, isInputFocused, isMacOS } from '../composables/useHotkeys';
@@ -75,7 +75,7 @@ async function loadCurrent() {
   try {
     current.value = await api.getSession(sessionId.value);
   } catch (err) {
-    detailError.value = err instanceof Error ? err.message : 'Failed to load session';
+    detailError.value = translateApiError(err, t, 'errors.loadSession');
     current.value = null;
   } finally {
     loadingDetail.value = false;
@@ -144,7 +144,7 @@ async function handleDelete() {
       await router.replace({ name: 'home' });
     }
   } catch (err) {
-    detailError.value = err instanceof Error ? err.message : 'Failed to delete session';
+    detailError.value = translateApiError(err, t, 'errors.deleteSession');
   } finally {
     busyAction.value = false;
   }
@@ -165,7 +165,7 @@ async function submitTestMessage() {
   } catch (err) {
     sendStatus.value = {
       ok: false,
-      msg: err instanceof Error ? err.message : 'Send failed',
+      msg: translateApiError(err, t, 'errors.sendFailed'),
     };
   } finally {
     sending.value = false;
@@ -247,7 +247,7 @@ const actionsList = computed<SessionAction[]>(() => {
           {
             id: 'delete',
             group: 'danger' as const,
-            label: 'Excluir sessão',
+            label: t('session.aDelete'),
             run: () => {
               confirmDelete.value = true;
             },
@@ -580,7 +580,7 @@ onUnmounted(() => {
               @click="confirmDelete = true"
             >
               <Trash2 :size="15" aria-hidden="true" />
-              <span>Excluir sessão</span>
+              <span>{{ t('session.aDelete') }}</span>
             </button>
           </div>
         </section>
@@ -646,7 +646,7 @@ onUnmounted(() => {
   <!-- Delete Confirmation Dialog -->
   <div v-if="confirmDelete" class="ap-backdrop" @click.self="confirmDelete = false">
     <div role="dialog" aria-modal="true" class="confirm-card">
-      <h2 class="card-h2" style="color: var(--danger)">Excluir sessão</h2>
+      <h2 class="card-h2" style="color: var(--danger)">{{ t('session.aDelete') }}</h2>
       <p style="margin: 8px 0 18px; font-size: 13.5px; color: var(--text-2)">
         {{ current?.name }} ({{ current?.id }})
       </p>
@@ -655,7 +655,7 @@ onUnmounted(() => {
           {{ t('session.close') }}
         </button>
         <button type="button" class="btn btn-danger" :disabled="busyAction" @click="handleDelete">
-          Excluir sessão
+          {{ t('session.aDelete') }}
         </button>
       </div>
     </div>

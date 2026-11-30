@@ -141,7 +141,10 @@
         "b": "código de 8 caracteres",
         "c": " mostrado aqui."
       }
-    ]
+    ],
+    "renewing": "Renovando QR Code…",
+    "generatingCode": "Gerando código…",
+    "errorPair": "Falha ao conectar com o WhatsApp. Clique em \"Gerar novo QR\" para tentar novamente."
   },
   "connectMobile": {
     "backAria": "Voltar e editar o número",
@@ -253,8 +256,11 @@
       "connecting": "Conectando",
       "pairing_required": "Aguardando QR",
       "qr_ready": "QR pronto",
-      "logged_out": "Desconectada"
-    }
+      "logged_out": "Desconectada",
+      "created": "Criada",
+      "error": "Erro"
+    },
+    "aDelete": "Excluir sessão"
   },
   "events": {
     "title": "Eventos",
@@ -360,5 +366,32 @@
       "422": "Corpo inválido",
       "2xx": "Seu servidor confirma o recebimento"
     }
+  },
+  "errors": {
+    "notConnected": "O WhatsApp ainda está conectando ao servidor. Aguarde alguns segundos e tente novamente.",
+    "pairCodeRateLimited": "O WhatsApp limitou temporariamente a geração de códigos para este número. Aguarde alguns minutos ou use o QR Code.",
+    "pairCodeAlreadyActive": "Já existe um código de pareamento ativo. Aguarde expirar ou gere um novo QR.",
+    "pairCodeFailed": "Não foi possível gerar o código de conexão. Aguarde alguns segundos e tente novamente.",
+    "alreadyConnected": "Esta sessão já está conectada ao WhatsApp.",
+    "sessionNotFound": "Sessão não encontrada.",
+    "invalidPhone": "Digite o número com DDI e DDD (8 a 15 dígitos, ex.: 5511999990001).",
+    "logoutBeforeDelete": "Desconecte a sessão antes de excluí-la.",
+    "sessionLoggedOut": "Sessão desconectada pelo WhatsApp. Reconecte antes de continuar.",
+    "accountRestricted": "O WhatsApp aplicou uma restrição temporária a esta conta. Verifique o aplicativo no celular.",
+    "clientOutdated": "A versão do protocolo WhatsApp precisa ser atualizada. Contate o suporte.",
+    "pairFailed": "Não foi possível concluir o pareamento. Gere um novo QR Code e tente novamente.",
+    "rateLimited": "Muitas requisições seguidas. Aguarde um momento e tente novamente.",
+    "network": "Não foi possível comunicar com o servidor. Verifique sua conexão.",
+    "createSession": "Não foi possível criar a sessão. Tente novamente.",
+    "pollStatus": "Não foi possível consultar o status da sessão.",
+    "reconnect": "Não foi possível reconectar a sessão. Tente novamente.",
+    "loadSession": "Não foi possível carregar os dados da sessão.",
+    "deleteSession": "Não foi possível excluir a sessão.",
+    "sendFailed": "Não foi possível enviar a mensagem.",
+    "webhooksLoad": "Não foi possível carregar os webhooks.",
+    "webhooksCreate": "Não foi possível criar o webhook.",
+    "webhooksUpdate": "Não foi possível atualizar o webhook.",
+    "webhooksDelete": "Não foi possível excluir o webhook.",
+    "generic": "Ocorreu um erro inesperado. Tente novamente."
   }
 }
