@@ -6,6 +6,17 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [0.4.11] — 2026-11-30
+
+### Fixed
+- **`list_groups` (REST `GET /groups` + MCP) participants parity after the `whatsapp-rust 0.8.0` upgrade:** `0.8` only returns lightweight overviews, so participants are now hydrated through `fetch_metadata_batch` (chunks of 200) with overview fallback.
+
+### Verified (release gate for the `whatsapp-rust 0.8.0` engine swap)
+- New `scripts/e2e-live.py` exercises every REST endpoint and all 29 MCP tools against a live session (messages sent only to the session's own number): 94/94 checks passed, including text/reply/idempotency/image/document/sticker/location/contact/reaction/edit/revoke, presence, contacts, groups, QR/PNG/SVG, 8-digit pair-code, reconnect, logout/delete lifecycle and persisted edit/revoke ingestion.
+- A real session paired on `0.7.0` migrated in place to `0.8.0` (SQLite schemas + Signal sessions) and reconnected without re-pairing, including after `docker restart`.
+
+---
+
 ## [0.4.10] — 2026-11-30
 
 ### Fixed — WhatsApp Business Pairing & Post-Pairing Contact Sync

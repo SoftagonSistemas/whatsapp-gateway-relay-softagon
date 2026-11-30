@@ -978,15 +978,55 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             .list_participating()
             .await
             .map_err(|e| EngineError::Protocol(format!("list_groups failed: {e}")))?;
-        Ok(groups
-            .into_iter()
-            .map(|g| crate::engines::whatsapp::GroupInfoView {
-                jid: g.id.to_string(),
-                subject: g.subject.unwrap_or_default(),
-                participant_count: g.participant_count.unwrap_or(0) as usize,
-                participants: Vec::new(),
-            })
-            .collect())
+        // Overviews carry only subject + size; hydrate participants (parity with 0.4.9)
+        // through the batch metadata API in chunks, falling back to the overview.
+        let mut out: Vec<crate::engines::whatsapp::GroupInfoView> =
+            Vec::with_capacity(groups.len());
+        for chunk in groups.chunks(200) {
+            let ids: Vec<Jid> = chunk.iter().map(|g| g.id.clone()).collect();
+            let mut full: HashMap<String, whatsapp_rust::GroupMetadata> = HashMap::new();
+            match client.groups().fetch_metadata_batch(&ids).await {
+                Ok(results) => {
+                    for r in results {
+                        if let whatsapp_rust::GroupMetadataResult::Found(meta) = r {
+                            full.insert(meta.id.to_string(), *meta);
+                        }
+                    }
+                }
+                Err(err) => {
+                    warn!(error = %err, "fetch_metadata_batch failed; returning group overviews only");
+                }
+            }
+            for g in chunk {
+                if let Some(meta) = full.remove(&g.id.to_string()) {
+                    out.push(crate::engines::whatsapp::GroupInfoView {
+                        jid: meta.id.to_string(),
+                        subject: meta.subject.unwrap_or_default(),
+                        participant_count: meta.participants.len(),
+                        participants: meta
+                            .participants
+                            .into_iter()
+                            .map(|p| crate::engines::whatsapp::GroupParticipantInfo {
+                                jid: p.jid.to_string(),
+                                phone_number: p
+                                    .phone_number
+                                    .as_ref()
+                                    .and_then(|j| extract_phone_from_jid(&j.to_string())),
+                                is_admin: p.is_admin(),
+                            })
+                            .collect(),
+                    });
+                } else {
+                    out.push(crate::engines::whatsapp::GroupInfoView {
+                        jid: g.id.to_string(),
+                        subject: g.subject.clone().unwrap_or_default(),
+                        participant_count: g.participant_count.unwrap_or(0) as usize,
+                        participants: Vec::new(),
+                    });
+                }
+            }
+        }
+        Ok(out)
     }
 
     async fn get_group_info(

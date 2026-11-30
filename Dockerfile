@@ -31,7 +31,7 @@ RUN cargo build --release --features whisper
 
 FROM debian:bookworm-slim AS runtime
 
-ARG VERSION=0.4.10
+ARG VERSION=0.4.11
 ARG REVISION=dev
 ARG CREATED=unknown
 
