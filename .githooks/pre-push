@@ -2,10 +2,18 @@
 set -euo pipefail
 
 echo "[pre-push] Validating i18n catalogs, version parity, and docs images..."
-node scripts/check-i18n-docs.mjs
+if command -v bun >/dev/null 2>&1; then
+  bun scripts/check-i18n-docs.mjs
+else
+  node scripts/check-i18n-docs.mjs
+fi
 
 echo "[pre-push] Building console SPA..."
-(cd console && npm run build)
+if command -v bun >/dev/null 2>&1; then
+  (cd console && bun run build)
+else
+  (cd console && npm run build)
+fi
 
 echo "[pre-push] Checking formatting..."
 cargo fmt --check

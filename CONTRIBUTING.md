@@ -6,7 +6,7 @@ Thank you for your interest in contributing to **Softagon Relay**!
 
 ### Prerequisites
 - **Rust** `1.94+` (`rustup`)
-- **Node.js** `20+` (or **Bun** `1.1+`) for the embedded Web Console (`console/`)
+- **Bun** `1.4+` (recommended, Bun-first with committed `console/bun.lock`) — or Node.js `20+` as local fallback for the embedded Web Console (`console/`)
 - **Docker** (optional, required for full container builds with `whisper.cpp`)
 
 > **Note on `whisper-rs`:** Local `cargo test` compiles without `cmake`/`clang` by default. The `whisper` Cargo feature is enabled in `Dockerfile` (or locally with `--features whisper` when `cmake` and `clang` are installed).
@@ -19,13 +19,13 @@ git config core.hooksPath .githooks
 ```
 
 Before pushing, the hook automatically runs:
-1. `node scripts/check-i18n-docs.mjs` (10-language key parity, version sync, PII check, and localized doc screenshots)
-2. `cd console && npm run build` (`vue-tsc -b && vite build`)
+1. `bun scripts/check-i18n-docs.mjs` (10-language key parity, version sync, PII check, and localized doc screenshots)
+2. `cd console && bun run build` (`vue-tsc -b && vite build`)
 3. `cargo fmt --check`
 4. `cargo clippy --all-targets -- -D warnings`
 5. `cargo test`
 
-The same checks (plus `npm audit --omit=dev` and `cargo audit`) run in GitHub Actions (`.github/workflows/ci.yml`) on every PR, push to `main`, and release tag, so a skipped hook (`--no-verify`) is still caught. Standard runners are free for public repositories.
+The same checks (plus `bun audit --prod --audit-level=high` and `cargo audit`) run in GitHub Actions (`.github/workflows/ci.yml`) on every PR, push to `main`, and release tag, so a skipped hook (`--no-verify`) is still caught. Standard runners are free for public repositories.
 
 ## Architecture Guidelines
 

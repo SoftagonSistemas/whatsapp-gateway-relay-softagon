@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:22-alpine AS frontend
+FROM oven/bun:1-alpine AS frontend
 
 WORKDIR /app/console
-# Reproducible install: fail the build if package-lock.json is out of sync.
-COPY console/package.json console/package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# Reproducible Bun-first install: fail the build if bun.lock is out of sync.
+COPY console/package.json console/bun.lock ./
+RUN bun install --frozen-lockfile
 COPY console ./
-RUN npm run build
+RUN bun run build
 
 FROM rust:1.94-bookworm AS builder
 

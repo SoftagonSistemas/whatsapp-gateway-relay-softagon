@@ -31,24 +31,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: console/package-lock.json
+          bun-version: "1.4.5"
 
       - name: i18n catalogs, version parity, docs images
-        run: node scripts/check-i18n-docs.mjs
+        run: bun scripts/check-i18n-docs.mjs
 
-      - name: Console (npm ci + build)
+      - name: Console (bun install --frozen-lockfile + build)
         working-directory: console
         run: |
-          npm ci --no-audit --no-fund
-          npm run build
+          bun install --frozen-lockfile
+          bun run build
 
-      - name: Console production dependency audit
+      - name: Console production dependency audit (bun audit)
         working-directory: console
-        run: npm audit --omit=dev --audit-level=high
+        run: bun audit --prod --audit-level=high
 
       - name: Rust toolchain (from rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
