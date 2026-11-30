@@ -72,4 +72,7 @@ jobs:
           tool: cargo-audit
 
       - name: cargo audit (RustSec)
-        run: cargo audit
+        # RUSTSEC-2026-0459 (libsqlite3-sys 0.37.0) is pinned upstream by
+        # sqlx-sqlite 0.9.1 and whatsapp-rust-sqlite-storage 0.7.0 (no compatible
+        # semver bump available yet); remove this ignore once upstream updates.
+        run: cargo audit --ignore RUSTSEC-2026-0459
