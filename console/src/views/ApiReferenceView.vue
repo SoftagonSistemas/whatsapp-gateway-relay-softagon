@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import yaml from 'js-yaml';
-import { Check, Copy, ExternalLink, Play, Shield, Unlock } from 'lucide-vue-next';
+import { Check, Copy, Cpu, ExternalLink, Play, Shield, Unlock } from 'lucide-vue-next';
 import TopBar from '../components/TopBar.vue';
 import { useApi } from '../composables/useApi';
 import { useAuth } from '../composables/useAuth';
@@ -406,6 +406,10 @@ onUnmounted(() => {
             <span>openapi.yaml</span>
             <ExternalLink :size="11" aria-hidden="true" />
           </a>
+          <router-link to="/mcp" class="spec-pill">
+            <Cpu :size="11" aria-hidden="true" />
+            <span>MCP (29)</span>
+          </router-link>
         </div>
       </div>
 

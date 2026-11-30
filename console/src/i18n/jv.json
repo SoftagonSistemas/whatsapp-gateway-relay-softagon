@@ -10,7 +10,8 @@
     "search": "Golèk utawa ketik nomer…",
     "bySoftagon": "Digawé déning Softagon Sistemas",
     "talkToUs": "Bukak softagon.com.br · Hubungi kita",
-    "userDocs": "Dokumèntasi"
+    "userDocs": "Dokumèntasi",
+    "mcpRef": "Dokumentasi MCP"
   },
   "home": {
     "eyebrow": "Gateway WhatsApp · v{version}",
@@ -68,7 +69,9 @@
     "hNew": "nomer anyar",
     "hClear": "busak",
     "try1": "Coba: 62 812-3456-7890",
-    "try2": "Coba: webhook"
+    "try2": "Coba: webhook",
+    "mcp": "Server MCP (Agen AI)",
+    "mcpSub": "29 piranti kanggo Claude, Cursor, Grok Bot & n8n"
   },
   "connect": {
     "backAria": "Bali menyang bar préntah",
@@ -260,7 +263,12 @@
       "created": "Digawe",
       "error": "Kesalahan"
     },
-    "aDelete": "Busak sesi"
+    "aDelete": "Busak sesi",
+    "inactiveF": "Mati",
+    "whisperReady": "Whisper siap",
+    "whisperOff": "Fitur Whisper mati",
+    "mcpTitle": "Server MCP (AI)",
+    "mcpSub": "29 piranti · Streamable HTTP & stdio kanggo agen"
   },
   "events": {
     "title": "Kedadéan",
@@ -393,5 +401,35 @@
     "webhooksUpdate": "Gagal nganyari webhook.",
     "webhooksDelete": "Gagal mbusak webhook.",
     "generic": "Ana kesalahan sing ora dikarepake. Mangga coba maneh."
+  },
+  "mcpReference": {
+    "title": "Server MCP",
+    "subtitle": "Sambungake agen AI (Claude Desktop, Cursor, Windsurf, Grok Bot, n8n) menyang WhatsApp nganggo 29 piranti bawaan liwat Streamable HTTP utawa stdio.",
+    "badge": "29 piranti · HTTP + stdio",
+    "filter": "Saring piranti MCP…",
+    "noMatch": "Ora ana piranti sing cocok.",
+    "quickDocs": "Dokumentasi",
+    "fullGuide": "Pandhuan lengkap (GitHub)",
+    "openApi": "Referensi REST API",
+    "copyEndpoint": "Salin endpoint",
+    "setupTitle": "Pasang cepet",
+    "tabHttp": "Streamable HTTP",
+    "tabDocker": "stdio (Docker)",
+    "tabBinary": "stdio (Biner)",
+    "showKey": "Lebokake kunci saiki",
+    "hideKey": "Dhelikake kunci",
+    "envNote": "Aktifake endpoint HTTP nganggo MCP_HTTP_ENABLED=true (standar 127.0.0.1:8081/mcp). Piranti destruktif butuh MCP_ALLOW_DESTRUCTIVE=true.",
+    "params": "Parameter",
+    "noParams": "Ora ana parameter wajib.",
+    "exampleArgs": "Conto argumen JSON",
+    "safetyRead": "Waca wae",
+    "safetyWrite": "Tulis · Diaudit",
+    "safetyGuarded": "Destruktif · Dijaga",
+    "groups": {
+      "sessions": "Sesi & sambungan",
+      "messages": "Pesen, media & audio",
+      "contacts": "Kontak & grup",
+      "admin": "Administrasi (dijaga)"
+    }
   }
 }

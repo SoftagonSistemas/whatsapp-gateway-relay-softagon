@@ -10,7 +10,8 @@
     "search": "Cari atau taip nombor…",
     "bySoftagon": "Dibangunkan oleh Softagon Sistemas",
     "talkToUs": "Layari softagon.com.br · Hubungi kami",
-    "userDocs": "Dokumentasi"
+    "userDocs": "Dokumentasi",
+    "mcpRef": "Dokumentasi MCP"
   },
   "home": {
     "eyebrow": "Gerbang WhatsApp · v{version}",
@@ -68,7 +69,9 @@
     "hNew": "nombor baharu",
     "hClear": "kosongkan",
     "try1": "Cuba: 62 812-3456-7890",
-    "try2": "Cuba: webhook"
+    "try2": "Cuba: webhook",
+    "mcp": "Pelayan MCP (Ejen AI)",
+    "mcpSub": "29 alat untuk Claude, Cursor, Grok Bot & n8n"
   },
   "connect": {
     "backAria": "Kembali ke bar arahan",
@@ -260,7 +263,12 @@
       "created": "Dicipta",
       "error": "Ralat"
     },
-    "aDelete": "Padam sesi"
+    "aDelete": "Padam sesi",
+    "inactiveF": "Dimatikan",
+    "whisperReady": "Whisper sedia",
+    "whisperOff": "Ciri Whisper dimatikan",
+    "mcpTitle": "Pelayan MCP (AI)",
+    "mcpSub": "29 alat · Streamable HTTP & stdio untuk ejen"
   },
   "events": {
     "title": "Acara",
@@ -393,5 +401,35 @@
     "webhooksUpdate": "Gagal mengemas kini webhook.",
     "webhooksDelete": "Gagal memadam webhook.",
     "generic": "Ralat tidak dijangka berlaku. Sila cuba lagi."
+  },
+  "mcpReference": {
+    "title": "Pelayan MCP",
+    "subtitle": "Sambungkan ejen AI (Claude Desktop, Cursor, Windsurf, Grok Bot, n8n) ke WhatsApp dengan 29 alat terbina melalui Streamable HTTP atau stdio.",
+    "badge": "29 alat · HTTP + stdio",
+    "filter": "Tapis alat MCP…",
+    "noMatch": "Tiada alat ditemui.",
+    "quickDocs": "Dokumentasi",
+    "fullGuide": "Panduan penuh (GitHub)",
+    "openApi": "Rujukan REST API",
+    "copyEndpoint": "Salin titik akhir",
+    "setupTitle": "Persediaan pantas",
+    "tabHttp": "Streamable HTTP",
+    "tabDocker": "stdio (Docker)",
+    "tabBinary": "stdio (Binari)",
+    "showKey": "Sertakan kunci semasa",
+    "hideKey": "Sembunyikan kunci",
+    "envNote": "Aktifkan titik akhir HTTP dengan MCP_HTTP_ENABLED=true (lalai 127.0.0.1:8081/mcp). Alat pemusnah memerlukan MCP_ALLOW_DESTRUCTIVE=true.",
+    "params": "Parameter",
+    "noParams": "Tiada parameter wajib.",
+    "exampleArgs": "Contoh argumen JSON",
+    "safetyRead": "Baca sahaja",
+    "safetyWrite": "Tulis · Diaudit",
+    "safetyGuarded": "Pemusnah · Dilindungi",
+    "groups": {
+      "sessions": "Sesi & gandingan",
+      "messages": "Mesej, media & audio",
+      "contacts": "Kenalan & kumpulan",
+      "admin": "Pentadbiran (dilindungi)"
+    }
   }
 }

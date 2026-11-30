@@ -6,6 +6,7 @@ import {
   Activity,
   BookOpen,
   Contrast,
+  Cpu,
   Globe,
   KeyRound,
   Mic,
@@ -203,6 +204,18 @@ const allItems = computed<PaletteItem[]>(() => {
       run: () => router.push({ name: 'api' }),
     },
     {
+      id: 'sys-mcp',
+      section: 'sys',
+      title: t('home.mcp'),
+      sub: t('home.mcpSub'),
+      meta: t('home.mAi'),
+      kbd: 'g m',
+      icon: 'cpu',
+      tint: 'cyan',
+      keywords: 'mcp model context protocol claude cursor windsurf grok bot agentes ia ai tools stdio http',
+      run: () => router.push({ name: 'mcp' }),
+    },
+    {
       id: 'sys-key',
       section: 'sys',
       title: t('home.key'),
@@ -382,6 +395,7 @@ onMounted(() => {
               <Mic v-else-if="it.icon === 'mic'" :size="18" aria-hidden="true" />
               <Activity v-else-if="it.icon === 'pulse'" :size="18" aria-hidden="true" />
               <BookOpen v-else-if="it.icon === 'book'" :size="18" aria-hidden="true" />
+              <Cpu v-else-if="it.icon === 'cpu'" :size="18" aria-hidden="true" />
               <KeyRound v-else-if="it.icon === 'key'" :size="18" aria-hidden="true" />
               <Globe v-else-if="it.icon === 'globe'" :size="18" aria-hidden="true" />
               <Contrast v-else-if="it.icon === 'theme'" :size="18" aria-hidden="true" />

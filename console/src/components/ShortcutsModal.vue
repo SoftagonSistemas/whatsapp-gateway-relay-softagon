@@ -15,6 +15,7 @@ const shortcuts = [
   { keys: ['g', 's'], label: () => t('home.sSess') },
   { keys: ['g', 'e'], label: () => t('home.hooks') },
   { keys: ['g', 'a'], label: () => t('common.apiRef') },
+  { keys: ['g', 'm'], label: () => t('common.mcpRef') },
   { keys: ['↑', '↓', '↵', 'esc'], label: () => `${t('home.hNav')} · ${t('home.hRun')} · ${t('home.hClear')}` },
   { keys: ['r'], label: () => t('connect.regen') },
   { keys: [`${MOD_KEY}↵`], label: () => t('apiReference.run') },

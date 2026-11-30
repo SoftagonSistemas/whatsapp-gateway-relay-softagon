@@ -47,6 +47,11 @@ export const router = createRouter({
       component: () => import('../views/ApiReferenceView.vue'),
     },
     {
+      path: '/mcp',
+      name: 'mcp',
+      component: () => import('../views/McpReferenceView.vue'),
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: '/',
     },

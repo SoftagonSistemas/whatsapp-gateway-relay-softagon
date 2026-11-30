@@ -41,11 +41,15 @@ struct ActiveSession {
 
 impl ActiveSession {
     async fn shutdown(self) {
-        self.client.disconnect().await;
+        let _ = self.client.shutdown().await;
         if let Some(rx) = self.done_rx.into_inner() {
             let _ = tokio::time::timeout(std::time::Duration::from_secs(5), rx).await;
         }
     }
+}
+
+fn ts_to_utc(ts: whatsapp_rust::Timestamp) -> chrono::DateTime<Utc> {
+    chrono::DateTime::<Utc>::from_timestamp_millis(ts.as_millis()).unwrap_or_else(Utc::now)
 }
 
 pub struct WhatsAppRustEngine {
@@ -211,7 +215,7 @@ impl WhatsAppEngine for WhatsAppRustEngine {
         }
 
         let db_path = self.session_db_path(session_id)?;
-        let store = SqliteStore::new(&db_path).await.map_err(|e| {
+        let store = SqliteStore::open(&db_path).await.map_err(|e| {
             EngineError::Protocol(format!("failed to open whatsapp sqlite store: {e}"))
         })?;
 
@@ -320,7 +324,8 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             return Err(EngineError::SessionNotFound(session_id.to_string()));
         };
         let client = active.client.clone();
-        client.logout().await;
+        let report = client.logout().await;
+        debug!(session_id = %session_id, ?report, "whatsapp logout finished");
         *active.status.write().await = SessionConnectionState::LoggedOut;
         *active.qr.write().await = None;
         active.shutdown().await;
@@ -393,9 +398,9 @@ impl WhatsAppEngine for WhatsAppRustEngine {
 
         // Wait for the underlying WhatsApp Noise WebSocket to finish connecting before
         // sending the pair-code IQ (avoids racing `Bot::spawn()` / reconnect handshakes).
-        if !client.is_connected() {
+        if !client.is_socket_connected() {
             client
-                .wait_for_socket(std::time::Duration::from_secs(20))
+                .wait_for_socket_ready(std::time::Duration::from_secs(20))
                 .await
                 .map_err(|e| {
                     EngineError::Protocol(format!(
@@ -464,38 +469,29 @@ impl WhatsAppEngine for WhatsAppRustEngine {
         };
 
         let to = resolve_recipient_jid(&client, &params.to).await?;
-        let msg = if let Some(reply_id) = params
+        let mut msg = wa::Message::default();
+        if let Some(reply_id) = params
             .reply_to_id
             .as_deref()
             .map(str::trim)
             .filter(|s| !s.is_empty())
         {
-            wa::Message {
-                extended_text_message: wa::message::ExtendedTextMessage {
-                    text: Some(params.text),
-                    context_info: wa::ContextInfo {
-                        stanza_id: Some(reply_id.to_string()),
-                        ..Default::default()
-                    }
-                    .into(),
-                    ..Default::default()
-                }
-                .into(),
-                ..Default::default()
-            }
+            let mut ctx = wa::ContextInfo::default();
+            ctx.stanza_id = Some(reply_id.to_string());
+            let mut ext = wa::message::ExtendedTextMessage::default();
+            ext.text = Some(params.text);
+            ext.context_info = ctx.into();
+            msg.extended_text_message = ext.into();
         } else {
-            wa::Message {
-                conversation: Some(params.text),
-                ..Default::default()
-            }
-        };
+            msg.conversation = Some(params.text);
+        }
         let res = client
             .send_message(to, msg)
             .await
             .map_err(|e| EngineError::Protocol(format!("send_message failed: {e}")))?;
 
         Ok(SendResult {
-            external_message_id: res.message_id,
+            external_message_id: res.message_id.to_string(),
         })
     }
 
@@ -534,93 +530,80 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             .as_deref()
             .map(str::trim)
             .filter(|s| !s.is_empty())
-            .map(|id| wa::ContextInfo {
-                stanza_id: Some(id.to_string()),
-                ..Default::default()
+            .map(|id| {
+                let mut ctx = wa::ContextInfo::default();
+                ctx.stanza_id = Some(id.to_string());
+                ctx
             });
 
-        let msg = match params.kind {
-            MediaKind::Image => wa::Message {
-                image_message: wa::message::ImageMessage {
-                    mimetype: Some(params.mime_type),
-                    caption: params.caption,
-                    url: Some(upload.url),
-                    direct_path: Some(upload.direct_path),
-                    media_key: Some(upload.media_key.to_vec()),
-                    file_enc_sha256: Some(upload.file_enc_sha256.to_vec()),
-                    file_sha256: Some(upload.file_sha256.to_vec()),
-                    file_length: Some(upload.file_length),
-                    context_info: ctx_info.into(),
-                    ..Default::default()
-                }
-                .into(),
-                ..Default::default()
-            },
-            MediaKind::Video => wa::Message {
-                video_message: wa::message::VideoMessage {
-                    mimetype: Some(params.mime_type),
-                    caption: params.caption,
-                    url: Some(upload.url),
-                    direct_path: Some(upload.direct_path),
-                    media_key: Some(upload.media_key.to_vec()),
-                    file_enc_sha256: Some(upload.file_enc_sha256.to_vec()),
-                    file_sha256: Some(upload.file_sha256.to_vec()),
-                    file_length: Some(upload.file_length),
-                    context_info: ctx_info.into(),
-                    ..Default::default()
-                }
-                .into(),
-                ..Default::default()
-            },
-            MediaKind::Audio => wa::Message {
-                audio_message: wa::message::AudioMessage {
-                    mimetype: Some(params.mime_type),
-                    url: Some(upload.url),
-                    direct_path: Some(upload.direct_path),
-                    media_key: Some(upload.media_key.to_vec()),
-                    file_enc_sha256: Some(upload.file_enc_sha256.to_vec()),
-                    file_sha256: Some(upload.file_sha256.to_vec()),
-                    file_length: Some(upload.file_length),
-                    ptt: Some(params.as_voice_note),
-                    context_info: ctx_info.into(),
-                    ..Default::default()
-                }
-                .into(),
-                ..Default::default()
-            },
-            MediaKind::Document => wa::Message {
-                document_message: wa::message::DocumentMessage {
-                    mimetype: Some(params.mime_type),
-                    file_name: params.filename,
-                    caption: params.caption,
-                    url: Some(upload.url),
-                    direct_path: Some(upload.direct_path),
-                    media_key: Some(upload.media_key.to_vec()),
-                    file_enc_sha256: Some(upload.file_enc_sha256.to_vec()),
-                    file_sha256: Some(upload.file_sha256.to_vec()),
-                    file_length: Some(upload.file_length),
-                    context_info: ctx_info.into(),
-                    ..Default::default()
-                }
-                .into(),
-                ..Default::default()
-            },
-            MediaKind::Sticker => wa::Message {
-                sticker_message: wa::message::StickerMessage {
-                    mimetype: Some(params.mime_type),
-                    url: Some(upload.url),
-                    direct_path: Some(upload.direct_path),
-                    media_key: Some(upload.media_key.to_vec()),
-                    file_enc_sha256: Some(upload.file_enc_sha256.to_vec()),
-                    file_sha256: Some(upload.file_sha256.to_vec()),
-                    file_length: Some(upload.file_length),
-                    context_info: ctx_info.into(),
-                    ..Default::default()
-                }
-                .into(),
-                ..Default::default()
-            },
-        };
+        let mut msg = wa::Message::default();
+        match params.kind {
+            MediaKind::Image => {
+                let mut m = wa::message::ImageMessage::default();
+                m.mimetype = Some(params.mime_type);
+                m.caption = params.caption;
+                m.url = Some(upload.url);
+                m.direct_path = Some(upload.direct_path);
+                m.media_key = Some(upload.media_key.to_vec());
+                m.file_enc_sha256 = Some(upload.file_enc_sha256.to_vec());
+                m.file_sha256 = Some(upload.file_sha256.to_vec());
+                m.file_length = Some(upload.file_length);
+                m.context_info = ctx_info.into();
+                msg.image_message = m.into();
+            }
+            MediaKind::Video => {
+                let mut m = wa::message::VideoMessage::default();
+                m.mimetype = Some(params.mime_type);
+                m.caption = params.caption;
+                m.url = Some(upload.url);
+                m.direct_path = Some(upload.direct_path);
+                m.media_key = Some(upload.media_key.to_vec());
+                m.file_enc_sha256 = Some(upload.file_enc_sha256.to_vec());
+                m.file_sha256 = Some(upload.file_sha256.to_vec());
+                m.file_length = Some(upload.file_length);
+                m.context_info = ctx_info.into();
+                msg.video_message = m.into();
+            }
+            MediaKind::Audio => {
+                let mut m = wa::message::AudioMessage::default();
+                m.mimetype = Some(params.mime_type);
+                m.url = Some(upload.url);
+                m.direct_path = Some(upload.direct_path);
+                m.media_key = Some(upload.media_key.to_vec());
+                m.file_enc_sha256 = Some(upload.file_enc_sha256.to_vec());
+                m.file_sha256 = Some(upload.file_sha256.to_vec());
+                m.file_length = Some(upload.file_length);
+                m.ptt = Some(params.as_voice_note);
+                m.context_info = ctx_info.into();
+                msg.audio_message = m.into();
+            }
+            MediaKind::Document => {
+                let mut m = wa::message::DocumentMessage::default();
+                m.mimetype = Some(params.mime_type);
+                m.file_name = params.filename;
+                m.caption = params.caption;
+                m.url = Some(upload.url);
+                m.direct_path = Some(upload.direct_path);
+                m.media_key = Some(upload.media_key.to_vec());
+                m.file_enc_sha256 = Some(upload.file_enc_sha256.to_vec());
+                m.file_sha256 = Some(upload.file_sha256.to_vec());
+                m.file_length = Some(upload.file_length);
+                m.context_info = ctx_info.into();
+                msg.document_message = m.into();
+            }
+            MediaKind::Sticker => {
+                let mut m = wa::message::StickerMessage::default();
+                m.mimetype = Some(params.mime_type);
+                m.url = Some(upload.url);
+                m.direct_path = Some(upload.direct_path);
+                m.media_key = Some(upload.media_key.to_vec());
+                m.file_enc_sha256 = Some(upload.file_enc_sha256.to_vec());
+                m.file_sha256 = Some(upload.file_sha256.to_vec());
+                m.file_length = Some(upload.file_length);
+                m.context_info = ctx_info.into();
+                msg.sticker_message = m.into();
+            }
+        }
 
         let res = client
             .send_message(to, msg)
@@ -628,7 +611,7 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             .map_err(|e| EngineError::Protocol(format!("send media message failed: {e}")))?;
 
         Ok(SendResult {
-            external_message_id: res.message_id,
+            external_message_id: res.message_id.to_string(),
         })
     }
 
@@ -785,18 +768,17 @@ impl WhatsAppEngine for WhatsAppRustEngine {
     ) -> Result<SendResult, EngineError> {
         let client = self.connected_client(session_id).await?;
         let chat = resolve_recipient_jid(&client, &params.chat_jid).await?;
-        let target_key = wa::MessageKey {
-            remote_jid: Some(chat.to_string()),
-            from_me: Some(params.from_me),
-            id: Some(params.message_external_id),
-            participant: params.participant,
-        };
+        let mut target_key = wa::MessageKey::default();
+        target_key.remote_jid = Some(chat.to_string());
+        target_key.from_me = Some(params.from_me);
+        target_key.id = Some(params.message_external_id);
+        target_key.participant = params.participant;
         let res = client
-            .send_reaction(chat, target_key, &params.emoji)
+            .send_reaction_raw(chat, target_key, &params.emoji)
             .await
             .map_err(|e| EngineError::Protocol(format!("send_reaction failed: {e}")))?;
         Ok(SendResult {
-            external_message_id: res.message_id,
+            external_message_id: res.message_id.to_string(),
         })
     }
 
@@ -829,23 +811,19 @@ impl WhatsAppEngine for WhatsAppRustEngine {
     ) -> Result<SendResult, EngineError> {
         let client = self.connected_client(session_id).await?;
         let to = resolve_recipient_jid(&client, &params.to).await?;
-        let msg = wa::Message {
-            location_message: wa::message::LocationMessage {
-                degrees_latitude: Some(params.latitude),
-                degrees_longitude: Some(params.longitude),
-                name: params.name,
-                address: params.address,
-                ..Default::default()
-            }
-            .into(),
-            ..Default::default()
-        };
+        let mut loc = wa::message::LocationMessage::default();
+        loc.degrees_latitude = Some(params.latitude);
+        loc.degrees_longitude = Some(params.longitude);
+        loc.name = params.name;
+        loc.address = params.address;
+        let mut msg = wa::Message::default();
+        msg.location_message = loc.into();
         let res = client
             .send_message(to, msg)
             .await
             .map_err(|e| EngineError::Protocol(format!("send_location failed: {e}")))?;
         Ok(SendResult {
-            external_message_id: res.message_id,
+            external_message_id: res.message_id.to_string(),
         })
     }
 
@@ -856,21 +834,17 @@ impl WhatsAppEngine for WhatsAppRustEngine {
     ) -> Result<SendResult, EngineError> {
         let client = self.connected_client(session_id).await?;
         let to = resolve_recipient_jid(&client, &params.to).await?;
-        let msg = wa::Message {
-            contact_message: wa::message::ContactMessage {
-                display_name: Some(params.display_name),
-                vcard: Some(params.vcard),
-                ..Default::default()
-            }
-            .into(),
-            ..Default::default()
-        };
+        let mut contact = wa::message::ContactMessage::default();
+        contact.display_name = Some(params.display_name);
+        contact.vcard = Some(params.vcard);
+        let mut msg = wa::Message::default();
+        msg.contact_message = contact.into();
         let res = client
             .send_message(to, msg)
             .await
             .map_err(|e| EngineError::Protocol(format!("send_contact failed: {e}")))?;
         Ok(SendResult {
-            external_message_id: res.message_id,
+            external_message_id: res.message_id.to_string(),
         })
     }
 
@@ -883,13 +857,17 @@ impl WhatsAppEngine for WhatsAppRustEngine {
     ) -> Result<String, EngineError> {
         let client = self.connected_client(session_id).await?;
         let to = resolve_recipient_jid(&client, chat_jid).await?;
-        let new_msg = wa::Message {
-            conversation: Some(new_text.to_string()),
-            ..Default::default()
-        };
+        let mut new_msg = wa::Message::default();
+        new_msg.conversation = Some(new_text.to_string());
         client
-            .edit_message(to, external_message_id, new_msg)
+            .edit_message_raw(
+                to,
+                external_message_id,
+                new_msg,
+                whatsapp_rust::EditOptions::default(),
+            )
             .await
+            .map(|res| res.message_id.to_string())
             .map_err(|e| EngineError::Protocol(format!("edit_message failed: {e}")))
     }
 
@@ -912,12 +890,13 @@ impl WhatsAppEngine for WhatsAppRustEngine {
         let client = self.connected_client(session_id).await?;
         let to = resolve_recipient_jid(&client, chat_jid).await?;
         client
-            .revoke_message(
+            .revoke_message_raw(
                 to,
                 external_message_id,
                 whatsapp_rust::send::RevokeType::Sender,
             )
             .await
+            .map(|_| ())
             .map_err(|e| EngineError::Protocol(format!("revoke_message failed: {e}")))
     }
 
@@ -965,16 +944,28 @@ impl WhatsAppEngine for WhatsAppRustEngine {
     ) -> Result<Option<crate::engines::whatsapp::ProfilePictureInfo>, EngineError> {
         let client = self.connected_client(session_id).await?;
         let jid = resolve_recipient_jid(&client, jid_or_phone).await?;
-        let pic = client
-            .contacts()
-            .get_profile_picture(&jid, preview)
+        let target = if jid.is_group() {
+            whatsapp_rust::ProfilePictureTarget::Group(&jid)
+        } else {
+            whatsapp_rust::ProfilePictureTarget::Contact(&jid)
+        };
+        let pic_type = if preview {
+            whatsapp_rust::ProfilePictureType::Preview
+        } else {
+            whatsapp_rust::ProfilePictureType::Full
+        };
+        let lookup = client
+            .pictures()
+            .lookup(whatsapp_rust::ProfilePictureRequest::new(target, pic_type))
             .await
             .map_err(|e| EngineError::Protocol(format!("get_profile_picture failed: {e}")))?;
-        Ok(pic.map(|p| crate::engines::whatsapp::ProfilePictureInfo {
-            id: p.id,
-            url: p.url,
-            direct_path: p.direct_path,
-        }))
+        Ok(lookup
+            .found()
+            .map(|p| crate::engines::whatsapp::ProfilePictureInfo {
+                id: p.id.clone(),
+                url: p.url.clone(),
+                direct_path: p.direct_path.clone(),
+            }))
     }
 
     async fn list_groups(
@@ -982,29 +973,18 @@ impl WhatsAppEngine for WhatsAppRustEngine {
         session_id: &str,
     ) -> Result<Vec<crate::engines::whatsapp::GroupInfoView>, EngineError> {
         let client = self.connected_client(session_id).await?;
-        let map = client
+        let groups = client
             .groups()
-            .get_participating()
+            .list_participating()
             .await
             .map_err(|e| EngineError::Protocol(format!("list_groups failed: {e}")))?;
-        Ok(map
-            .into_values()
+        Ok(groups
+            .into_iter()
             .map(|g| crate::engines::whatsapp::GroupInfoView {
                 jid: g.id.to_string(),
-                subject: g.subject,
-                participant_count: g.participants.len(),
-                participants: g
-                    .participants
-                    .into_iter()
-                    .map(|p| crate::engines::whatsapp::GroupParticipantInfo {
-                        jid: p.jid.to_string(),
-                        phone_number: p
-                            .phone_number
-                            .as_ref()
-                            .and_then(|j| extract_phone_from_jid(&j.to_string())),
-                        is_admin: p.is_admin(),
-                    })
-                    .collect(),
+                subject: g.subject.unwrap_or_default(),
+                participant_count: g.participant_count.unwrap_or(0) as usize,
+                participants: Vec::new(),
             })
             .collect())
     }
@@ -1018,12 +998,12 @@ impl WhatsAppEngine for WhatsAppRustEngine {
         let jid = resolve_recipient_jid(&client, group_jid).await?;
         let g = client
             .groups()
-            .get_metadata(&jid)
+            .fetch_metadata(&jid)
             .await
             .map_err(|e| EngineError::Protocol(format!("get_group_info failed: {e}")))?;
         Ok(crate::engines::whatsapp::GroupInfoView {
             jid: g.id.to_string(),
-            subject: g.subject,
+            subject: g.subject.unwrap_or_default(),
             participant_count: g.participants.len(),
             participants: g
                 .participants
@@ -1256,7 +1236,7 @@ async fn handle_wa_event(
                                     chat_jid: item.info.source.chat.to_string(),
                                     external_id: ext_id,
                                     new_text,
-                                    timestamp: item.info.timestamp,
+                                    timestamp: ts_to_utc(item.info.timestamp),
                                 })
                                 .await;
                             continue;
@@ -1268,7 +1248,7 @@ async fn handle_wa_event(
                                     chat_jid: item.info.source.chat.to_string(),
                                     external_id: ext_id,
                                     sender_jid: Some(item.info.source.sender.to_string()),
-                                    timestamp: item.info.timestamp,
+                                    timestamp: ts_to_utc(item.info.timestamp),
                                 })
                                 .await;
                             continue;
@@ -1297,7 +1277,7 @@ async fn handle_wa_event(
                 let _ = tx
                     .send(EngineEvent::MessageAck {
                         session_id: session_id.to_string(),
-                        external_id: msg_id.clone(),
+                        external_id: msg_id.to_string(),
                         chat_jid: chat_jid.clone(),
                         ack_status: ack_status.clone(),
                     })
@@ -1308,13 +1288,10 @@ async fn handle_wa_event(
             if is_ignored_jid(&cp.source.chat) {
                 return;
             }
-            let state = match (cp.state, cp.media) {
-                (
-                    whatsapp_rust::wacore::types::presence::ChatPresence::Composing,
-                    whatsapp_rust::wacore::types::presence::ChatPresenceMedia::Audio,
-                ) => "recording",
-                (whatsapp_rust::wacore::types::presence::ChatPresence::Composing, _) => "composing",
-                (whatsapp_rust::wacore::types::presence::ChatPresence::Paused, _) => "paused",
+            let state = match cp.state {
+                whatsapp_rust::wacore::types::presence::ChatActivity::RecordingAudio => "recording",
+                whatsapp_rust::wacore::types::presence::ChatActivity::Typing => "composing",
+                whatsapp_rust::wacore::types::presence::ChatActivity::Idle | _ => "paused",
             };
             let _ = tx
                 .send(EngineEvent::PresenceUpdated {
@@ -1330,10 +1307,11 @@ async fn handle_wa_event(
             if is_ignored_jid(&p.from) {
                 return;
             }
-            let state = if p.unavailable {
-                "unavailable"
-            } else {
-                "available"
+            let state = match p.status {
+                whatsapp_rust::wacore::types::presence::PresenceStatus::Available => "available",
+                whatsapp_rust::wacore::types::presence::PresenceStatus::Unavailable | _ => {
+                    "unavailable"
+                }
             };
             let _ = tx
                 .send(EngineEvent::PresenceUpdated {
@@ -1341,7 +1319,7 @@ async fn handle_wa_event(
                     chat_jid: p.from.to_string(),
                     sender_jid: Some(p.from.to_string()),
                     state: state.to_string(),
-                    last_seen: p.last_seen,
+                    last_seen: p.last_seen.map(ts_to_utc),
                 })
                 .await;
         }
@@ -1385,44 +1363,6 @@ async fn handle_wa_event(
                         .clone()
                         .filter(|s| !s.trim().is_empty()),
                     push_name: None,
-                })
-                .await;
-        }
-        Event::PushNameUpdate(pnu) => {
-            if is_ignored_jid(&pnu.jid) || pnu.new_push_name.trim().is_empty() {
-                return;
-            }
-            let bare = pnu.jid.to_non_ad();
-            let (jid, lid, phone_number) = if bare.is_lid() {
-                if let Ok(Some(entry)) = client.get_lid_pn_entry(&bare).await
-                    && !entry.phone_number.is_empty()
-                {
-                    let pn = entry.phone_number.to_string();
-                    (
-                        format!("{pn}@s.whatsapp.net"),
-                        Some(bare.to_string()),
-                        Some(pn),
-                    )
-                } else {
-                    (bare.to_string(), Some(bare.to_string()), None)
-                }
-            } else {
-                let pn = bare
-                    .user
-                    .chars()
-                    .all(|c| c.is_ascii_digit())
-                    .then(|| bare.user.to_string());
-                (bare.to_string(), None, pn)
-            };
-            let _ = tx
-                .send(EngineEvent::ContactSynced {
-                    session_id: session_id.to_string(),
-                    jid,
-                    lid,
-                    phone_number,
-                    full_name: None,
-                    first_name: None,
-                    push_name: Some(pnu.new_push_name.clone()),
                 })
                 .await;
         }
@@ -1586,7 +1526,7 @@ async fn convert_inbound_message(
     client: &Arc<whatsapp_rust::Client>,
 ) -> Option<InboundMessage> {
     let msg = unwrap_message_content(raw_msg);
-    let external_id = info.id.clone();
+    let external_id = info.id.to_string();
     let chat_jid = info.source.chat.to_string();
     let sender_jid = Some(info.source.sender.to_string());
     let sender_name = {
@@ -1644,7 +1584,7 @@ async fn convert_inbound_message(
         }
     }
     let quoted = extract_quoted_message(msg);
-    let timestamp = info.timestamp;
+    let timestamp = ts_to_utc(info.timestamp);
     let is_history_sync = (Utc::now() - timestamp).num_seconds() > 300;
 
     if let Some(audio) = msg.audio_message.as_option() {
@@ -1908,7 +1848,7 @@ async fn download_media_bytes(
     client: &Arc<whatsapp_rust::Client>,
     downloadable: &dyn Downloadable,
 ) -> Option<Bytes> {
-    match client.download(downloadable).await {
+    match client.download(downloadable, Default::default()).await {
         Ok(data) => Some(Bytes::from(data)),
         Err(err) => {
             warn!(error = %err, "failed to download inbound media from whatsapp");

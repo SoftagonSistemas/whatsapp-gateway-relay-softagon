@@ -10,7 +10,8 @@
     "search": "Rechercher ou saisir un numéro…",
     "bySoftagon": "Développé par Softagon Sistemas",
     "talkToUs": "Visitez softagon.com.br · Contactez-nous",
-    "userDocs": "Documentation"
+    "userDocs": "Documentation",
+    "mcpRef": "Documentation MCP"
   },
   "home": {
     "eyebrow": "Passerelle WhatsApp · v{version}",
@@ -68,7 +69,9 @@
     "hNew": "nouveau numéro",
     "hClear": "effacer",
     "try1": "Essayez : 11 99999-0001",
-    "try2": "Essayez : webhook"
+    "try2": "Essayez : webhook",
+    "mcp": "Serveur MCP (Agents IA)",
+    "mcpSub": "29 outils pour Claude, Cursor, Grok Bot et n8n"
   },
   "connect": {
     "backAria": "Retour à la barre de commandes",
@@ -260,7 +263,12 @@
       "created": "Créée",
       "error": "Erreur"
     },
-    "aDelete": "Supprimer la session"
+    "aDelete": "Supprimer la session",
+    "inactiveF": "Désactivée",
+    "whisperReady": "Whisper prêt",
+    "whisperOff": "Whisper désactivé",
+    "mcpTitle": "Serveur MCP (IA)",
+    "mcpSub": "29 outils · Streamable HTTP et stdio pour agents"
   },
   "events": {
     "title": "Événements",
@@ -393,5 +401,35 @@
     "webhooksUpdate": "Impossible de mettre à jour le webhook.",
     "webhooksDelete": "Impossible de supprimer le webhook.",
     "generic": "Une erreur inattendue s’est produite. Veuillez réessayer."
+  },
+  "mcpReference": {
+    "title": "Serveur MCP",
+    "subtitle": "Connectez des agents IA (Claude Desktop, Cursor, Windsurf, Grok Bot, n8n) à WhatsApp avec 29 outils natifs via Streamable HTTP ou stdio.",
+    "badge": "29 outils · HTTP + stdio",
+    "filter": "Filtrer les outils MCP…",
+    "noMatch": "Aucun outil trouvé.",
+    "quickDocs": "Documentation",
+    "fullGuide": "Guide complet (GitHub)",
+    "openApi": "Référence REST API",
+    "copyEndpoint": "Copier le endpoint",
+    "setupTitle": "Connexion rapide",
+    "tabHttp": "Streamable HTTP",
+    "tabDocker": "stdio (Docker)",
+    "tabBinary": "stdio (Binaire)",
+    "showKey": "Inclure la clé actuelle",
+    "hideKey": "Masquer la clé",
+    "envNote": "Activez le endpoint HTTP avec MCP_HTTP_ENABLED=true (par défaut 127.0.0.1:8081/mcp). Les outils destructifs exigent MCP_ALLOW_DESTRUCTIVE=true.",
+    "params": "Paramètres",
+    "noParams": "Aucun paramètre requis.",
+    "exampleArgs": "Exemple d’arguments JSON",
+    "safetyRead": "Lecture",
+    "safetyWrite": "Écriture · Auditée",
+    "safetyGuarded": "Destructive · Protégée",
+    "groups": {
+      "sessions": "Sessions et jumelage",
+      "messages": "Messages, médias et audio",
+      "contacts": "Contacts et groupes",
+      "admin": "Administration (protégées)"
+    }
   }
 }

@@ -91,6 +91,7 @@ pub struct SessionManager {
     presence_subscribed: Mutex<std::collections::HashSet<(String, String)>>,
     coalesce_buffers: CoalesceMap,
     seen_connected: Mutex<std::collections::HashSet<String>>,
+    contact_sync_scheduled: Arc<Mutex<std::collections::HashSet<String>>>,
     reconnect_count: std::sync::atomic::AtomicU64,
 }
 
@@ -118,6 +119,7 @@ impl SessionManager {
             presence_subscribed: Mutex::new(std::collections::HashSet::new()),
             coalesce_buffers: Arc::new(Mutex::new(HashMap::new())),
             seen_connected: Mutex::new(std::collections::HashSet::new()),
+            contact_sync_scheduled: Arc::new(Mutex::new(std::collections::HashSet::new())),
             reconnect_count: std::sync::atomic::AtomicU64::new(0),
         });
         (manager, event_rx)
@@ -1373,14 +1375,27 @@ impl SessionManager {
                     let _ = self.migrate_legacy_lid_history(&session_id).await;
                     let _ = self.db.backfill_contacts_from_messages(&session_id).await;
                     if self.db.count_named_contacts(&session_id).await.unwrap_or(0) == 0 {
-                        let engine = Arc::clone(&self.engine);
-                        let sid_clone = session_id.clone();
-                        tokio::spawn(async move {
-                            tokio::time::sleep(Duration::from_secs(3)).await;
-                            if let Err(err) = engine.sync_contacts(&sid_clone).await {
-                                warn!(session_id = %sid_clone, error = %err, "background full contact sync failed");
-                            }
-                        });
+                        let should_spawn = {
+                            let mut scheduled = self.contact_sync_scheduled.lock().await;
+                            scheduled.insert(session_id.clone())
+                        };
+                        if should_spawn {
+                            let db = self.db.clone();
+                            let engine = Arc::clone(&self.engine);
+                            let scheduled = Arc::clone(&self.contact_sync_scheduled);
+                            let sid_clone = session_id.clone();
+                            tokio::spawn(async move {
+                                // Wait for WhatsApp's native Initial App State Sync to finish
+                                // before deciding whether a legacy fallback full sync is needed.
+                                tokio::time::sleep(Duration::from_secs(15)).await;
+                                if db.count_named_contacts(&sid_clone).await.unwrap_or(0) == 0
+                                    && let Err(err) = engine.sync_contacts(&sid_clone).await
+                                {
+                                    warn!(session_id = %sid_clone, error = %err, "background full contact sync failed");
+                                }
+                                scheduled.lock().await.remove(&sid_clone);
+                            });
+                        }
                     }
                 }
             }

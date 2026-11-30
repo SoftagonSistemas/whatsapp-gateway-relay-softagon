@@ -6,6 +6,18 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [0.4.10] — 2026-11-30
+
+### Fixed — WhatsApp Business Pairing & Post-Pairing Contact Sync
+- **Fix `401: signature-mismatch` / `516 device removed` when pairing WhatsApp Business & Coexistence accounts:** upgraded `whatsapp-rust` from `0.7.0` to `0.8.0` (upstream `oxidezap/whatsapp-rust#1439` / PR `#1440`), fixing ADV account-signature prefix selection (`ADVDeviceIdentity.device_type` instead of outer `ADVSignedDeviceIdentityHMAC.account_type`) as well as Business Coexistence hosted DM fan-out (`#2118`) and modern `buffa` protobuf / Noise / SQLite schema migrations.
+- **Eliminate benign post-pairing `CriticalUnblockLow` contact-sync warning:** `SessionManager` now waits 15 seconds after `Connected` for WhatsApp's native Initial App State Sync and re-checks `count_named_contacts == 0` before falling back to `engine.sync_contacts` (with per-session deduplication).
+
+### Added — MCP Server Documentation in Web Console
+- **Dedicated `/mcp` Reference View (`console/src/views/McpReferenceView.vue`):** quick-setup tabs (`Streamable HTTP` · `stdio (Docker)` · `stdio (Binary)`) with one-click copyable JSON client config snippets (optional API key reveal), plus a searchable catalog of all 29 MCP tools grouped into 4 categories (`Sessions & Pairing`, `Reading & Search`, `Messaging & Actions`, `Contacts & Groups`) with safety badges, parameters, and example payloads.
+- **Organized Console navigation (`API | MCP`) & localized Whisper status:** added a segmented `[API | MCP]` pill switcher in TopBar, cross-link in `ApiReferenceView`, an **MCP Server** row in `SessionView` Integrations, Command Palette entry (`g m`), footer link, and localized Whisper status labels (`ready` / `off` / `inactive`) across all 10 Console languages.
+
+---
+
 ## [0.4.9] — 2026-11-30
 
 ### Fixed — QR & 8-Character Pair-Code Reliability

@@ -10,7 +10,8 @@
     "search": "Téangan atawa ketik nomer…",
     "bySoftagon": "Diwangun ku Softagon Sistemas",
     "talkToUs": "Buka softagon.com.br · Hubungi kami",
-    "userDocs": "Dokuméntasi"
+    "userDocs": "Dokuméntasi",
+    "mcpRef": "Dokuméntasi MCP"
   },
   "home": {
     "eyebrow": "Gateway WhatsApp · v{version}",
@@ -68,7 +69,9 @@
     "hNew": "nomer anyar",
     "hClear": "hapus",
     "try1": "Coba: 62 812-3456-7890",
-    "try2": "Coba: webhook"
+    "try2": "Coba: webhook",
+    "mcp": "Sérver MCP (Agén AI)",
+    "mcpSub": "29 alat pikeun Claude, Cursor, Grok Bot & n8n"
   },
   "connect": {
     "backAria": "Balik deui ka bar paréntah",
@@ -260,7 +263,12 @@
       "created": "Dijieun",
       "error": "Kasalahan"
     },
-    "aDelete": "Hapus sési"
+    "aDelete": "Hapus sési",
+    "inactiveF": "Pareum",
+    "whisperReady": "Whisper siap",
+    "whisperOff": "Fitur Whisper pareum",
+    "mcpTitle": "Sérver MCP (AI)",
+    "mcpSub": "29 alat · Streamable HTTP & stdio pikeun agén"
   },
   "events": {
     "title": "Kajadian",
@@ -393,5 +401,35 @@
     "webhooksUpdate": "Gagal ngarobah webhook.",
     "webhooksDelete": "Gagal ngahapus webhook.",
     "generic": "Aya kasalahan anu teu disangka. Mangga cobian deui."
+  },
+  "mcpReference": {
+    "title": "Sérver MCP",
+    "subtitle": "Sambungkeun agén AI (Claude Desktop, Cursor, Windsurf, Grok Bot, n8n) ka WhatsApp kalayan 29 alat bawaan liwat Streamable HTTP atanapi stdio.",
+    "badge": "29 alat · HTTP + stdio",
+    "filter": "Saring alat MCP…",
+    "noMatch": "Teu aya alat anu cocog.",
+    "quickDocs": "Dokuméntasi",
+    "fullGuide": "Pituduh lengkep (GitHub)",
+    "openApi": "Réferénsi REST API",
+    "copyEndpoint": "Salin endpoint",
+    "setupTitle": "Sambungan gancang",
+    "tabHttp": "Streamable HTTP",
+    "tabDocker": "stdio (Docker)",
+    "tabBinary": "stdio (Binér)",
+    "showKey": "Lebetkeun konci ayeuna",
+    "hideKey": "Sumputkeun konci",
+    "envNote": "Aktipkeun endpoint HTTP ku MCP_HTTP_ENABLED=true (bawaan 127.0.0.1:8081/mcp). Alat ngaruksak butuh MCP_ALLOW_DESTRUCTIVE=true.",
+    "params": "Paraméter",
+    "noParams": "Teu aya paraméter wajib.",
+    "exampleArgs": "Conto argumén JSON",
+    "safetyRead": "Maca wungkul",
+    "safetyWrite": "Nulis · Diaudit",
+    "safetyGuarded": "Ngaruksak · Dijaga",
+    "groups": {
+      "sessions": "Sési & sambungan",
+      "messages": "Pesen, média & audio",
+      "contacts": "Kontak & grup",
+      "admin": "Administrasi (dijaga)"
+    }
   }
 }

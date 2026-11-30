@@ -10,7 +10,8 @@
     "search": "Search or type a number…",
     "bySoftagon": "Built by Softagon Sistemas",
     "talkToUs": "Visit softagon.com.br · Contact us",
-    "userDocs": "Documentation"
+    "userDocs": "Documentation",
+    "mcpRef": "MCP documentation"
   },
   "home": {
     "eyebrow": "WhatsApp gateway · v{version}",
@@ -68,7 +69,9 @@
     "hNew": "new number",
     "hClear": "clear",
     "try1": "Try: 11 99999-0001",
-    "try2": "Try: webhook"
+    "try2": "Try: webhook",
+    "mcp": "MCP Server (AI Agents)",
+    "mcpSub": "29 tools for Claude, Cursor, Grok Bot & n8n"
   },
   "connect": {
     "backAria": "Back to the command bar",
@@ -260,7 +263,12 @@
       "created": "Created",
       "error": "Error"
     },
-    "aDelete": "Delete session"
+    "aDelete": "Delete session",
+    "inactiveF": "Off",
+    "whisperReady": "Whisper ready",
+    "whisperOff": "Whisper feature off",
+    "mcpTitle": "MCP Server (AI)",
+    "mcpSub": "29 tools · Streamable HTTP & stdio for agents"
   },
   "events": {
     "title": "Events",
@@ -393,5 +401,35 @@
     "webhooksUpdate": "Could not update the webhook.",
     "webhooksDelete": "Could not delete the webhook.",
     "generic": "An unexpected error occurred. Please try again."
+  },
+  "mcpReference": {
+    "title": "MCP Server",
+    "subtitle": "Connect AI agents (Claude Desktop, Cursor, Windsurf, Grok Bot, n8n) to WhatsApp with 29 native tools over Streamable HTTP or stdio.",
+    "badge": "29 tools · HTTP + stdio",
+    "filter": "Filter MCP tools…",
+    "noMatch": "No matching tool found.",
+    "quickDocs": "Documentation",
+    "fullGuide": "Full guide (GitHub)",
+    "openApi": "REST API reference",
+    "copyEndpoint": "Copy endpoint",
+    "setupTitle": "Quick setup",
+    "tabHttp": "Streamable HTTP",
+    "tabDocker": "stdio (Docker)",
+    "tabBinary": "stdio (Binary)",
+    "showKey": "Include current key",
+    "hideKey": "Mask key",
+    "envNote": "Enable the HTTP endpoint with MCP_HTTP_ENABLED=true (default 127.0.0.1:8081/mcp). Destructive tools require MCP_ALLOW_DESTRUCTIVE=true.",
+    "params": "Parameters",
+    "noParams": "No required parameters.",
+    "exampleArgs": "Example JSON arguments",
+    "safetyRead": "Read-only",
+    "safetyWrite": "Write · Audited",
+    "safetyGuarded": "Destructive · Guarded",
+    "groups": {
+      "sessions": "Sessions & pairing",
+      "messages": "Messages, media & audio",
+      "contacts": "Contacts & groups",
+      "admin": "Administration (guarded)"
+    }
   }
 }

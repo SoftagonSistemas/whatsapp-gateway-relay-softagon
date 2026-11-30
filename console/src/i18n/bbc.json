@@ -10,7 +10,8 @@
     "search": "Lului manang ketik nomor…",
     "bySoftagon": "Dibahen Softagon Sistemas",
     "talkToUs": "Buka softagon.com.br · Hubungi hami",
-    "userDocs": "Dokumentasi"
+    "userDocs": "Dokumentasi",
+    "mcpRef": "Dokumentasi MCP"
   },
   "home": {
     "eyebrow": "Gateway WhatsApp · v{version}",
@@ -68,7 +69,9 @@
     "hNew": "nomor na imbaru",
     "hClear": "sesa",
     "try1": "Uji: 62 812-3456-7890",
-    "try2": "Uji: webhook"
+    "try2": "Uji: webhook",
+    "mcp": "Server MCP (Agen AI)",
+    "mcpSub": "29 ulaon tu Claude, Cursor, Grok Bot & n8n"
   },
   "connect": {
     "backAria": "Mulak tu bilah parenta",
@@ -260,7 +263,12 @@
       "created": "Dibahen",
       "error": "Hasalaan"
     },
-    "aDelete": "Sesa sesi"
+    "aDelete": "Sesa sesi",
+    "inactiveF": "Mate",
+    "whisperReady": "Whisper rade",
+    "whisperOff": "Fitur Whisper mate",
+    "mcpTitle": "Server MCP (AI)",
+    "mcpSub": "29 ulaon · Streamable HTTP & stdio tu agen"
   },
   "events": {
     "title": "Event",
@@ -393,5 +401,35 @@
     "webhooksUpdate": "Gagal paimbaruhon webhook.",
     "webhooksDelete": "Gagal manesa webhook.",
     "generic": "Adong hasalaan na so dipingkirhon. Coba muse."
+  },
+  "mcpReference": {
+    "title": "Server MCP",
+    "subtitle": "Sambunghon agen AI (Claude Desktop, Cursor, Windsurf, Grok Bot, n8n) tu WhatsApp marhite 29 ulaon bawaan lewat Streamable HTTP manang stdio.",
+    "badge": "29 ulaon · HTTP + stdio",
+    "filter": "Saring ulaon MCP…",
+    "noMatch": "Dang adong ulaon na jumpang.",
+    "quickDocs": "Dokumentasi",
+    "fullGuide": "Panduan gok (GitHub)",
+    "openApi": "Referensi REST API",
+    "copyEndpoint": "Salin endpoint",
+    "setupTitle": "Sambung hatop",
+    "tabHttp": "Streamable HTTP",
+    "tabDocker": "stdio (Docker)",
+    "tabBinary": "stdio (Biner)",
+    "showKey": "Pamasuk kunci saonari",
+    "hideKey": "Tabunihon kunci",
+    "envNote": "Aktifhon endpoint HTTP marhite MCP_HTTP_ENABLED=true (bawaan 127.0.0.1:8081/mcp). Ulaon destruktif porlu MCP_ALLOW_DESTRUCTIVE=true.",
+    "params": "Parameter",
+    "noParams": "Dang adong parameter wajib.",
+    "exampleArgs": "Conto argumen JSON",
+    "safetyRead": "Manjaha sambing",
+    "safetyWrite": "Manurat · Diaudit",
+    "safetyGuarded": "Destruktif · Dijaga",
+    "groups": {
+      "sessions": "Sesi & sambungan",
+      "messages": "Barita, media & audio",
+      "contacts": "Kontak & grup",
+      "admin": "Administrasi (dijaga)"
+    }
   }
 }

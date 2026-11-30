@@ -2,7 +2,7 @@
 import { computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { Code2, LogOut, Moon, Search, Sun } from 'lucide-vue-next';
+import { Code2, Cpu, LogOut, Moon, Search, Sun } from 'lucide-vue-next';
 import lockupDark from '../assets/softagon-lockup-dark.png';
 import lockupLight from '../assets/softagon-lockup-light.png';
 import LanguageSwitcher from './LanguageSwitcher.vue';
@@ -107,15 +107,28 @@ onMounted(() => {
         <Moon v-else :size="18" aria-hidden="true" />
       </button>
 
-      <router-link
-        to="/api"
-        class="btn hov"
-        :aria-label="t('common.apiRef')"
-        :title="t('common.apiRef')"
-      >
-        <Code2 :size="16" aria-hidden="true" />
-        <span class="hide-sm">API</span>
-      </router-link>
+      <nav class="docs-switch" aria-label="API & MCP">
+        <router-link
+          to="/api"
+          class="docs-switch-item hov"
+          :class="{ active: route.name === 'api' }"
+          :aria-label="t('common.apiRef')"
+          :title="t('common.apiRef')"
+        >
+          <Code2 :size="15" aria-hidden="true" />
+          <span class="hide-sm">API</span>
+        </router-link>
+        <router-link
+          to="/mcp"
+          class="docs-switch-item hov"
+          :class="{ active: route.name === 'mcp' }"
+          :aria-label="t('common.mcpRef')"
+          :title="t('common.mcpRef')"
+        >
+          <Cpu :size="15" aria-hidden="true" />
+          <span class="hide-sm">MCP</span>
+        </router-link>
+      </nav>
 
       <button
         type="button"
@@ -206,6 +219,36 @@ onMounted(() => {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.docs-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--sunken);
+}
+
+.docs-switch-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  color: var(--text-2);
+  font: 600 12.5px 'Montserrat', sans-serif;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.docs-switch-item.active {
+  background: var(--sel);
+  border-color: var(--sel-border);
+  color: var(--text);
 }
 
 .health-pill {

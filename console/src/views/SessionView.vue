@@ -7,6 +7,7 @@ import {
   Check,
   Command,
   Copy,
+  Cpu,
   HardDrive,
   LogOut,
   Mic,
@@ -525,11 +526,11 @@ onUnmounted(() => {
               <div class="int-title">{{ t('session.trTitle') }}</div>
               <div class="int-sub">
                 {{ current.transcription_language || 'auto' }} ·
-                {{ health?.transcription_available ? 'Whisper ready' : 'Whisper feature off' }}
+                {{ health?.transcription_available ? t('session.whisperReady') : t('session.whisperOff') }}
               </div>
             </div>
-            <span class="badge-pill cyan">
-              {{ health?.transcription_enabled ? t('session.activeF') : 'off' }}
+            <span class="badge-pill" :class="{ cyan: health?.transcription_enabled }">
+              {{ health?.transcription_enabled ? t('session.activeF') : t('session.inactiveF') }}
             </span>
           </div>
           <div class="int-row">
@@ -547,6 +548,16 @@ onUnmounted(() => {
               <div class="int-sub">{{ t('home.hooksSub') }}</div>
             </div>
             <router-link :to="`/events?session_id=${current.id}`" class="btn">
+              {{ t('home.open') }}
+            </router-link>
+          </div>
+          <div class="int-row">
+            <Cpu :size="18" aria-hidden="true" style="color: var(--accent)" />
+            <div class="int-copy">
+              <div class="int-title">{{ t('session.mcpTitle') }}</div>
+              <div class="int-sub">{{ t('session.mcpSub') }}</div>
+            </div>
+            <router-link to="/mcp" class="btn">
               {{ t('home.open') }}
             </router-link>
           </div>

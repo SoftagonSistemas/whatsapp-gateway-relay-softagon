@@ -22,6 +22,7 @@ export interface GlobalHotkeyHandlers {
   onGoSessions?: () => void;
   onGoEvents?: () => void;
   onGoApi?: () => void;
+  onGoMcp?: () => void;
   onHelp?: () => void;
 }
 
@@ -67,6 +68,11 @@ export function useGlobalHotkeys(handlers: GlobalHotkeyHandlers) {
       if (key === 'a') {
         e.preventDefault();
         handlers.onGoApi?.();
+        return;
+      }
+      if (key === 'm') {
+        e.preventDefault();
+        handlers.onGoMcp?.();
         return;
       }
     }

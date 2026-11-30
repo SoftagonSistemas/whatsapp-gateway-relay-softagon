@@ -1,6 +1,6 @@
 [package]
 name = "softagon-relay"
-version = "0.4.9"
+version = "0.4.10"
 edition = "2024"
 rust-version = "1.94"
 description = "Open-source, self-hosted WhatsApp messaging gateway built with Rust"
@@ -48,7 +48,7 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 url = "2"
 uuid = { version = "1", features = ["v4", "v7", "serde"] }
-whatsapp-rust = { version = "0.7", default-features = false, features = ["sqlite-storage", "tokio-transport", "tokio-runtime", "ureq-client", "tokio-native", "signal"] }
+whatsapp-rust = { version = "0.8", default-features = false, features = ["sqlite-storage", "tokio-transport", "tokio-runtime", "ureq-client", "tokio-native", "signal"] }
 whisper-rs = { version = "0.16", optional = true }
 
 [dev-dependencies]

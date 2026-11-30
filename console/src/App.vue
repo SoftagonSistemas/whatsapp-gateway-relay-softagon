@@ -61,6 +61,10 @@ useGlobalHotkeys({
     if (!isAuthenticated.value) return;
     router.push({ name: 'api' });
   },
+  onGoMcp: () => {
+    if (!isAuthenticated.value) return;
+    router.push({ name: 'mcp' });
+  },
   onHelp: () => {
     if (!isAuthenticated.value) return;
     showShortcuts.value = !showShortcuts.value;
@@ -79,6 +83,10 @@ useGlobalHotkeys({
       <a :href="docsUrl" target="_blank" rel="noopener">
         {{ $t('common.userDocs') }}
       </a>
+      <span aria-hidden="true">·</span>
+      <router-link to="/mcp">
+        {{ $t('common.mcpRef') }}
+      </router-link>
       <span aria-hidden="true">·</span>
       <a href="/openapi.json" target="_blank" rel="noopener" class="mono">
         openapi.json
