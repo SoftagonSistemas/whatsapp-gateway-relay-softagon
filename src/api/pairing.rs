@@ -156,10 +156,25 @@ pub async fn pair_page(
     let html = build_pair_page_html(&token, &safe_name);
     Ok((
         StatusCode::OK,
-        [(
-            header::CACHE_CONTROL,
-            HeaderValue::from_static("no-store, max-age=0"),
-        )],
+        [
+            (
+                header::CACHE_CONTROL,
+                HeaderValue::from_static("no-store, max-age=0"),
+            ),
+            (
+                header::REFERRER_POLICY,
+                HeaderValue::from_static("no-referrer"),
+            ),
+            (header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY")),
+            (
+                header::X_CONTENT_TYPE_OPTIONS,
+                HeaderValue::from_static("nosniff"),
+            ),
+            (
+                header::CONTENT_SECURITY_POLICY,
+                HeaderValue::from_static("frame-ancestors 'none'"),
+            ),
+        ],
         Html(html),
     )
         .into_response())
@@ -223,6 +238,14 @@ pub async fn pair_qr_svg(
                 header::CACHE_CONTROL,
                 HeaderValue::from_static("no-store, max-age=0"),
             ),
+            (
+                header::REFERRER_POLICY,
+                HeaderValue::from_static("no-referrer"),
+            ),
+            (
+                header::X_CONTENT_TYPE_OPTIONS,
+                HeaderValue::from_static("nosniff"),
+            ),
         ],
         svg_str,
     )
@@ -247,6 +270,14 @@ pub async fn pair_qr_png(
             (
                 header::CACHE_CONTROL,
                 HeaderValue::from_static("no-store, max-age=0"),
+            ),
+            (
+                header::REFERRER_POLICY,
+                HeaderValue::from_static("no-referrer"),
+            ),
+            (
+                header::X_CONTENT_TYPE_OPTIONS,
+                HeaderValue::from_static("nosniff"),
             ),
         ],
         bytes,

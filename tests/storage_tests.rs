@@ -205,3 +205,72 @@ async fn backup_skips_missing_whatsapp_db_and_rejects_file_paths() {
             .is_err()
     );
 }
+
+#[tokio::test]
+async fn pairing_links_survive_restart_and_store_only_token_hash() {
+    use softagon_relay::core::pairing::{PairingLinkStore, hash_token};
+
+    let dir = TempDir::new().unwrap();
+    let cfg = SqliteConfig {
+        relay_database_path: dir.path().join("relay.db"),
+        whatsapp_database_path: dir.path().join("wa.db"),
+        busy_timeout_ms: 5000,
+        journal_mode: JournalMode::Wal,
+    };
+    let db = Database::connect(&cfg).await.unwrap();
+    db.create_session("sess_pair", "main", "pairing", None)
+        .await
+        .unwrap();
+
+    let link = PairingLinkStore::with_database(db.clone())
+        .create("sess_pair", Some(600))
+        .await;
+
+    // Raw token is never written to SQLite, only its SHA-256.
+    let (stored,): (String,) = sqlx::query_as("SELECT token_hash FROM pairing_links")
+        .fetch_one(db.pool())
+        .await
+        .unwrap();
+    assert_eq!(stored, hash_token(&link.token));
+    assert_ne!(stored, link.token);
+
+    // A fresh store (simulated restart, e.g. Grok Bot computer woke up) still resolves it.
+    let restarted = PairingLinkStore::with_database(db.clone());
+    let found = restarted
+        .get_valid(&link.token)
+        .await
+        .expect("link survives");
+    assert_eq!(found.session_id, "sess_pair");
+    assert_eq!(restarted.try_mark_reconnect(&link.token).await, Ok(true));
+    assert_eq!(restarted.try_mark_reconnect(&link.token).await, Ok(false));
+    assert!(restarted.get_valid("not-a-token").await.is_none());
+
+    // Invalidation (e.g. after connect) removes it everywhere.
+    restarted.invalidate(&link.token).await;
+    assert!(
+        PairingLinkStore::with_database(db.clone())
+            .get_valid(&link.token)
+            .await
+            .is_none()
+    );
+
+    // Expired persisted links are rejected and cleaned up.
+    let short = PairingLinkStore::with_database(db.clone())
+        .create("sess_pair", Some(60))
+        .await;
+    sqlx::query("UPDATE pairing_links SET expires_at = '2000-01-01T00:00:00Z'")
+        .execute(db.pool())
+        .await
+        .unwrap();
+    assert!(
+        PairingLinkStore::with_database(db.clone())
+            .get_valid(&short.token)
+            .await
+            .is_none()
+    );
+    let (left,): (i64,) = sqlx::query_as("SELECT COUNT(*) FROM pairing_links")
+        .fetch_one(db.pool())
+        .await
+        .unwrap();
+    assert_eq!(left, 0);
+}

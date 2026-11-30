@@ -1,0 +1,75 @@
+name: CI
+
+# Mirrors .githooks/pre-push so checks also run when the hook is skipped
+# (`git push --no-verify`) and on contributor PRs. Standard GitHub-hosted
+# runners are free and unmetered for public repositories.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUSTFLAGS: -D warnings
+
+jobs:
+  check:
+    name: fmt · clippy · test · console
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: console/package-lock.json
+
+      - name: i18n catalogs, version parity, docs images
+        run: node scripts/check-i18n-docs.mjs
+
+      - name: Console (npm ci + build)
+        working-directory: console
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Console production dependency audit
+        working-directory: console
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Rust toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Only main writes the cache; PRs reuse it (keeps cache storage small).
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: cargo fmt
+        run: cargo fmt --check
+
+      - name: cargo clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: cargo test
+        run: cargo test
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: cargo audit (RustSec)
+        run: cargo audit

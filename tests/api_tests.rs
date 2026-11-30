@@ -124,9 +124,11 @@ impl TestHarness {
             db: db.clone(),
             media,
             sessions,
-            webhooks: WebhookService::new(db),
+            webhooks: WebhookService::new(db.clone()),
             transcription_engine: tx_engine,
-            pairing_links: softagon_relay::core::pairing::PairingLinkStore::new(),
+            pairing_links: softagon_relay::core::pairing::PairingLinkStore::with_database(
+                db.clone(),
+            ),
         };
 
         Self {
@@ -573,6 +575,19 @@ async fn pairing_link_qr_png_and_eight_digit_code_flow() {
         .await
         .unwrap();
     assert_eq!(resp.status(), StatusCode::OK);
+    assert_eq!(
+        resp.headers().get(header::REFERRER_POLICY).unwrap(),
+        "no-referrer"
+    );
+    assert_eq!(resp.headers().get(header::X_FRAME_OPTIONS).unwrap(), "DENY");
+    assert_eq!(
+        resp.headers().get(header::X_CONTENT_TYPE_OPTIONS).unwrap(),
+        "nosniff"
+    );
+    assert_eq!(
+        resp.headers().get(header::CONTENT_SECURITY_POLICY).unwrap(),
+        "frame-ancestors 'none'"
+    );
     let html = String::from_utf8(
         axum::body::to_bytes(resp.into_body(), 1024 * 1024)
             .await
@@ -702,6 +717,67 @@ async fn webhook_bearer_token_and_custom_auth_header() {
     assert_eq!(body_patch["auth_header_name"], "X-Custom-Token");
     assert_eq!(body_patch["has_auth_header"], true);
     assert!(!body_patch.to_string().contains("custom_val_999"));
+
+    // Reserved / malformed header names are rejected up front (400) instead of
+    // silently breaking every delivery later.
+    for (name, value) in [
+        ("X-Relay-Signature", "forged"),
+        ("Content-Type", "text/plain"),
+        ("Host", "internal"),
+        ("Bad Header", "x"),
+        ("X-Api-Key", "line\r\nbreak"),
+    ] {
+        let (status_bad, body_bad) = app
+            .request(
+                Request::builder()
+                    .method("POST")
+                    .uri("/v1/webhooks")
+                    .header(header::AUTHORIZATION, app.auth_header())
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        json!({
+                            "url": "https://example.com/hook",
+                            "auth_header_name": name,
+                            "auth_header_value": value
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(status_bad, StatusCode::BAD_REQUEST, "{name}: {body_bad}");
+
+        let (status_bad_patch, _) = app
+            .request(
+                Request::builder()
+                    .method("PATCH")
+                    .uri(format!("/v1/webhooks/{wh_id}"))
+                    .header(header::AUTHORIZATION, app.auth_header())
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        json!({ "auth_header_name": name, "auth_header_value": value }).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(status_bad_patch, StatusCode::BAD_REQUEST, "PATCH {name}");
+    }
+
+    // Value-only PATCH with invalid control chars is also rejected
+    let (status_bad_val_only, _) = app
+        .request(
+            Request::builder()
+                .method("PATCH")
+                .uri(format!("/v1/webhooks/{wh_id}"))
+                .header(header::AUTHORIZATION, app.auth_header())
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({ "auth_header_value": "bad\r\nvalue" }).to_string(),
+                ))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(status_bad_val_only, StatusCode::BAD_REQUEST);
 }
 
 #[tokio::test]

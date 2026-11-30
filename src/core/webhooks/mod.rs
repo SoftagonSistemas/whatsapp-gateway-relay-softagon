@@ -26,6 +26,8 @@ pub enum WebhookError {
     InvalidUrl(String),
     #[error("invalid event type: {0}")]
     InvalidEventType(String),
+    #[error("invalid auth header: {0}")]
+    InvalidAuthHeader(String),
     #[error("webhook not found: {0}")]
     NotFound(String),
     #[error("database error: {0}")]
@@ -81,6 +83,40 @@ pub fn validate_webhook_url(raw: &str) -> Result<(), WebhookError> {
             "unsupported scheme '{other}', expected http or https"
         ))),
     }
+}
+
+/// Headers the dispatcher sets itself (or that HTTP framing owns). A custom auth
+/// header must never shadow them, otherwise receivers could see duplicated or
+/// conflicting values (reqwest appends rather than replaces).
+const RESERVED_AUTH_HEADER_NAMES: &[&str] = &[
+    "host",
+    "content-type",
+    "content-length",
+    "transfer-encoding",
+    "connection",
+    "user-agent",
+];
+
+/// Validates a custom webhook auth header. `Authorization` (used by `bearer_token`,
+/// e.g. Grok Bot Routines) and vendor headers such as `X-Api-Key` are allowed.
+pub fn validate_auth_header(name: &str, value: Option<&str>) -> Result<(), WebhookError> {
+    let parsed = reqwest::header::HeaderName::from_bytes(name.as_bytes()).map_err(|_| {
+        WebhookError::InvalidAuthHeader(format!("'{name}' is not a valid HTTP header name"))
+    })?;
+    let lower = parsed.as_str();
+    if lower.starts_with("x-relay-") || RESERVED_AUTH_HEADER_NAMES.contains(&lower) {
+        return Err(WebhookError::InvalidAuthHeader(format!(
+            "'{name}' is reserved by the webhook dispatcher"
+        )));
+    }
+    if let Some(v) = value
+        && reqwest::header::HeaderValue::from_str(v).is_err()
+    {
+        return Err(WebhookError::InvalidAuthHeader(
+            "auth header value contains invalid characters".into(),
+        ));
+    }
+    Ok(())
 }
 
 pub fn validate_event_types(events: &[String]) -> Result<(), WebhookError> {
@@ -166,6 +202,9 @@ impl WebhookService {
 
         let clean_hdr_name = auth_header_name.map(str::trim).filter(|s| !s.is_empty());
         let clean_hdr_val = auth_header_value.map(str::trim).filter(|s| !s.is_empty());
+        if let Some(name) = clean_hdr_name {
+            validate_auth_header(name, clean_hdr_val)?;
+        }
 
         let id = format!("wh_{}", uuid::Uuid::now_v7());
         let rec = self
@@ -221,6 +260,19 @@ impl WebhookService {
         if let Some(ev) = events {
             validate_event_types(ev)?;
         }
+        let clean_hdr_name =
+            auth_header_name.map(|opt| opt.map(str::trim).filter(|s| !s.is_empty()));
+        let clean_hdr_val =
+            auth_header_value.map(|opt| opt.map(str::trim).filter(|s| !s.is_empty()));
+        if let Some(Some(name)) = clean_hdr_name {
+            validate_auth_header(name, clean_hdr_val.flatten())?;
+        } else if let Some(Some(val)) = clean_hdr_val
+            && reqwest::header::HeaderValue::from_str(val).is_err()
+        {
+            return Err(WebhookError::InvalidAuthHeader(
+                "auth header value contains invalid characters".into(),
+            ));
+        }
         let rec = self
             .db
             .update_webhook(
@@ -228,8 +280,8 @@ impl WebhookService {
                 UpdateWebhook {
                     url,
                     secret,
-                    auth_header_name,
-                    auth_header_value,
+                    auth_header_name: clean_hdr_name,
+                    auth_header_value: clean_hdr_val,
                     events,
                     enabled,
                     description,
@@ -261,7 +313,7 @@ impl WebhookDispatcher {
     pub fn new(db: Database, notify: Arc<Notify>, config: WebhookConfig) -> Self {
         let client = Client::builder()
             .timeout(Duration::from_secs(config.delivery_timeout_seconds))
-            .user_agent("softagon-relay/0.1")
+            .user_agent(concat!("softagon-relay/", env!("CARGO_PKG_VERSION")))
             .build()
             .expect("failed to construct reqwest client");
         Self {
@@ -326,7 +378,14 @@ impl WebhookDispatcher {
         ) && !hdr_name.is_empty()
             && !hdr_val.is_empty()
         {
-            req = req.header(hdr_name, hdr_val);
+            match validate_auth_header(hdr_name, Some(hdr_val)) {
+                Ok(()) => req = req.header(hdr_name, hdr_val),
+                Err(err) => warn!(
+                    webhook_id = %delivery.webhook_id,
+                    error = %err,
+                    "skipping invalid custom auth header on webhook delivery"
+                ),
+            }
         }
 
         let result = req.body(delivery.payload_json.clone()).send().await;

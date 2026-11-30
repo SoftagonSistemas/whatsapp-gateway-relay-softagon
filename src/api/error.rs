@@ -59,7 +59,9 @@ impl From<DbError> for ApiError {
 impl From<WebhookError> for ApiError {
     fn from(value: WebhookError) -> Self {
         match value {
-            WebhookError::InvalidUrl(m) | WebhookError::InvalidEventType(m) => Self::BadRequest(m),
+            WebhookError::InvalidUrl(m)
+            | WebhookError::InvalidEventType(m)
+            | WebhookError::InvalidAuthHeader(m) => Self::BadRequest(m),
             WebhookError::NotFound(m) => Self::NotFound(m),
             WebhookError::Db(e) => Self::Internal(e.to_string()),
         }

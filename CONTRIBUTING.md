@@ -12,7 +12,7 @@ Thank you for your interest in contributing to **Softagon Relay**!
 > **Note on `whisper-rs`:** Local `cargo test` compiles without `cmake`/`clang` by default. The `whisper` Cargo feature is enabled in `Dockerfile` (or locally with `--features whisper` when `cmake` and `clang` are installed).
 
 ### Local Git Hooks (Required)
-This repository runs all quality checks locally via `.githooks/pre-push` instead of GitHub Actions:
+Run the quality checks locally via `.githooks/pre-push` (fast feedback before pushing):
 
 ```bash
 git config core.hooksPath .githooks
@@ -24,6 +24,8 @@ Before pushing, the hook automatically runs:
 3. `cargo fmt --check`
 4. `cargo clippy --all-targets -- -D warnings`
 5. `cargo test`
+
+The same checks (plus `npm audit --omit=dev` and `cargo audit`) run in GitHub Actions (`.github/workflows/ci.yml`) on every PR, push to `main`, and release tag, so a skipped hook (`--no-verify`) is still caught. Standard runners are free for public repositories.
 
 ## Architecture Guidelines
 

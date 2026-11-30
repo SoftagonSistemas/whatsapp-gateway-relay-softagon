@@ -41,13 +41,13 @@ impl RelayService {
         transcription_engine: Arc<dyn TranscriptionEngine>,
     ) -> Self {
         Self {
+            pairing_links: PairingLinkStore::with_database(db.clone()),
             config,
             db,
             media,
             sessions,
             webhooks,
             transcription_engine,
-            pairing_links: PairingLinkStore::new(),
         }
     }
 

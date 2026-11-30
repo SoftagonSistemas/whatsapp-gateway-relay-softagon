@@ -3,6 +3,7 @@ pub mod contacts;
 pub mod idempotency;
 pub mod media;
 pub mod messages;
+pub mod pairing;
 pub mod sessions;
 pub mod transcriptions;
 pub mod webhooks;

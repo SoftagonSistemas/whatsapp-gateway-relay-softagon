@@ -302,7 +302,7 @@ impl AppConfig {
             "WHATSAPP_DATABASE_PATH",
             &data_dir.join("whatsapp-sessions.db").to_string_lossy(),
         ));
-        let busy_timeout_ms = parse_u64(&lookup, "SQLITE_BUSY_TIMEOUT_MS", 5000)?;
+        let busy_timeout_ms = parse_u64(&lookup, "SQLITE_BUSY_TIMEOUT_MS", 15_000)?;
         let journal_mode = JournalMode::parse(&lookup_or(&lookup, "SQLITE_JOURNAL_MODE", "wal"))?;
 
         let media_storage = lookup_or(&lookup, "MEDIA_STORAGE", "local").to_ascii_lowercase();
