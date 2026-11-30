@@ -19,7 +19,7 @@
     "sub": "Taip nombor WhatsApp untuk menyambungkannya. Atau cari mana-mana sesi, tindakan atau acara.",
     "paletteLabel": "Bar arahan",
     "inputLabel": "Nombor atau arahan",
-    "placeholder": "Taip nombor (cth. 62 812-3456-7890) atau arahan…",
+    "placeholder": "Taip nombor (cth. +60 12-3456-789) atau arahan…",
     "clear": "Kosongkan carian",
     "results": "Keputusan",
     "sConnect": "Sambung",
@@ -39,7 +39,7 @@
     "hooksSub": "Penghantaran bertandatangan, cubaan semula dan muatan",
     "mInt": "Integrasi",
     "tr": "Transkripsi audio",
-    "trSub": "Whisper setempat · giliran dan keputusan",
+    "trSub": "Whisper setempat · baris gilir dan keputusan",
     "mAi": "AI Setempat",
     "connected": "Disambungkan",
     "contacts": "kenalan",
@@ -68,7 +68,7 @@
     "hActions": "tindakan item",
     "hNew": "nombor baharu",
     "hClear": "kosongkan",
-    "try1": "Cuba: 62 812-3456-7890",
+    "try1": "Cuba: +60 12-3456-789",
     "try2": "Cuba: webhook",
     "mcp": "Pelayan MCP (Ejen AI)",
     "mcpSub": "29 alat untuk Claude, Cursor, Grok Bot & n8n"
@@ -100,7 +100,7 @@
     "back": "Kembali",
     "regen": "QR baharu",
     "actions": "Tindakan",
-    "foot": "QR dimuat semula setiap minit demi keselamatan. Gunakan nombor yang anda kawal — Relay bersambung melalui WhatsApp Web dan tidak bergabung dengan Meta.",
+    "foot": "QR dimuat semula setiap minit demi keselamatan. Gunakan nombor yang anda kawal — Relay bersambung melalui WhatsApp Web dan tidak berkaitan dengan Meta.",
     "sQr": [
       {
         "a": "Buka ",
@@ -108,7 +108,7 @@
         "c": " pada telefon nombor ini."
       },
       {
-        "a": "Ketik ",
+        "a": "Tekan ",
         "b": "Pilihan lain ⋮",
         "c": " (Android) atau Tetapan (iPhone)."
       },
@@ -135,7 +135,7 @@
         "c": " › Pautkan peranti."
       },
       {
-        "a": "Ketik ",
+        "a": "Tekan ",
         "b": "Pautkan dengan nombor telefon sahaja",
         "c": "."
       },
@@ -196,8 +196,8 @@
     "messages": "Mesej",
     "token": "Token sesi",
     "tokenValue": "[TOKEN SESI]",
-    "show": "Papar token",
-    "hide": "Sembunyi token",
+    "show": "Paparkan token",
+    "hide": "Sembunyikan token",
     "copy": "Salin",
     "behaviour": "Kelakuan",
     "integrations": "Integrasi",
@@ -243,16 +243,16 @@
     "aTok": "Salin token",
     "aJid": "Salin JID",
     "aRen": "Namakan semula sesi",
-    "aQr": "Papar QR / sambung semula",
+    "aQr": "Paparkan QR / sambung semula",
     "aRst": "Mula semula sesi",
     "aHook": "Konfigurasi webhook",
     "aLang": "Bahasa transkripsi",
     "aEv": "Buka acara sesi ini",
     "aOut": "Putuskan dan log keluar",
     "loggedOutTitle": "Sesi diputuskan oleh WhatsApp",
-    "deviceRemovedDesc": "Peranti terpaut ini telah diputuskan oleh WhatsApp. Ini berlaku apabila peranti dialih keluar pada telefon anda atau apabila WhatsApp mengenakan sekatan sementara pada akaun. Semak aplikasi WhatsApp pada telefon sebelum memautkan semula — jika sekatan aktif, tunggu sehingga tamat sebelum menyambung semula.",
+    "deviceRemovedDesc": "Peranti terpaut ini telah diputuskan sambungannya oleh WhatsApp. Perkara ini berlaku apabila peranti dialih keluar daripada telefon anda atau apabila WhatsApp mengenakan sekatan sementara pada akaun. Semak aplikasi WhatsApp pada telefon anda sebelum memautkannya semula — jika sekatan masih aktif, tunggu sehingga tempoh sekatan tamat sebelum menyambung semula.",
     "restrictedDesc": "WhatsApp mengenakan sekatan sementara pada akaun ini. Tunggu sehingga kira detik pada telefon anda tamat sebelum menyambung semula untuk mengelakkan sekatan lanjut.",
-    "manualLogoutDesc": "Sesi ini telah dilog keluar secara manual. Klik \"Papar QR / sambung semula\" apabila anda ingin memautkannya semula.",
+    "manualLogoutDesc": "Sesi ini telah dilog keluar secara manual. Klik \"Paparkan QR / sambung semula\" apabila anda ingin memautkannya semula.",
     "status": {
       "connected": "Disambungkan",
       "disconnected": "Terputus",
@@ -296,12 +296,12 @@
     "fail": "Gagal selepas 8 cubaan",
     "sum": [
       "Audio 0:18 ditranskripsi · ms · 1.9 s",
-      "Audio diterima daripada +62 812-••••-••12",
-      "Teks dihantar kepada +62 812-••••-••40",
+      "Audio diterima daripada +60 12-••••-••12",
+      "Teks dihantar kepada +60 12-••••-••40",
       "Dihantar (✓✓) · msg_51c0…",
-      "Disambungkan · 6281234567890@s.whatsapp.net",
+      "Disambungkan · 601234567890@s.whatsapp.net",
       "Peserta ditambah ke kumpulan",
-      "Giliran penuh · cubaan semula dijadualkan"
+      "Baris gilir penuh · cubaan semula dijadualkan"
     ],
     "evDesc": {
       "session_status": "Status sambungan sesi berubah",
@@ -325,8 +325,8 @@
     "helpIdle": "Dihantar sebagai token Bearer. Jangan sesekali kongsi.",
     "helpErr": "Kunci tidak sah. Semak nilai RELAY_API_KEY dan cuba lagi.",
     "helpOk": "Kelihatan sah. Tekan Log masuk.",
-    "show": "Papar kunci",
-    "hide": "Sembunyi kunci",
+    "show": "Paparkan kunci",
+    "hide": "Sembunyikan kunci",
     "remember": "Kekalkan log masuk pada pelayar ini",
     "enter": "Log masuk",
     "where1": "Kunci terletak pada pemboleh ubah pelayan",
