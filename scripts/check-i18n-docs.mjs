@@ -115,8 +115,8 @@ for (const code of LOCALES) {
   }
   const doc = fs.readFileSync(docPath, 'utf8');
   const imgs = [...doc.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map((m) => m[1]);
-  if (imgs.length < 6) {
-    fail(`${docPath} expected at least 6 screenshots, found ${imgs.length}`);
+  if (imgs.length < 7) {
+    fail(`${docPath} expected at least 7 screenshots, found ${imgs.length}`);
   }
   for (const img of imgs) {
     if (!img.startsWith(`../images/${code}/`)) {
@@ -135,5 +135,5 @@ if (errors > 0) {
 }
 
 console.log(
-  `[check-i18n-docs] OK: v${cargoVersion}, ${LOCALES.length} locales (${baseKeys.length} leaf keys), 0 PII hits, ${LOCALES.length * 6} localized screenshots + demo.gif verified.`,
+  `[check-i18n-docs] OK: v${cargoVersion}, ${LOCALES.length} locales (${baseKeys.length} leaf keys), 0 PII hits, ${LOCALES.length * 7} localized screenshots + demo.gif verified.`,
 );

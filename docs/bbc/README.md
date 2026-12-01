@@ -46,21 +46,22 @@ Pariksa hahipason server langsung (`Hipas · N sesi`), buka daftar sesi marhite 
 
 ![Beranda dohot Bilah Parenta Softagon Relay](../images/bbc/home.png)
 
-### 2.3 Pahubung Nomor na Imbaru marhite Kode QR (`/console/connect`)
-Dung sesi dibahen, kode QR SVG pintor tarida rap dohot hitungan mundur otomatis (tekan `r` laho mambahen muse). Di HP-mu, buka **WhatsApp → Perangkat tertaut → Tautkan perangkat** dung i scan. Perangkat tarida gabe **Softagon Relay**.
+### 2.3 Pahubung Nomor na Imbaru marhite Kode QR manang Kode 8 Karakter (`/console/connect`)
+Dung sesi dibahen, kode QR SVG pintor tarida rap dohot hitungan mundur otomatis (tekan `r` laho mambahen muse), dohot tab **kode 8 karakter** laho pahubungkon langsung sian HP so pola mar-kamera. Di HP-mu, buka **WhatsApp → Perangkat tertaut → Tautkan perangkat** (mandukung akun pribadi dohot **WhatsApp Business / Coexistence** marhite `whatsapp-rust 0.8.0`). Hata hasalaan protokol diterjemahkon di 10 bahasa Console jala perangkat tarida gabe **Softagon Relay**.
 
 ![Layar Tautan Kode QR Softagon Relay](../images/bbc/connect.png)
 
 ### 2.4 Manajemen Sesi & Tona Uji (`/console/sessions`)
 Atur sasude akun WhatsApp na terhubung di sada inganan:
 - Salin **ID** dohot **JID** sesi marhite sada klik.
+- Ida status **Integrasi** langsung (lencana Whisper bahasa lokal, panyimpanan media, webhook, dohot pintasan tu **Server MCP**).
 - Klik **Tongos tona** laho manongos tona uji langsung dohot validasi nomor internasional dohot resolusi otomatis digit seluler tu Brasil, Meksiko, dohot Argentina (BR/MX/AR).
 - Buka **Aksi (`⌘K` / `Ctrl+K`)** laho mamulai muse, pahubungkon muse, kaluar, manang **manesa sesi na putus** (sesi na terhubung dijaga asa unang tarsesa so sengaja).
 
 ![Layar Manajemen Sesi Softagon Relay](../images/bbc/session.png)
 
 ### 2.5 Event & Webhook (`/console/events`)
-Daftarkon URL webhook laho manjalo event sacara real-time (`message.received`, `message.sent`, `message.ack`, `session.status`, `message.transcription.completed`, `group.updated`). Relay otomatis mambahen secret HMAC-SHA256.
+Daftarkon URL webhook laho manjalo event sacara real-time di sasude **11 jenis event** (`session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`). Relay otomatis mambahen secret HMAC-SHA256 jala mamareksa header auth kustom sian mulana.
 
 ![Layar Event dohot Webhook Softagon Relay](../images/bbc/events.png)
 
@@ -69,13 +70,18 @@ Dibahen langsung sian `/openapi.yaml` (adong do muse di **`/openapi.json`** tu a
 
 ![Layar Referensi API Interaktif Softagon Relay](../images/bbc/api.png)
 
+### 2.7 Dokumentasi Server MCP (`/console/mcp`)
+Ganti antara **API** dohot **MCP** langsung sian tombol di ginjang (manang tekan `g` dung i `m`). Salin konfigurasi JSON na rade tu **Streamable HTTP**, **stdio (Docker)**, dohot **stdio (Biner)** (rap pilihan patuduhon kunci saonari) jala lului sasude **29 alat MCP asli** rap lencana keamanan, parameter, dohot umpama payload.
+
+![Layar Dokumentasi Server MCP Softagon Relay](../images/bbc/mcp.png)
+
 ### Pintasan Keyboard
 | Pintasan | Aksi |
 |---|---|
 | `⌘K` / `Ctrl+K` | Buka bilah parenta manang panel aksi sesi |
 | `/` | Fokus panluluion |
 | `n` | Pahubung nomor na imbaru |
-| `g` dung i `s` / `e` / `a` | Buka Sesi / Event / API |
+| `g` dung i `s` / `e` / `a` / `m` | Buka Sesi / Event / API / MCP |
 | `r` | Bahen muse Kode QR di layar Pahubung |
 | `?` | Patuduhon daftar pintasan |
 
@@ -165,7 +171,7 @@ Softagon Relay adong **MCP Server (Model Context Protocol)** Rust native marhite
 - **Link Pairing Satongkin (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (manang MCP `create_pairing_link`) mambuka **QR Code** tanpa login `RELAY_API_KEY`, mambahen QR baru otomatis sahat tu 10 menit, jala adong `qr.png` dohot **kode 8 karakter** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Header Kustom:** bahen `bearer_token` manang `auth_header_name`/`auth_header_value` di `POST`/`PATCH /v1/webhooks`. Alus `401`/`403` pintor mansohot mangulahi.
 - **Konteks Pangkataion Lengkap:** adong `sender_name`, `sender_phone` (dohot resolusi `@lid`), alus ni tim sian HP (`from_me: true`, `source: "device_sync"`), tingki asli tanpa mambahen webhook di `is_history_sync`, jala `sticker`, `reaction`, `location`, dohot `contact`.
-- **Alat MCP & REST Gok (`v0.4.0`–`v0.4.11`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, buku kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` dohot sinkronisasi otomatis buku kontak HP), `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, boaboa `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, dohot panggabungan tona marudut `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` di kit Grok Bot).
+- **Alat MCP, REST & Pembaruan Mesin (`v0.4.0`–`v0.4.11`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, buku kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` dohot sinkronisasi ias dung pairing), `check_whatsapp`, `get_profile_picture`, `list_groups` (dohot daftar anggota lengkap), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, backup ganda `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, boaboa `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, panggabungan tona marudut `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` di kit Grok Bot), link `/pair/{token}` tahan di SQLite dung restart (hash SHA-256 + header keamanan), versi tarida di `/v1/health` dohot UI, hata eror di 10 bahasa, halaman `/console/mcp` khusus, dohot mesin **`whatsapp-rust 0.8.0`** tu **WhatsApp Business / Coexistence**.
 
 ---
 

@@ -418,7 +418,7 @@
     "tabBinary": "stdio (Binari)",
     "showKey": "Sertakan kunci semasa",
     "hideKey": "Sembunyikan kunci",
-    "envNote": "Aktifkan titik akhir HTTP dengan MCP_HTTP_ENABLED=true (lalai 127.0.0.1:8081/mcp). Alat pemusnah memerlukan MCP_ALLOW_DESTRUCTIVE=true.",
+    "envNote": "Aktifkan titik akhir HTTP dengan MCP_HTTP_ENABLED=true (lalai 127.0.0.1:8091/mcp). Alat pemusnah memerlukan MCP_ALLOW_DESTRUCTIVE=true.",
     "params": "Parameter",
     "noParams": "Tiada parameter wajib.",
     "exampleArgs": "Contoh argumen JSON",

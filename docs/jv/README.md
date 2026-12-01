@@ -46,21 +46,22 @@ Priksa kaséhatan sèrver langsung (`Séhat · N sèsi`), bukak dhaptar sèsi ng
 
 ![Ngarep lan Bar Préntah Softagon Relay](../images/jv/home.png)
 
-### 2.3 Sambungaké Nomer Anyar liwat Kode QR (`/console/connect`)
-Sawisé sèsi digawé, kode QR SVG langsung katon nganggo itungan mundur otomatis (pencèt `r` kanggo nggawé manèh langsung). Ing HP sampeyan, bukak **WhatsApp → Piranti kagandhèng → Gandhèngaké piranti** banjur pindai. Piranti bakal katon minangka **Softagon Relay**.
+### 2.3 Sambungaké Nomer Anyar liwat Kode QR utawa Kode 8 Karakter (`/console/connect`)
+Sawisé sèsi digawé, kode QR SVG langsung katon nganggo itungan mundur otomatis (pencèt `r` kanggo nggawé manèh langsung), bareng tab **kode 8 karakter** kanggo nyambung langsung saka HP tanpa kaméra. Ing HP sampeyan, bukak **WhatsApp → Piranti kagandhèng → Gandhèngaké piranti** (ndhukung akun pribadi lan **WhatsApp Business / Coexistence** nganggo `whatsapp-rust 0.8.0`). Pesen éror protokol wis diterjemahaké ing 10 basa Console lan piranti katon minangka **Softagon Relay**.
 
 ![Layar Gandhèng Kode QR Softagon Relay](../images/jv/connect.png)
 
 ### 2.4 Manajemèn Sèsi & Pesen Uji (`/console/sessions`)
 Atur kabèh akun WhatsApp sing nyambung saka siji panggonan:
 - Salin **ID** lan **JID** sèsi nganggo sak klik.
+- Deleng status **Integrasi** langsung (lencana Whisper basa lokal, panyimpenan média, webhook, lan pintasan menyang **Sèrver MCP**).
 - Klik **Kirim pesen** kanggo ngirim pesen uji langsung kanthi validasi nomer internasional lan résolusi otomatis digit sélulèr kanggo Brasil, Mèksiko, lan Argèntina (BR/MX/AR).
 - Bukak **Aksi (`⌘K` / `Ctrl+K`)** kanggo miwiti manèh, nyambung manèh, metu, utawa **mbusak sèsi sing pedhot** (sèsi sing isih nyambung direksa supaya ora kebusak tanpa sengaja).
 
 ![Layar Manajemèn Sèsi Softagon Relay](../images/jv/session.png)
 
 ### 2.5 Kedadéan & Webhook (`/console/events`)
-Daftaraké URL webhook kanggo nampa kedadéan sacara real-time (`message.received`, `message.sent`, `message.ack`, `session.status`, `message.transcription.completed`, `group.updated`). Relay otomatis nggawé secret HMAC-SHA256.
+Daftaraké URL webhook kanggo nampa kedadéan sacara real-time ing kabèh **11 jinis kedadéan** (`session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`). Relay otomatis nggawé secret HMAC-SHA256 lan mriksa header auth kustom wiwit awal.
 
 ![Layar Kedadéan lan Webhook Softagon Relay](../images/jv/events.png)
 
@@ -69,13 +70,18 @@ Digawé langsung saka `/openapi.yaml` (uga ana ing **`/openapi.json`** kanggo ag
 
 ![Layar Réferènsi API Interaktif Softagon Relay](../images/jv/api.png)
 
+### 2.7 Dhokumèntasi Sèrver MCP (`/console/mcp`)
+Ganti antara **API** lan **MCP** langsung saka tombol ndhuwur (utawa pencèt `g` banjur `m`). Salin konfigurasi JSON siap anggo kanggo **Streamable HTTP**, **stdio (Docker)**, lan **stdio (Binèr)** (kanthi pilihan nuduhaké kunci saiki) lan golèki kabèh **29 alat MCP asli** lengkap karo lencana kaamanan, paramèter, lan conto payload.
+
+![Layar Dhokumèntasi Sèrver MCP Softagon Relay](../images/jv/mcp.png)
+
 ### Pintasan Keyboard
 | Pintasan | Aksi |
 |---|---|
 | `⌘K` / `Ctrl+K` | Bukak bar préntah utawa panel aksi sèsi |
 | `/` | Fokus panggolèkan |
 | `n` | Sambungaké nomer anyar |
-| `g` banjur `s` / `e` / `a` | Bukak Sèsi / Kedadéan / API |
+| `g` banjur `s` / `e` / `a` / `m` | Bukak Sèsi / Kedadéan / API / MCP |
 | `r` | Gawé manèh Kode QR ing layar Sambungaké |
 | `?` | Tuduhaké dhaptar pintasan |
 
@@ -165,7 +171,7 @@ Softagon Relay nduwèni **MCP Server (Model Context Protocol)** Rust native ngan
 - **Link Pairing Sauntara (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (utawa MCP `create_pairing_link`) mbukak **QR Code** tanpa login `RELAY_API_KEY`, nganyari QR otomatis nganti 10 menit, sarta ana `qr.png` lan **kode 8 karakter** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Header Kustom:** lebokake `bearer_token` utawa `auth_header_name`/`auth_header_value` ing `POST`/`PATCH /v1/webhooks`. Tanggepan `401`/`403` langsung mandheg nyoba manèh.
 - **Kontèks Obrolan Jangkep:** kalebu `sender_name`, `sender_phone` (kalebu résolusi `@lid`), wangsulan tim saka HP (`from_me: true`, `source: "device_sync"`), wektu asli tanpa micu webhook nalika `is_history_sync`, uga `sticker`, `reaction`, `location`, lan `contact`.
-- **Alat MCP & REST Lengkap (`v0.4.0`–`v0.4.11`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, buku kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` kanthi sinkronisasi otomatis buku kontak HP), `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, `softagon-relay backup`, métrik Prometheus `GET /v1/metrics`, kabar `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, lan nggabungaké pesen runtut `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` ing kit Grok Bot).
+- **Alat MCP, REST & Pembaruan Mesin (`v0.4.0`–`v0.4.11`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, buku kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` kanthi sinkronisasi resik sawisé pairing), `check_whatsapp`, `get_profile_picture`, `list_groups` (kalebu dhaptar anggota lengkap), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, backup ganda `softagon-relay backup`, métrik Prometheus `GET /v1/metrics`, kabar `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, nggabungaké pesen runtut `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` ing kit Grok Bot), link `/pair/{token}` awèt ing SQLite sawisé restart (hash SHA-256 + header kaamanan), vèrsi katon ing `/v1/health` lan UI, pesen éror ing 10 basa, kaca `/console/mcp` khusus, lan mesin **`whatsapp-rust 0.8.0`** kanggo **WhatsApp Business / Coexistence**.
 
 ---
 

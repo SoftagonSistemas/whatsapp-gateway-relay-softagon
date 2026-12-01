@@ -418,7 +418,7 @@
     "tabBinary": "stdio (Biner)",
     "showKey": "Masukin kunci sekarang",
     "hideKey": "Umpetin kunci",
-    "envNote": "Aktifin endpoint HTTP pake MCP_HTTP_ENABLED=true (standar 127.0.0.1:8081/mcp). Alat bahaya butuh MCP_ALLOW_DESTRUCTIVE=true.",
+    "envNote": "Aktifin endpoint HTTP pake MCP_HTTP_ENABLED=true (standar 127.0.0.1:8091/mcp). Alat bahaya butuh MCP_ALLOW_DESTRUCTIVE=true.",
     "params": "Parameter",
     "noParams": "Kagak ada parameter wajib.",
     "exampleArgs": "Contoh argumen JSON",

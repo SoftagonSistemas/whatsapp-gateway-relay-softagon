@@ -406,7 +406,7 @@ onUnmounted(() => {
             <span>openapi.yaml</span>
             <ExternalLink :size="11" aria-hidden="true" />
           </a>
-          <router-link to="/mcp" class="spec-pill">
+          <router-link to="/mcp" class="spec-pill spec-pill-full">
             <Cpu :size="11" aria-hidden="true" />
             <span>MCP (29)</span>
           </router-link>
@@ -619,7 +619,12 @@ onUnmounted(() => {
 
 .spec-links {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+
+.spec-pill-full {
+  flex: 1 0 100%;
 }
 
 .spec-pill {

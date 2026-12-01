@@ -46,21 +46,22 @@ Pantau kesehatan server secara langsung (`Sehat · N sesi`), buka daftar sesi de
 
 ![Beranda dan Bilah Perintah Softagon Relay](../images/id/home.png)
 
-### 2.3 Hubungkan Nomor Baru via Kode QR (`/console/connect`)
-Setelah sesi dibuat, kode QR SVG langsung tampil dengan hitung mundur pembaruan otomatis (tekan `r` untuk membuat ulang segera). Di ponsel Anda, buka **WhatsApp → Perangkat tertaut → Tautkan perangkat** lalu pindai. Perangkat tertaut akan muncul sebagai **Softagon Relay**.
+### 2.3 Hubungkan Nomor Baru via Kode QR atau Kode 8 Karakter (`/console/connect`)
+Setelah sesi dibuat, kode QR SVG langsung tampil dengan hitung mundur pembaruan otomatis (tekan `r` untuk membuat ulang segera), bersama tab **kode 8 karakter** untuk menautkan langsung dari ponsel tanpa kamera. Di ponsel Anda, buka **WhatsApp → Perangkat tertaut → Tautkan perangkat** (mendukung WhatsApp pribadi dan **WhatsApp Business / Coexistence** melalui `whatsapp-rust 0.8.0`). Pesan kesalahan protokol ditampilkan dalam 10 bahasa Console dan perangkat tertaut muncul sebagai **Softagon Relay**.
 
 ![Layar Penautan Kode QR Softagon Relay](../images/id/connect.png)
 
 ### 2.4 Manajemen Sesi & Pesan Uji (`/console/sessions`)
 Kelola seluruh akun WhatsApp yang terhubung dari satu tempat:
 - Salin **ID** dan **JID** sesi dalam satu klik.
+- Pantau status **Integrasi** secara langsung (badge Whisper terlokalisasi, penyimpanan media, webhook, dan pintasan langsung ke **Server MCP**).
 - Klik **Kirim pesan** untuk mengirim pesan uji langsung dengan validasi nomor internasional dan resolusi otomatis digit seluler untuk Brasil, Meksiko, dan Argentina (BR/MX/AR).
 - Buka **Aksi (`⌘K` / `Ctrl+K`)** untuk memulai ulang, menghubungkan kembali, keluar, atau **menghapus sesi yang terputus** (sesi aktif terlindungi dari penghapusan tidak sengaja).
 
 ![Layar Manajemen Sesi Softagon Relay](../images/id/session.png)
 
 ### 2.5 Event & Webhook (`/console/events`)
-Daftarkan URL webhook untuk menerima event secara real-time (`message.received`, `message.sent`, `message.ack`, `session.status`, `message.transcription.completed`, `group.updated`). Relay otomatis membuat secret penandatanganan HMAC-SHA256 dan memudahkan pengaktifan atau penghapusan langganan.
+Daftarkan URL webhook untuk menerima event secara real-time di seluruh **11 jenis event** (`session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`). Relay otomatis membuat secret HMAC-SHA256, memvalidasi header autentikasi kustom sejak awal, dan memudahkan pengaktifan atau penghapusan langganan.
 
 ![Layar Event dan Webhook Softagon Relay](../images/id/events.png)
 
@@ -69,13 +70,18 @@ Dihasilkan langsung dari `/openapi.yaml` (juga tersedia di **`/openapi.json`** u
 
 ![Layar Referensi API Interaktif Softagon Relay](../images/id/api.png)
 
+### 2.7 Dokumentasi Server MCP (`/console/mcp`)
+Beralih antara **API** dan **MCP** langsung dari bilah atas (atau tekan `g` lalu `m`). Salin konfigurasi JSON siap pakai untuk **Streamable HTTP**, **stdio (Docker)**, dan **stdio (Biner)** (dengan opsi menampilkan kunci saat ini), serta cari seluruh **29 alat MCP native** beserta lencana keamanan, parameter, dan contoh payload.
+
+![Layar Dokumentasi Server MCP Softagon Relay](../images/id/mcp.png)
+
 ### Pintasan Keyboard
 | Pintasan | Aksi |
 |---|---|
 | `⌘K` / `Ctrl+K` | Buka bilah perintah atau panel aksi sesi |
 | `/` | Fokus pencarian |
 | `n` | Hubungkan nomor baru |
-| `g` lalu `s` / `e` / `a` | Buka Sesi / Event / API |
+| `g` lalu `s` / `e` / `a` / `m` | Buka Sesi / Event / API / MCP |
 | `r` | Buat ulang Kode QR di layar Hubungkan |
 | `?` | Tampilkan daftar pintasan |
 
@@ -165,7 +171,7 @@ Softagon Relay menyertakan **MCP Server (Model Context Protocol)** Rust native b
 - **Tautan Pairing Sementara (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (atau MCP `create_pairing_link`) membuka **QR Code** tanpa login atau mengekspos `RELAY_API_KEY`, memperbarui otomatis siklus QR hingga 10 menit, serta menyediakan `qr.png` dan **kode 8 karakter** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Header Kustom:** kirim `bearer_token` atau `auth_header_name`/`auth_header_value` pada `POST`/`PATCH /v1/webhooks`. Respons `401`/`403` langsung menghentikan percobaan ulang.
 - **Konteks Percakapan Lengkap:** mencakup `sender_name`, `sender_phone` (termasuk resolusi `@lid`), balasan tim dari ponsel (`from_me: true`, `source: "device_sync"`), timestamp asli tanpa memicu webhook saat `is_history_sync`, serta pesan `sticker`, `reaction`, `location`, dan `contact`.
-- **Alat MCP & Endpoint REST Lengkap (`v0.4.0`–`v0.4.11`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, direktori kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` dengan sinkronisasi otomatis buku alamat ponsel), `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, peringatan `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, dan penggabungan pesan beruntun `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` di kit Grok Bot).
+- **Alat MCP, Endpoint REST & Pembaruan Mesin (`v0.4.0`–`v0.4.11`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, direktori kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` dengan sinkronisasi bersih pasca-pairing), `check_whatsapp`, `get_profile_picture`, `list_groups` (dengan daftar peserta lengkap), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, backup ganda `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, peringatan `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, penggabungan pesan beruntun `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` di kit Grok Bot), tautan `/pair/{token}` persisten di SQLite setelah restart (hash SHA-256 + header keamanan), versi terlihat di `/v1/health` & UI, pesan error terlokalisasi di 10 bahasa, halaman `/console/mcp` khusus, dan mesin **`whatsapp-rust 0.8.0`** dengan dukungan penuh **WhatsApp Business / Coexistence**.
 
 ---
 

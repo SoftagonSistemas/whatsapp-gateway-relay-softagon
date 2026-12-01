@@ -46,21 +46,22 @@ Consulta el estado del servidor en vivo (`Saludable · N sesiones`), abre la lis
 
 ![Pantalla de Inicio y Barra de Comandos de Softagon Relay en Español](../images/es/home.png)
 
-### 2.3 Conectar Nuevo Número con Código QR (`/console/connect`)
-Al crear la sesión, se muestra el código QR SVG en vivo con contador de renovación automática (pulsa `r` para regenerarlo al instante). En el teléfono, abre **WhatsApp → Dispositivos vinculados → Vincular un dispositivo** y escanea. El dispositivo aparece como **Softagon Relay**.
+### 2.3 Conectar Nuevo Número con Código QR o Código de 8 Caracteres (`/console/connect`)
+Al crear la sesión, se muestra el código QR SVG en vivo con contador de renovación automática (pulsa `r` para regenerarlo al instante), junto con la pestaña de **código de 8 caracteres** para vincular directamente desde el teléfono sin cámara. En el dispositivo, abre **WhatsApp → Dispositivos vinculados → Vincular un dispositivo** (compatible con cuentas personales y **WhatsApp Business / Coexistence** mediante `whatsapp-rust 0.8.0`). Los errores de protocolo se muestran traducidos en los 10 idiomas y el dispositivo aparece como **Softagon Relay**.
 
 ![Pantalla de Vinculación por Código QR de Softagon Relay en Español](../images/es/connect.png)
 
 ### 2.4 Gestión de Sesiones y Mensaje de Prueba (`/console/sessions`)
 Administra todas tus sesiones desde un solo lugar:
 - Copia el **ID** y el **JID** de la sesión con un clic.
+- Consulta en **Integraciones** el estado traducido de Whisper, almacenamiento de medios, webhooks y el acceso directo al **Servidor MCP**.
 - Pulsa **Enviar mensaje** para probar el envío con validación internacional y resolución automática del dígito móvil (BR/MX/AR).
 - Abre **Acciones (`⌘K` / `Ctrl+K`)** para reiniciar, reconectar, cerrar sesión o **eliminar sesiones desconectadas** (las sesiones activas están protegidas contra eliminación accidental).
 
 ![Pantalla de Gestión de Sesión de Softagon Relay en Español](../images/es/session.png)
 
 ### 2.5 Eventos y Webhooks (`/console/events`)
-Registra URLs para recibir eventos en tiempo real (`message.received`, `message.sent`, `message.ack`, `session.status`, `message.transcription.completed`, `group.updated`). Relay genera automáticamente el secreto HMAC-SHA256 y permite activar, pausar o eliminar suscripciones.
+Registra URLs para recibir eventos en tiempo real en los **11 tipos de evento** (`session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`). Relay genera automáticamente el secreto HMAC-SHA256, valida las cabeceras personalizadas al crear y permite activar, pausar o eliminar suscripciones.
 
 ![Pantalla de Eventos y Webhooks de Softagon Relay en Español](../images/es/events.png)
 
@@ -69,13 +70,18 @@ Generada en vivo desde `/openapi.yaml` (también disponible en **`/openapi.json`
 
 ![Referencia Interactiva de la API de Softagon Relay en Español](../images/es/api.png)
 
+### 2.7 Documentación del Servidor MCP (`/console/mcp`)
+Alterna entre **API** y **MCP** directamente desde el selector superior (o pulsa `g` luego `m`). Copia configuraciones JSON listas para **Streamable HTTP**, **stdio (Docker)** y **stdio (Binario)** (con opción de mostrar la clave actual) y explora las **29 herramientas MCP nativas** con insignias de seguridad, parámetros y ejemplos de payload.
+
+![Documentación del Servidor MCP de Softagon Relay en Español](../images/es/mcp.png)
+
 ### Atajos de teclado
 | Atajo | Acción |
 |---|---|
 | `⌘K` / `Ctrl+K` | Abrir barra de comandos o panel de acciones |
 | `/` | Enfocar búsqueda |
 | `n` | Conectar nuevo número |
-| `g` luego `s` / `e` / `a` | Ir a Sesiones / Eventos / API |
+| `g` luego `s` / `e` / `a` / `m` | Ir a Sesiones / Eventos / API / MCP |
 | `r` | Generar nuevo QR en la pantalla de conexión |
 | `?` | Ver hoja de atajos |
 
@@ -165,7 +171,7 @@ Softagon Relay incluye un **MCP Server (Model Context Protocol)** nativo en Rust
 - **Enlace temporal de vinculación (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (o MCP `create_pairing_link`) abre el **código QR** sin pedir `RELAY_API_KEY`, renueva automáticamente ciclos expirados hasta 10 minutos e incluye `qr.png` nativo y **código de 8 caracteres** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhooks con Bearer o cabecera personalizada:** pasa `bearer_token` o `auth_header_name`/`auth_header_value` en `POST`/`PATCH /v1/webhooks` para conectar directo a rutinas sin proxy. Las respuestas `401`/`403` detienen los reintentos.
 - **Contexto completo de atención:** incluye `sender_name`, `sender_phone` (resuelto incluso para `@lid`), respuestas enviadas desde el móvil del equipo (`from_me: true`, `source: "device_sync"`), marca de tiempo real sin alertas por `is_history_sync`, además de `sticker`, `reaction`, `location` y `contact`.
-- **Herramientas MCP y endpoints REST completos (`v0.4.0`–`v0.4.11`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, directorio persistente de contactos (`list_contacts`, `save_contact`, `sync_contacts` con sincronización automática de la agenda del teléfono), `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, `softagon-relay backup`, métricas Prometheus `GET /v1/metrics`, alertas `session.disconnected`, migración automática de historial `@lid`, fallback SQLite para `quoted.text` y agrupación de ráfagas `WEBHOOK_COALESCE_SECONDS` (predeterminado global `0`; `4s` en el kit Grok Bot).
+- **Herramientas MCP, endpoints REST y mejoras del motor (`v0.4.0`–`v0.4.11`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, directorio persistente de contactos (`list_contacts`, `save_contact`, `sync_contacts` con sincronización limpia post-vinculación), `check_whatsapp`, `get_profile_picture`, `list_groups` (con participantes completos), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, respaldo doble `softagon-relay backup`, métricas Prometheus `GET /v1/metrics`, alertas `session.disconnected`, migración automática de historial `@lid`, fallback SQLite para `quoted.text`, agrupación de ráfagas `WEBHOOK_COALESCE_SECONDS` (predeterminado global `0`; `4s` en el kit Grok Bot), enlaces `/pair/{token}` persistentes en SQLite tras reinicios (hash SHA-256 + cabeceras de seguridad), versión visible en `/v1/health` e interfaz, errores localizados en los 10 idiomas, referencia `/console/mcp` dedicada y **`whatsapp-rust 0.8.0`** con soporte completo para **WhatsApp Business / Coexistence**.
 
 ---
 

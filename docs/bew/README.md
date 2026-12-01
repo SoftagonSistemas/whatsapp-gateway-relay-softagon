@@ -46,21 +46,22 @@ Cek kesehatan server langsung (`Sehat · N sesi`), buka daftar sesi sekali klik,
 
 ![Beranda dan Bilah Perintah Softagon Relay](../images/bew/home.png)
 
-### 2.3 Sambungin Nomor Baru lewat Kode QR (`/console/connect`)
-Begitu sesi dibikin, kode QR SVG langsung nongol pake itungan mundur pembaruan otomatis (pencet `r` buat bikin baru langsung). Di hape ente, buka **WhatsApp → Perangkat tertaut → Tautkan perangkat** terus pindai. Perangkatnye bakal nongol pake nama **Softagon Relay**.
+### 2.3 Sambungin Nomor Baru lewat Kode QR atawa Kode 8 Karakter (`/console/connect`)
+Begitu sesi dibikin, kode QR SVG langsung nongol pake itungan mundur pembaruan otomatis (pencet `r` buat bikin baru langsung), plus tab **kode 8 karakter** buat nyambungin langsung dari hape tanpa kamera. Di hape ente, buka **WhatsApp → Perangkat tertaut → Tautkan perangkat** (cocok buat akun pribadi ame **WhatsApp Business / Coexistence** lewat `whatsapp-rust 0.8.0`). Pesan error protokol udeh diterjemahin di 10 bahasa Console ame perangkatnye nongol pake nama **Softagon Relay**.
 
 ![Layar Penautan Kode QR Softagon Relay](../images/bew/connect.png)
 
 ### 2.4 Kelola Sesi & Kirim Pesan Tes (`/console/sessions`)
 Urus semua akun WhatsApp nyang nyambung di satu tempat:
 - Salin **ID** ame **JID** sesi sekali klik.
+- Liat status **Integrasi** (status Whisper pake bahasa lokal, simpenan media, webhook, ame jalan pintas ke **Server MCP**).
 - Klik **Kirim pesan** buat kirim pesan tes langsung pake validasi nomor internasional ame resolusi otomatis digit hape buat Brasil, Meksiko, ame Argentina (BR/MX/AR).
 - Buka **Aksi (`⌘K` / `Ctrl+K`)** buat ngulang sesi, sambungin ulang, keluar, atawa **hapus sesi nyang udeh putus** (sesi nyang masih nyambung dilindungin biar kagak kehapus kagak sengaja).
 
 ![Layar Manajemen Sesi Softagon Relay](../images/bew/session.png)
 
 ### 2.5 Event & Webhook (`/console/events`)
-Daftarin URL webhook biar dapet event secara langsung (`message.received`, `message.sent`, `message.ack`, `session.status`, `message.transcription.completed`, `group.updated`). Relay otomatis bikin secret HMAC-SHA256 ame gampang buat matiin atawa hapus langganan.
+Daftarin URL webhook biar dapet event secara langsung di semua **11 jenis event** (`session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`). Relay otomatis bikin secret HMAC-SHA256, meriksa header auth bebas pas dibikin, ame gampang buat matiin atawa hapus langganan.
 
 ![Layar Event dan Webhook Softagon Relay](../images/bew/events.png)
 
@@ -69,13 +70,18 @@ Dibikin langsung dari `/openapi.yaml` (ade juga di **`/openapi.json`** buat nyam
 
 ![Layar Referensi API Interaktif Softagon Relay](../images/bew/api.png)
 
+### 2.7 Dokumentasi Server MCP (`/console/mcp`)
+Pindah antara **API** ame **MCP** langsung dari tombol di atas (atawa pencet `g` lalu `m`). Salin konfigurasi JSON siap pake buat **Streamable HTTP**, **stdio (Docker)**, ame **stdio (Biner)** (bisa liatin kunci sekarang kalo mau) terus cari semua **29 alat MCP asli** lengkep ame lencana keamanan, parameter, ame contoh payload.
+
+![Layar Dokumentasi Server MCP Softagon Relay](../images/bew/mcp.png)
+
 ### Pintasan Keyboard
 | Pintasan | Aksi |
 |---|---|
 | `⌘K` / `Ctrl+K` | Buka bilah perintah atawa panel aksi sesi |
 | `/` | Fokus pencarian |
 | `n` | Sambungin nomor baru |
-| `g` lalu `s` / `e` / `a` | Buka Sesi / Event / API |
+| `g` lalu `s` / `e` / `a` / `m` | Buka Sesi / Event / API / MCP |
 | `r` | Bikin ulang Kode QR di layar Sambungin |
 | `?` | Tunjukin daftar pintasan |
 
@@ -165,7 +171,7 @@ Softagon Relay udeh bawa **MCP Server (Model Context Protocol)** Rust native pak
 - **Link Pairing Sementara (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (atawa MCP `create_pairing_link`) buka **QR Code** langsung tanpa login `RELAY_API_KEY`, otomatis bikin QR baru ampe 10 menit, plus ada `qr.png` ame **kode 8 karakter** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Header Bebas:** tambahin `bearer_token` atawa `auth_header_name`/`auth_header_value` pas bikin/ubah webhook. Kalo kena `401`/`403`, langsung berenti nyoba ulang.
 - **Konteks Obrolan Komplit:** ada `sender_name`, `sender_phone` (termasuk kontak `@lid`), balesan tim dari HP (`from_me: true`, `source: "device_sync"`), waktu asli tanpa spam webhook pas `is_history_sync`, plus `sticker`, `reaction`, `location`, ame `contact`.
-- **Alat MCP & REST Lengkap (`v0.4.0`–`v0.4.11`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, buku kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` ame sinkronisasi otomatis buku kontak HP), `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, peringatan `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, ame gabungin pesan beruntun `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` di kit Grok Bot).
+- **Alat MCP, REST & Pembaruan Mesin (`v0.4.0`–`v0.4.11`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, buku kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` ame sinkronisasi bersih abis pairing), `check_whatsapp`, `get_profile_picture`, `list_groups` (lengkap ame daftar anggota), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, backup ganda `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, peringatan `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, gabungin pesan beruntun `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` di kit Grok Bot), link `/pair/{token}` awet di SQLite abis restart (hash SHA-256 + header aman), versi keliatan di `/v1/health` ame UI, pesan error di 10 bahasa, halaman `/console/mcp` khusus, ame mesin **`whatsapp-rust 0.8.0`** buat **WhatsApp Business / Coexistence**.
 
 ---
 

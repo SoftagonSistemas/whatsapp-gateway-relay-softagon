@@ -418,7 +418,7 @@
     "tabBinary": "stdio (Binaire)",
     "showKey": "Inclure la clé actuelle",
     "hideKey": "Masquer la clé",
-    "envNote": "Activez le endpoint HTTP avec MCP_HTTP_ENABLED=true (par défaut 127.0.0.1:8081/mcp). Les outils destructifs exigent MCP_ALLOW_DESTRUCTIVE=true.",
+    "envNote": "Activez le endpoint HTTP avec MCP_HTTP_ENABLED=true (par défaut 127.0.0.1:8091/mcp). Les outils destructifs exigent MCP_ALLOW_DESTRUCTIVE=true.",
     "params": "Paramètres",
     "noParams": "Aucun paramètre requis.",
     "exampleArgs": "Exemple d’arguments JSON",

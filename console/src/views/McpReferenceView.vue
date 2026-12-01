@@ -423,7 +423,7 @@ const mcpHost = computed(() => {
   return window.location.hostname || '127.0.0.1';
 });
 
-const mcpHttpUrl = computed(() => `http://${mcpHost.value}:8081/mcp`);
+const mcpHttpUrl = computed(() => `http://${mcpHost.value}:8091/mcp`);
 const displayedKey = computed(() =>
   revealKey.value && apiKey.value ? apiKey.value : '<YOUR_RELAY_API_KEY>',
 );
