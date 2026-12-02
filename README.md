@@ -147,6 +147,16 @@ If you need the Tauri Desktop edition, ARM64 images, or specific MCP tools, **[o
 
 ---
 
+## Contributors & Language Maintainers
+
+Thank you to our community contributors helping make Softagon Relay better across languages and platforms:
+
+- **Bahasa Melayu (`ms`):** [Casey Lee (`@caseylee-TC`)](https://github.com/caseylee-TC) — UI localization & Bahasa Melayu documentation maintainer ([`console/src/i18n/ms.json`](console/src/i18n/ms.json), [`docs/ms/README.md`](docs/ms/README.md))
+
+Interested in helping review or maintain another locale? Check out [open localization issues](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/issues?q=is%3Aissue+is%3Aopen+label%3Adocumentation) and [CONTRIBUTING.md](CONTRIBUTING.md)!
+
+---
+
 ## Disclaimer & License
 
 Softagon Relay is an independent, unofficial open-source project built on [`whatsapp-rust`](https://github.com/oxidezap/whatsapp-rust) and is **not affiliated with, authorized by, or endorsed by Meta or WhatsApp**. Review Meta's Terms of Service, deploy behind TLS, and protect backups of `/data`.
