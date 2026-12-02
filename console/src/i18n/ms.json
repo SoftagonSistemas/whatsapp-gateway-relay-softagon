@@ -299,7 +299,7 @@
       "Audio diterima daripada +60 12-••••-••12",
       "Teks dihantar kepada +60 12-••••-••40",
       "Dihantar (✓✓) · msg_51c0…",
-      "Disambungkan · 601234567890@s.whatsapp.net",
+      "Disambungkan · 60123456789@s.whatsapp.net",
       "Peserta ditambah ke kumpulan",
       "Baris gilir penuh · cubaan semula dijadualkan"
     ],
@@ -378,7 +378,7 @@
   "errors": {
     "notConnected": "WhatsApp masih menyambung ke pelayan. Tunggu beberapa saat dan cuba lagi.",
     "pairCodeRateLimited": "WhatsApp mengehadkan sementara penjanaan kod untuk nombor ini. Tunggu beberapa minit atau guna kod QR.",
-    "pairCodeAlreadyActive": "Kod gandingan sudah aktif. Tunggu sehingga tamat tempoh atau jana QR baharu.",
+    "pairCodeAlreadyActive": "Kod pemautan sudah aktif. Tunggu sehingga tamat tempoh atau jana QR baharu.",
     "pairCodeFailed": "Tidak dapat menjana kod sambungan. Tunggu beberapa saat dan cuba lagi.",
     "alreadyConnected": "Sesi ini sudah disambungkan ke WhatsApp.",
     "sessionNotFound": "Sesi tidak ditemui.",
@@ -426,7 +426,7 @@
     "safetyWrite": "Tulis · Diaudit",
     "safetyGuarded": "Pemusnah · Dilindungi",
     "groups": {
-      "sessions": "Sesi & gandingan",
+      "sessions": "Sesi & pemautan",
       "messages": "Mesej, media & audio",
       "contacts": "Kenalan & kumpulan",
       "admin": "Pentadbiran (dilindungi)"
