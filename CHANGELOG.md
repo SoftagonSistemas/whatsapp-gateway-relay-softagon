@@ -6,6 +6,18 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [0.4.12] — 2026-12-02
+
+### Fixed — Web Console UI Polish
+- **Correct default MCP HTTP port in Console examples (`8081` → `8091`):** updated `McpReferenceView.vue` and all 10 `console/src/i18n/*.json` catalogs to match the real server default `MCP_HTTP_PORT=8091`.
+- **Clean sidebar wrapping in `ApiReferenceView.vue`:** the `MCP (29)` shortcut pill now wraps onto a full-width second row inside the OpenAPI card without overflowing the sidebar border.
+
+### Improved — Localization & Documentation
+- **Native Bahasa Melayu (`ms`) review (PR #13 by `@caseylee-TC`, closes #11):** refined `console/src/i18n/ms.json` and `docs/ms/README.md` with natural Malaysian Malay phrasing backed by DBP/PRPM (`Tekan`, `tidak berkaitan`, `Paparkan`/`Sembunyikan`, `baris gilir`, `pemautan`, `pengeluaran`), Malaysian `+60` fictional sample numbers (`+60 12-3456-789` / `60123456789@s.whatsapp.net`), and added `@caseylee-TC` to `README.md` Contributors & `.github/CODEOWNERS`.
+- **All 10 multi-language guides & 70 localized screenshots refreshed:** documented `/console/mcp`, `g → m` shortcut, 8-character pairing code, all 11 webhook events, and `whatsapp-rust 0.8.0` across all 10 `docs/*/README.md` guides, recaptured all 70 localized screenshots (`1440×900`, including new `mcp.png`), regenerated `docs/images/demo.gif`, and updated `scripts/check-i18n-docs.mjs` to enforce 7 screenshots per locale.
+
+---
+
 ## [0.4.11] — 2026-11-30
 
 ### Fixed

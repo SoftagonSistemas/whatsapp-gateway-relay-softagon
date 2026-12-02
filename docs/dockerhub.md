@@ -49,7 +49,7 @@ Measured across **8 continuous hours** of real production traffic (**2026-11-27/
 ```yaml
 services:
   relay:
-    image: softagon/relay:0.4.11
+    image: softagon/relay:0.4.12
     container_name: softagon-relay
     restart: unless-stopped
     ports:
@@ -87,8 +87,9 @@ volumes:
 
 | Tag | Architecture | Description |
 |---|---|---|
-| `latest` | `linux/amd64` | Latest stable release (`0.4.11`) |
+| `latest` | `linux/amd64` | Latest stable release (`0.4.12`) |
 | `0.4` | `linux/amd64` | Latest `0.4.x` release |
+| `0.4.12` | `linux/amd64` | Native Bahasa Melayu (`ms`) UI & docs review by `@caseylee-TC` (PR #13), Console MCP default port fix (`8081` → `8091`), API sidebar `MCP (29)` wrap fix, and refreshed 10-locale docs + 70 screenshots & `demo.gif` |
 | `0.4.11` | `linux/amd64` | Full live validation of the `whatsapp-rust 0.8.0` upgrade (94 REST + 29 MCP checks, real `0.7 → 0.8` session migration, restart persistence); restores participants in `list_groups` |
 | `0.4.10` | `linux/amd64` | Upgrade to `whatsapp-rust 0.8.0` fixing WhatsApp Business / hosted-account QR pairing (`401 signature-mismatch` / `516 device removed`, upstream `#1439`), clean post-pairing contact sync (no spurious `CriticalUnblockLow` warning), dedicated Console `/mcp` documentation with all 29 tools & copyable configs, and localized Whisper status badges |
 | `0.4.9` | `linux/amd64` | Reliable QR & 8-character pair-code linking (wait for Noise socket, evict expired/disconnected QR cache, zombie-bot guard & auto-retry), localized protocol errors in all 10 Console languages + `/pair/{token}`, and live `v0.4.9` version badge across `/v1/health`, TopBar (mobile + desktop), footer & pairing screens |
