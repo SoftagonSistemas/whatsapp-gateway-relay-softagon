@@ -31,6 +31,7 @@ async fn session_manager_handles_inbound_messages_and_logout() {
         media_max_upload_bytes: 1024 * 1024,
         media_retention_days: 0,
         session_rate_limit_per_minute: 10,
+        whatsapp_announce_online: true,
         sqlite: SqliteConfig {
             relay_database_path: root.join("relay.db"),
             whatsapp_database_path: root.join("wa.db"),

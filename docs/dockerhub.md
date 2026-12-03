@@ -181,6 +181,7 @@ All `/v1/*` routes except `GET /v1/health` require `Authorization: Bearer <RELAY
 | `MCP_RESTORE_SESSIONS` | `false` | Only for **standalone** `mcp --stdio` (no `serve` container on the same `/data`): reconnect persisted WhatsApp sessions. Never enable while another server uses the same volume. |
 | `RELAY_DATABASE_PATH` / `WHATSAPP_DATABASE_PATH` | `$DATA_DIR/relay.db` / `$DATA_DIR/whatsapp-sessions.db` | SQLite files for Relay state and WhatsApp session keys |
 | `MEDIA_LOCAL_PATH` | `$DATA_DIR/media` | Local media directory (when `MEDIA_STORAGE=local`) |
+| `WHATSAPP_ANNOUNCE_ONLINE` | `true` | Announce the account as online on connect. Set `false` for an always-on Relay so your phone keeps receiving push notifications |
 | `MEDIA_RETENTION_DAYS` | `0` | Hourly purge of media older than N days (`0` = keep forever) |
 | `TRANSCRIPTION_ENGINE` / `TRANSCRIPTION_MODEL_DIR` | `whisper` / `$DATA_DIR/models` | Transcription engine (only `whisper`) and model download directory |
 | `TRANSCRIPTION_THREADS` / `TRANSCRIPTION_WORKERS` / `TRANSCRIPTION_MAX_QUEUE` | `1` / `1` / `20` | Whisper CPU threads, parallel workers, and queue limit |

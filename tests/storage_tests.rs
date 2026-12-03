@@ -274,3 +274,29 @@ async fn pairing_links_survive_restart_and_store_only_token_hash() {
         .unwrap();
     assert_eq!(left, 0);
 }
+
+#[test]
+fn config_whatsapp_announce_online_defaults_true_and_can_be_disabled() {
+    let key = "0123456789abcdef0123456789abcdef";
+    let default_cfg = AppConfig::from_lookup(|k| match k {
+        "RELAY_API_KEY" => Some(key.to_string()),
+        _ => None,
+    })
+    .unwrap();
+    assert!(default_cfg.whatsapp_announce_online);
+
+    let disabled = AppConfig::from_lookup(|k| match k {
+        "RELAY_API_KEY" => Some(key.to_string()),
+        "WHATSAPP_ANNOUNCE_ONLINE" => Some("false".to_string()),
+        _ => None,
+    })
+    .unwrap();
+    assert!(!disabled.whatsapp_announce_online);
+
+    let invalid = AppConfig::from_lookup(|k| match k {
+        "RELAY_API_KEY" => Some(key.to_string()),
+        "WHATSAPP_ANNOUNCE_ONLINE" => Some("maybe".to_string()),
+        _ => None,
+    });
+    assert!(invalid.is_err());
+}

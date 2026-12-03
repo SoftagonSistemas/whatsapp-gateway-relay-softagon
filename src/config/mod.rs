@@ -47,6 +47,12 @@ pub struct AppConfig {
     pub media_max_upload_bytes: usize,
     pub media_retention_days: u64,
     pub session_rate_limit_per_minute: u32,
+    /// When `true` (default), the WhatsApp client announces the account as
+    /// `available` on connect, like an open WhatsApp Web tab. Set
+    /// `WHATSAPP_ANNOUNCE_ONLINE=false` for an always-on companion: while a
+    /// linked device is shown online, WhatsApp stops push notifications on the
+    /// user's phone.
+    pub whatsapp_announce_online: bool,
     pub sqlite: SqliteConfig,
     pub media: MediaConfig,
     pub transcription: TranscriptionConfig,
@@ -414,6 +420,8 @@ impl AppConfig {
             });
         }
 
+        let whatsapp_announce_online = parse_bool(&lookup, "WHATSAPP_ANNOUNCE_ONLINE", true)?;
+
         let mcp_http_enabled = parse_bool(&lookup, "MCP_HTTP_ENABLED", false)?;
         let mcp_http_host = lookup_or(&lookup, "MCP_HTTP_HOST", "127.0.0.1");
         let mcp_http_port = parse_u16(&lookup, "MCP_HTTP_PORT", 8091)?;
@@ -451,6 +459,7 @@ impl AppConfig {
             media_max_upload_bytes,
             media_retention_days,
             session_rate_limit_per_minute,
+            whatsapp_announce_online,
             sqlite: SqliteConfig {
                 relay_database_path,
                 whatsapp_database_path,
