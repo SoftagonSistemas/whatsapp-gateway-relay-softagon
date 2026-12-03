@@ -106,9 +106,10 @@ async fn main() -> anyhow::Result<()> {
     }
     let media: Arc<dyn MediaStorage> =
         Arc::new(ObjectStoreMediaStorage::from_config(&config.media)?);
-    let wa_engine: Arc<dyn WhatsAppEngine> = Arc::new(WhatsAppRustEngine::new(
-        config.sqlite.whatsapp_database_path.clone(),
-    ));
+    let wa_engine: Arc<dyn WhatsAppEngine> = Arc::new(
+        WhatsAppRustEngine::new(config.sqlite.whatsapp_database_path.clone())
+            .with_announce_online(config.whatsapp_announce_online),
+    );
     let tx_engine = build_transcription_engine(&config.transcription);
 
     let webhook_notify = Arc::new(Notify::new());

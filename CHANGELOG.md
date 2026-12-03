@@ -6,6 +6,11 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [Unreleased]
+
+### Added
+- **`WHATSAPP_ANNOUNCE_ONLINE` (default `true`):** set it to `false` so the Relay stops announcing the account as `available` on connect (whatsapp-rust `PresencePolicy::Manual`). While a linked device is shown online, WhatsApp treats it as where the user is reading and stops push notifications on the phone, so an always-on Relay paired to a personal number silenced the phone. Explicit `send_chat_presence` calls are unaffected.
+
 ## [0.4.12] — 2026-12-02
 
 ### Fixed — Web Console UI Polish

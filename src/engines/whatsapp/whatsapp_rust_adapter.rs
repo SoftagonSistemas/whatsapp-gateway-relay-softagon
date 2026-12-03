@@ -55,6 +55,7 @@ fn ts_to_utc(ts: whatsapp_rust::Timestamp) -> chrono::DateTime<Utc> {
 pub struct WhatsAppRustEngine {
     base_db_path: PathBuf,
     sessions: Arc<RwLock<HashMap<String, ActiveSession>>>,
+    announce_online: bool,
 }
 
 impl WhatsAppRustEngine {
@@ -62,6 +63,23 @@ impl WhatsAppRustEngine {
         Self {
             base_db_path,
             sessions: Arc::new(RwLock::new(HashMap::new())),
+            announce_online: true,
+        }
+    }
+
+    /// Whether the client announces the account as `available` on connect.
+    /// Pass `false` so an always-on Relay does not mark the account online
+    /// and silence push notifications on the user's phone.
+    pub fn with_announce_online(mut self, announce_online: bool) -> Self {
+        self.announce_online = announce_online;
+        self
+    }
+
+    fn presence_policy(&self) -> whatsapp_rust::PresencePolicy {
+        if self.announce_online {
+            whatsapp_rust::PresencePolicy::Automatic
+        } else {
+            whatsapp_rust::PresencePolicy::Manual
         }
     }
 
@@ -236,6 +254,7 @@ impl WhatsAppEngine for WhatsAppRustEngine {
                     .with_os("Softagon Relay")
                     .with_platform_type(wa::device_props::PlatformType::CHROME),
             )
+            .with_presence_policy(self.presence_policy())
             .on_event(move |event, client| {
                 let sid = sid_ev.clone();
                 let tx = tx_ev.clone();
