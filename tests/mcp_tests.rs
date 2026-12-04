@@ -86,6 +86,7 @@ impl McpTestHarness {
                 allow_container_bind: false,
                 allow_destructive,
                 allowed_origins: Vec::new(),
+                restore_sessions: false,
             },
         };
         config.ensure_directories().expect("dirs");

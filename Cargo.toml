@@ -53,3 +53,6 @@ whisper-rs = { version = "0.16", optional = true }
 
 [dev-dependencies]
 tempfile = "3"
+
+[profile.release]
+strip = "symbols"

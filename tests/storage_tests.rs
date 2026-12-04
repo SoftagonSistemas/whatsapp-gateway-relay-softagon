@@ -109,6 +109,135 @@ fn config_rejects_placeholder_api_key_and_invalid_s3() {
     assert!(err_s3.is_err());
 }
 
+#[test]
+fn config_loads_api_key_from_file_and_validates_strength() {
+    let dir = TempDir::new().unwrap();
+
+    // Valid key with trailing newline is trimmed and accepted.
+    let key_path = dir.path().join("api.key");
+    let valid_key = "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90";
+    std::fs::write(&key_path, format!("{valid_key}\n")).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&key_path, std::fs::Permissions::from_mode(0o600)).unwrap();
+    }
+
+    let key_str = key_path.to_string_lossy().to_string();
+    let cfg = AppConfig::from_lookup(|k| match k {
+        "RELAY_API_KEY_FILE" => Some(key_str.clone()),
+        _ => None,
+    })
+    .expect("valid key file should load");
+    assert_eq!(cfg.api_key, valid_key);
+
+    // Explicit RELAY_API_KEY takes precedence over RELAY_API_KEY_FILE.
+    let override_key = "override-secret-key-0123456789abcdef";
+    let cfg_override = AppConfig::from_lookup(|k| match k {
+        "RELAY_API_KEY" => Some(override_key.to_string()),
+        "RELAY_API_KEY_FILE" => Some(key_str.clone()),
+        _ => None,
+    })
+    .expect("override key should load");
+    assert_eq!(cfg_override.api_key, override_key);
+
+    // Missing file fails loudly.
+    let missing_str = dir
+        .path()
+        .join("does-not-exist.key")
+        .to_string_lossy()
+        .to_string();
+    assert!(
+        AppConfig::from_lookup(|k| match k {
+            "RELAY_API_KEY_FILE" => Some(missing_str.clone()),
+            _ => None,
+        })
+        .is_err()
+    );
+
+    // Empty/whitespace-only file is rejected.
+    let empty_path = dir.path().join("empty.key");
+    std::fs::write(&empty_path, "   \n").unwrap();
+    let empty_str = empty_path.to_string_lossy().to_string();
+    assert!(
+        AppConfig::from_lookup(|k| match k {
+            "RELAY_API_KEY_FILE" => Some(empty_str.clone()),
+            _ => None,
+        })
+        .is_err()
+    );
+
+    // Placeholder or too-short keys inside a file face the same strength checks.
+    let weak_path = dir.path().join("weak.key");
+    std::fs::write(&weak_path, "change-this-before-starting\n").unwrap();
+    let weak_str = weak_path.to_string_lossy().to_string();
+    assert!(
+        AppConfig::from_lookup(|k| match k {
+            "RELAY_API_KEY_FILE" => Some(weak_str.clone()),
+            _ => None,
+        })
+        .is_err()
+    );
+
+    std::fs::write(&weak_path, "short-key\n").unwrap();
+    assert!(
+        AppConfig::from_lookup(|k| match k {
+            "RELAY_API_KEY_FILE" => Some(weak_str.clone()),
+            _ => None,
+        })
+        .is_err()
+    );
+}
+
+#[test]
+fn config_loads_custom_env_file_with_overrides() {
+    let dir = TempDir::new().unwrap();
+    let key_path = dir.path().join(".api_key");
+    let valid_key = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    std::fs::write(&key_path, format!("{valid_key}\n")).unwrap();
+
+    let env_path = dir.path().join("relay.env");
+    std::fs::write(
+        &env_path,
+        format!(
+            "APP_HOST=127.0.0.1\n\
+             APP_PORT=8181\n\
+             DATA_DIR={}\n\
+             RELAY_API_KEY_FILE={}\n\
+             TRANSCRIPTION_ENABLED=true\n\
+             MCP_HTTP_ENABLED=true\n\
+             MCP_RESTORE_SESSIONS=true\n",
+            dir.path().join("data").display(),
+            key_path.display()
+        ),
+    )
+    .unwrap();
+
+    // Loads values from RELAY_ENV_FILE including RELAY_API_KEY_FILE and MCP_RESTORE_SESSIONS.
+    let cfg =
+        AppConfig::from_env_file_with_overrides(&env_path, |_| None).expect("env file should load");
+    assert_eq!(cfg.app_host, "127.0.0.1");
+    assert_eq!(cfg.app_port, 8181);
+    assert_eq!(cfg.api_key, valid_key);
+    assert!(cfg.transcription.enabled);
+    assert!(cfg.mcp.http_enabled);
+    assert!(cfg.mcp.restore_sessions);
+
+    // Process env overrides take precedence over values from RELAY_ENV_FILE.
+    let cfg_over = AppConfig::from_env_file_with_overrides(&env_path, |k| match k {
+        "APP_PORT" => Some("9090".to_string()),
+        _ => None,
+    })
+    .expect("env overrides should work");
+    assert_eq!(cfg_over.app_port, 9090);
+    assert_eq!(cfg_over.api_key, valid_key);
+
+    // Missing RELAY_ENV_FILE fails explicitly.
+    assert!(
+        AppConfig::from_env_file_with_overrides(&dir.path().join("missing.env"), |_| None).is_err()
+    );
+}
+
 #[tokio::test]
 async fn backup_copies_relay_and_whatsapp_session_databases() {
     use softagon_relay::storage::backup::{

@@ -222,9 +222,7 @@ async fn main() -> anyhow::Result<()> {
     // `serve` container off WhatsApp Web.
     let should_restore_sessions = match mode {
         RunMode::Serve | RunMode::McpHttp => true,
-        RunMode::McpStdio => std::env::var("MCP_RESTORE_SESSIONS")
-            .map(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "true" | "1" | "yes"))
-            .unwrap_or(false),
+        RunMode::McpStdio => config.mcp.restore_sessions,
         RunMode::Backup(_) => false,
     };
 

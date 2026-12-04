@@ -27,6 +27,7 @@ COPY openapi ./openapi
 COPY --from=frontend /app/console/dist ./console/dist
 COPY src ./src
 
+ENV GGML_NATIVE=OFF
 RUN cargo build --release --features whisper
 
 FROM debian:bookworm-slim AS runtime

@@ -30,6 +30,15 @@ Open the **Web Console** at `http://localhost:8080/console` (or `/manager`, whic
 ### Hardened Docker Compose
 Use the repository's [compose.yaml](../../compose.yaml) (`read_only: true`, `cap_drop: ALL`, `no-new-privileges:true`, non-root UID `10001`).
 
+### Native Binary (No Docker & AI Sandboxes)
+Running on bare-metal Linux, Raspberry Pi, or an **AI cloud computer / sandbox** (such as **Meta Use AI / Muse** or **Grok Bot**, where only `~/workspace` or `/workspace` persists)?
+
+Every [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) publishes verified **`linux-x86_64`** and **`linux-arm64`** binaries (`.tar.gz` + `.sha256`) with **100% feature parity** with Docker — **Whisper transcription enabled by default** (lazy-loaded on demand with idle unload), embedded 10-language Web Console, SQLite WAL, and all 29 MCP tools.
+
+- Store the binary, `.env`, `chmod 600` API key (`RELAY_API_KEY_FILE` in `v0.4.13+`), SQLite DBs, and Whisper models inside your persistent workspace (`$HOME/workspace/softagon-relay` or `/workspace/softagon-relay`), bind to `127.0.0.1`, keep `MCP_ALLOW_DESTRUCTIVE=false`, and launch from any directory with `RELAY_ENV_FILE`.
+- For loopback-only environments without public ports, bridge pairing via the **8-character phone pairing code** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`) or `/pair/{token}/qr.png` (personal & **WhatsApp Business / Coexistence** supported).
+- Full step-by-step guide: **[Native Binary & AI Sandboxes](../native-and-sandboxes.md)**.
+
 ---
 
 ## 2. Web Console Visual Guide (`/console`)

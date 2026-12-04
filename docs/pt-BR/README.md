@@ -30,6 +30,31 @@ Acesse o **Console Web** em `http://localhost:8080/console` (ou `/manager`, que 
 ### Perfil endurecido com Docker Compose
 Use o [compose.yaml](../../compose.yaml) do repositório (`read_only: true`, `cap_drop: ALL`, `no-new-privileges:true`, usuário não-root UID `10001`).
 
+### Instalação Sem Docker (Binário Nativo Linux & Sandboxes de IA)
+Prefere rodar sem Docker — em servidores Linux, Raspberry Pi ou **sandboxes/computadores de IA** (como **Meta Use AI / Muse** e **Grok Bot**, onde apenas `~/workspace` ou `/workspace` persiste)?
+
+Cada [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) publica o binário nativo pré-compilado para **`linux-x86_64`** e **`linux-arm64`** (`.tar.gz` + `.sha256`) com **100% das mesmas funcionalidades do Docker**: **Whisper habilitado por padrão** (`whisper.cpp` carregado sob demanda e descarregado em idle), Console Web nos 10 idiomas embutido, SQLite WAL e todas as 29 ferramentas MCP.
+
+```bash
+RELAY_HOME="${RELAY_HOME:-$HOME/workspace/softagon-relay}"
+mkdir -p "$RELAY_HOME/bin" "$RELAY_HOME/data/media" "$RELAY_HOME/data/models" "$RELAY_HOME/results"
+
+ARCH="$(uname -m | sed 's/aarch64/arm64/')"
+REPO="SoftagonSistemas/whatsapp-gateway-relay-softagon"
+VERSION="${VERSION:-$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" | grep -m1 '"tag_name"' | cut -d'"' -f4)}"
+TARBALL="softagon-relay-${VERSION}-linux-${ARCH}.tar.gz"
+
+curl -fsSL "https://github.com/${REPO}/releases/download/${VERSION}/${TARBALL}" -o "/tmp/${TARBALL}"
+curl -fsSL "https://github.com/${REPO}/releases/download/${VERSION}/${TARBALL}.sha256" -o "/tmp/${TARBALL}.sha256"
+(cd /tmp && sha256sum -c "${TARBALL}.sha256")
+tar -xzf "/tmp/${TARBALL}" -C "$RELAY_HOME/bin" && chmod +x "$RELAY_HOME/bin/softagon-relay"
+rm -f "/tmp/${TARBALL}" "/tmp/${TARBALL}.sha256"
+```
+
+- **Segurança & Whisper por padrão:** grave a chave aleatória em arquivo `chmod 600` (`RELAY_API_KEY_FILE` a partir da `v0.4.13` ou `.env` protegido), vincule ao loopback (`APP_HOST=127.0.0.1`, `MCP_HTTP_HOST=127.0.0.1`), mantenha `MCP_ALLOW_DESTRUCTIVE=false` e `TRANSCRIPTION_ENABLED=true` (`TRANSCRIPTION_MODEL=base`, `TRANSCRIPTION_PRELOAD=false`, `TRANSCRIPTION_THREADS=1`). Use `RELAY_ENV_FILE="$RELAY_HOME/.env"` para iniciar de qualquer diretório.
+- **Pareamento sem porta pública (só loopback):** gere um **código de 8 caracteres** (`POST /v1/sessions/{id}/pair-code` ou MCP `request_pair_code`) para digitar no celular, ou baixe a imagem `/pair/{token}/qr.png` (compatível com WhatsApp Pessoal e **WhatsApp Business / Coexistence**).
+- Guia completo passo a passo: **[Native Binary & AI Sandboxes](../native-and-sandboxes.md)**.
+
 ---
 
 ## 2. Guia Visual do Console Web (`/console`)

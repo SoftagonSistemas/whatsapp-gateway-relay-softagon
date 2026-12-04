@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
@@ -62,6 +63,7 @@ pub struct McpConfig {
     pub allow_container_bind: bool,
     pub allow_destructive: bool,
     pub allowed_origins: Vec<String>,
+    pub restore_sessions: bool,
 }
 
 impl Default for McpConfig {
@@ -73,6 +75,7 @@ impl Default for McpConfig {
             allow_container_bind: false,
             allow_destructive: false,
             allowed_origins: Vec::new(),
+            restore_sessions: false,
         }
     }
 }
@@ -232,8 +235,36 @@ pub struct WebhookConfig {
 
 impl AppConfig {
     pub fn from_env() -> Result<Self, ConfigError> {
+        if let Some(env_file) = std::env::var("RELAY_ENV_FILE")
+            .ok()
+            .map(|v| v.trim().to_string())
+            .filter(|v| !v.is_empty())
+        {
+            return Self::from_env_file_with_overrides(Path::new(&env_file), |k| {
+                std::env::var(k).ok()
+            });
+        }
         dotenvy::dotenv().ok();
         Self::from_lookup(|k| std::env::var(k).ok())
+    }
+
+    pub fn from_env_file_with_overrides<F>(path: &Path, env_lookup: F) -> Result<Self, ConfigError>
+    where
+        F: Fn(&str) -> Option<String>,
+    {
+        let iter = dotenvy::from_path_iter(path).map_err(|err| ConfigError::Invalid {
+            key: "RELAY_ENV_FILE",
+            reason: format!("failed to open env file '{}': {err}", path.display()),
+        })?;
+        let mut file_vars = HashMap::new();
+        for item in iter {
+            let (k, v) = item.map_err(|err| ConfigError::Invalid {
+                key: "RELAY_ENV_FILE",
+                reason: format!("failed to parse env file '{}': {err}", path.display()),
+            })?;
+            file_vars.insert(k, v);
+        }
+        Self::from_lookup(|k| env_lookup(k).or_else(|| file_vars.get(k).cloned()))
     }
 
     pub fn from_lookup<F>(lookup: F) -> Result<Self, ConfigError>
@@ -243,10 +274,19 @@ impl AppConfig {
         let app_host = lookup_or(&lookup, "APP_HOST", "0.0.0.0");
         let app_port = parse_u16(&lookup, "APP_PORT", 8080)?;
 
-        let api_key = lookup("RELAY_API_KEY")
+        let api_key = match lookup("RELAY_API_KEY")
             .map(|v| v.trim().to_string())
             .filter(|v| !v.is_empty())
-            .ok_or(ConfigError::Missing("RELAY_API_KEY"))?;
+        {
+            Some(key) => key,
+            None => match lookup("RELAY_API_KEY_FILE")
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
+            {
+                Some(path_str) => read_api_key_file(Path::new(&path_str))?,
+                None => return Err(ConfigError::Missing("RELAY_API_KEY")),
+            },
+        };
 
         let normalized_key = api_key.to_ascii_lowercase();
         if DISALLOWED_API_KEYS.contains(&normalized_key.as_str()) {
@@ -419,6 +459,7 @@ impl AppConfig {
         let mcp_http_port = parse_u16(&lookup, "MCP_HTTP_PORT", 8091)?;
         let mcp_allow_container_bind = parse_bool(&lookup, "MCP_ALLOW_CONTAINER_BIND", false)?;
         let mcp_allow_destructive = parse_bool(&lookup, "MCP_ALLOW_DESTRUCTIVE", false)?;
+        let mcp_restore_sessions = parse_bool(&lookup, "MCP_RESTORE_SESSIONS", false)?;
         let mcp_allowed_origins = lookup("MCP_ALLOWED_ORIGINS")
             .map(|raw| {
                 raw.split(',')
@@ -435,6 +476,7 @@ impl AppConfig {
             allow_container_bind: mcp_allow_container_bind,
             allow_destructive: mcp_allow_destructive,
             allowed_origins: mcp_allowed_origins,
+            restore_sessions: mcp_restore_sessions,
         };
         if mcp.http_enabled {
             mcp.bind_addr()?;
@@ -511,6 +553,36 @@ impl AppConfig {
         }
         Ok(())
     }
+}
+
+fn read_api_key_file(path: &Path) -> Result<String, ConfigError> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(meta) = std::fs::metadata(path) {
+            let mode = meta.permissions().mode() & 0o777;
+            if mode & 0o077 != 0 {
+                tracing::warn!(
+                    path = %path.display(),
+                    mode = format_args!("{mode:04o}"),
+                    "RELAY_API_KEY_FILE is readable by group or others; consider running `chmod 600`"
+                );
+            }
+        }
+    }
+
+    let raw = std::fs::read_to_string(path).map_err(|err| ConfigError::Invalid {
+        key: "RELAY_API_KEY_FILE",
+        reason: format!("failed to read '{}': {err}", path.display()),
+    })?;
+    let trimmed = raw.trim().to_string();
+    if trimmed.is_empty() {
+        return Err(ConfigError::Invalid {
+            key: "RELAY_API_KEY_FILE",
+            reason: format!("key file '{}' is empty", path.display()),
+        });
+    }
+    Ok(trimmed)
 }
 
 fn ensure_dir(path: &Path) -> Result<(), ConfigError> {

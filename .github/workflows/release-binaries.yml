@@ -1,0 +1,254 @@
+name: Release Native Binaries
+
+# Builds portable Linux x86_64 and ARM64 binaries with the embedded Vue 3
+# Console and Whisper support (--features whisper), verifies each binary with
+# a live /v1/health + /console smoke test, and attaches .tar.gz + .sha256
+# assets to the GitHub Release for the tag.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing git tag to build and attach binaries to (e.g. v0.4.12)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-binaries-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  console:
+    name: Console SPA build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - name: Resolve and validate release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "ERROR: invalid release tag '${TAG}' (expected vX.Y.Z)" >&2
+            exit 1
+          fi
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Build embedded Web Console
+        working-directory: console
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: console-dist
+          path: console/dist
+          retention-days: 1
+
+  build:
+    name: Build linux-${{ matrix.arch }}
+    needs: console
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    container:
+      image: rust:1.94-bookworm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+      GGML_NATIVE: "OFF"
+      RELEASE_TAG: ${{ needs.console.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.console.outputs.tag }}
+
+      - name: Install native build dependencies
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            clang \
+            libclang-dev \
+            pkg-config \
+            jq
+          rm -rf /var/lib/apt/lists/*
+
+      - name: Download Console SPA assets
+        uses: actions/download-artifact@v4
+        with:
+          name: console-dist
+          path: console/dist
+
+      - name: Rust toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-${{ matrix.arch }}
+
+      - name: Build softagon-relay (--release --features whisper)
+        run: |
+          set -euo pipefail
+          if [[ "${{ matrix.arch }}" == "arm64" ]]; then
+            export GGML_CPU_ARM_ARCH="armv8-a"
+          fi
+          cargo build --release --features whisper
+          ls -lh target/release/softagon-relay
+
+      - name: Smoke test binary (--version, ldd, /v1/health, /console)
+        run: |
+          set -euo pipefail
+          BIN="./target/release/softagon-relay"
+          ACTUAL_VERSION="$("${BIN}" --version)"
+          EXPECTED_VERSION="softagon-relay ${RELEASE_TAG#v}"
+          echo "Version: ${ACTUAL_VERSION}"
+          if [[ "${ACTUAL_VERSION}" != "${EXPECTED_VERSION}" ]]; then
+            echo "ERROR: expected '${EXPECTED_VERSION}', got '${ACTUAL_VERSION}'" >&2
+            exit 1
+          fi
+
+          echo "Dynamic library dependencies:"
+          ldd "${BIN}"
+          if ldd "${BIN}" | grep -E 'libssl|libcrypto|libsqlite3'; then
+            echo "ERROR: unexpected dynamic library dependency found" >&2
+            exit 1
+          fi
+
+          SMOKE_DIR="$(mktemp -d)"
+          trap 'kill "${RELAY_PID:-}" 2>/dev/null || true; rm -rf "${SMOKE_DIR}"' EXIT
+
+          APP_HOST=127.0.0.1 \
+          APP_PORT=18080 \
+          DATA_DIR="${SMOKE_DIR}" \
+          RELAY_API_KEY="smoke-test-key-0123456789abcdef0123456789abcdef" \
+          TRANSCRIPTION_ENABLED=true \
+          TRANSCRIPTION_PRELOAD=false \
+          "${BIN}" serve > "${SMOKE_DIR}/relay.log" 2>&1 &
+          RELAY_PID=$!
+
+          HEALTH=""
+          for _ in $(seq 1 30); do
+            if HEALTH="$(curl -fsS http://127.0.0.1:18080/v1/health 2>/dev/null)"; then
+              break
+            fi
+            sleep 0.5
+          done
+          if [[ -z "${HEALTH}" ]]; then
+            echo "ERROR: relay failed /v1/health check" >&2
+            cat "${SMOKE_DIR}/relay.log" >&2 || true
+            exit 1
+          fi
+
+          echo "Health response: ${HEALTH}"
+          echo "${HEALTH}" | jq -e \
+            --arg ver "${RELEASE_TAG#v}" \
+            '.status == "ok" and .version == $ver and .database == "ok" and .transcription_enabled == true and .transcription_available == true' \
+            >/dev/null
+
+          curl -fsS http://127.0.0.1:18080/console/ | grep -qi "<html"
+
+          kill -TERM "${RELAY_PID}"
+          wait "${RELAY_PID}" || true
+
+      - name: Package tarball and SHA-256 checksum
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          TARBALL="softagon-relay-${RELEASE_TAG}-linux-${{ matrix.arch }}.tar.gz"
+          tar -czf "release-assets/${TARBALL}" -C target/release softagon-relay
+          (
+            cd release-assets
+            sha256sum "${TARBALL}" > "${TARBALL}.sha256"
+            sha256sum -c "${TARBALL}.sha256"
+            ls -lh "${TARBALL}" "${TARBALL}.sha256"
+            cat "${TARBALL}.sha256"
+          )
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binary-linux-${{ matrix.arch }}
+          path: release-assets/*
+          retention-days: 1
+
+  publish:
+    name: Attach assets to GitHub Release
+    needs: [console, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_TAG: ${{ needs.console.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: binary-linux-*
+          merge-multiple: true
+          path: dist
+
+      - name: Verify checksums before publishing
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          ls -lh
+          for f in *.sha256; do
+            sha256sum -c "${f}"
+          done
+
+      - name: Upload assets to GitHub Release
+        run: |
+          set -euo pipefail
+          if gh release view "${RELEASE_TAG}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" dist/* \
+              --repo "${{ github.repository }}" \
+              --clobber
+          else
+            gh release create "${RELEASE_TAG}" dist/* \
+              --repo "${{ github.repository }}" \
+              --title "Softagon Relay ${RELEASE_TAG}" \
+              --generate-notes
+          fi
+
+      - name: Write release summary
+        working-directory: dist
+        run: |
+          {
+            echo "### Published Native Binaries for \`${RELEASE_TAG}\`"
+            echo ""
+            echo "| File | Size | SHA-256 |"
+            echo "|---|---:|---|"
+            for f in *.tar.gz; do
+              SIZE="$(du -h "${f}" | cut -f1)"
+              SUM="$(awk '{print $1}' "${f}.sha256")"
+              echo "| \`${f}\` | ${SIZE} | \`${SUM}\` |"
+            done
+          } >> "${GITHUB_STEP_SUMMARY}"
