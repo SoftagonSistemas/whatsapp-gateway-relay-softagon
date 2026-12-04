@@ -6,6 +6,7 @@
 - **Official Website & Contact:** https://softagon.com.br
 - **Source Code & Changelog (GitHub):** https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon · [CHANGELOG.md](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/CHANGELOG.md)
 - **User Documentation (with screenshots):** [Português (BR)](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/pt-BR/README.md) · [English](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/en/README.md) · [Español](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/es/README.md) · [Français](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/fr/README.md) · [Bahasa Indonesia](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/id/README.md) · [Basa Betawi](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/bew/README.md) · [Basa Sunda](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/su/README.md) · [Basa Jawa](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/jv/README.md) · [Hata Batak Toba](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/bbc/README.md) · [Bahasa Melayu](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/ms/README.md)
+- **Native Binaries (No Docker / AI Sandboxes):** prebuilt **`linux-x86_64`** & **`linux-arm64`** (`.tar.gz` + `.sha256`, with Whisper & Web Console embedded) on [GitHub Releases](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) · [Native Binary & AI Sandboxes Guide](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/native-and-sandboxes.md)
 - **Grok Bot Integration & 1-Click Template:** [Add to Grok Bot (1-Click Template)](https://x.ai/bot/Xe4LpCGaepuE-J2BYH363) · [Grok Bot Guide](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/grok-bot.md) · [`TEMPLATE.md`](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/integrations/grok-bot/TEMPLATE.md) (zero-login `/pair/{token}` auto-renewing QR pairing, Bearer webhooks, `@lid` resolution, `mark_read`, and `/workspace` persistence)
 - **Web Console & Contracts:** `/console` (or `/manager`) · Interactive API Reference (`/console/api`) & **MCP Server Reference (`/console/mcp`, 29 tools)** · OpenAPI 3.2.1 (`/openapi.json` & `/openapi.yaml`) · Scalar Interactive Docs (`/docs`)
 - **License:** Apache-2.0
@@ -49,7 +50,7 @@ Measured across **8 continuous hours** of real production traffic (**2026-11-27/
 ```yaml
 services:
   relay:
-    image: softagon/relay:0.4.12
+    image: softagon/relay:0.4.13
     container_name: softagon-relay
     restart: unless-stopped
     ports:
@@ -87,8 +88,9 @@ volumes:
 
 | Tag | Architecture | Description |
 |---|---|---|
-| `latest` | `linux/amd64` | Latest stable release (`0.4.12`) |
+| `latest` | `linux/amd64` | Latest stable release (`0.4.13`) |
 | `0.4` | `linux/amd64` | Latest `0.4.x` release |
+| `0.4.13` | `linux/amd64` | Automated `linux-x86_64` & `linux-arm64` native binary releases (with Whisper & Console), `RELAY_API_KEY_FILE` (`chmod 600`/Docker secrets) & `RELAY_ENV_FILE`, portable `GGML_NATIVE=OFF` Whisper build, stripped release binary, and AI Sandboxes / no-Docker guide |
 | `0.4.12` | `linux/amd64` | Native Bahasa Melayu (`ms`) UI & docs review by `@caseylee-TC` (PR #13), Console MCP default port fix (`8081` → `8091`), API sidebar `MCP (29)` wrap fix, and refreshed 10-locale docs + 70 screenshots & `demo.gif` |
 | `0.4.11` | `linux/amd64` | Full live validation of the `whatsapp-rust 0.8.0` upgrade (94 REST + 29 MCP checks, real `0.7 → 0.8` session migration, restart persistence); restores participants in `list_groups` |
 | `0.4.10` | `linux/amd64` | Upgrade to `whatsapp-rust 0.8.0` fixing WhatsApp Business / hosted-account QR pairing (`401 signature-mismatch` / `516 device removed`, upstream `#1439`), clean post-pairing contact sync (no spurious `CriticalUnblockLow` warning), dedicated Console `/mcp` documentation with all 29 tools & copyable configs, and localized Whisper status badges |
@@ -163,7 +165,9 @@ All `/v1/*` routes except `GET /v1/health` require `Authorization: Bearer <RELAY
 
 | Variable | Default | Description |
 |---|---|---|
-| `RELAY_API_KEY` | *(required)* | Bearer API key. Startup fails if empty, shorter than 16 characters, a known placeholder, or an unexpanded `${…}`/`<…>` template. Generate with `openssl rand -hex 32`. |
+| `RELAY_API_KEY` | *(required unless `RELAY_API_KEY_FILE` is set)* | Bearer API key. Startup fails if empty, shorter than 16 characters, a known placeholder, or an unexpanded `${…}`/`<…>` template. Generate with `openssl rand -hex 32`. |
+| `RELAY_API_KEY_FILE` | *(optional)* | Read `RELAY_API_KEY` from a `chmod 600` file or Docker secret (e.g., `/run/secrets/relay_api_key`). Takes effect when `RELAY_API_KEY` is unset; faces the same strength checks. |
+| `RELAY_ENV_FILE` | *(optional)* | Load `.env` variables from an explicit path outside the current working directory (process env vars take precedence). |
 | `APP_HOST` / `APP_PORT` | `0.0.0.0` / `8080` | Bind host and port |
 | `RUST_LOG` | `info` | Structured JSON log level (`error`, `warn`, `info`, `debug`) |
 | `DATA_DIR` | `/data` | Persistent volume root |

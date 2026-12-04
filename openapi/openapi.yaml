@@ -1,7 +1,7 @@
 openapi: 3.2.1
 info:
   title: Softagon Relay API
-  version: 0.4.12
+  version: 0.4.13
   summary: Open-source, self-hosted WhatsApp messaging gateway
   description: |
     Softagon Relay exposes a versioned HTTP API for managing WhatsApp Web sessions,
@@ -888,7 +888,7 @@ components:
       properties:
         version:
           type: string
-          example: 0.4.12
+          example: 0.4.13
         status:
           type: string
           example: ok

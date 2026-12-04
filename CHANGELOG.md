@@ -6,6 +6,19 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [0.4.13] — 2026-12-04
+
+### Added — Native Linux Binaries (`x86_64` & `arm64`) & Secret/Env File Loading
+- **Automated native binary releases (`.github/workflows/release-binaries.yml`):** every `v*` tag (and `workflow_dispatch` for existing tags, including retroactive `v0.4.12` binaries) now builds, smoke-tests (`--version`, `ldd`, `/v1/health`, `/console`), and publishes verified `linux-x86_64` and `linux-arm64` `.tar.gz` + `.sha256` assets with **100% Docker feature parity** (`--features whisper` enabled by default, embedded 10-language Web Console, SQLite WAL, and all 29 MCP tools).
+- **`RELAY_API_KEY_FILE` & `RELAY_ENV_FILE` (`src/config/mod.rs`):** load the API key directly from a `chmod 600` file or Docker secret (with full placeholder/length validation and Unix permission warning if group/world-readable), and load configuration from an explicit `.env` path outside the current working directory (including `MCP_RESTORE_SESSIONS`).
+- **Native Binary & AI Sandboxes guide (`docs/native-and-sandboxes.md`, `README.md`, `docs/pt-BR/README.md`, `docs/en/README.md`):** step-by-step SHA-256 verified setup for rootless/no-Docker Linux hosts and AI cloud computers (Meta Use AI / Muse, Grok Bot) with Whisper enabled by default and loopback-only pairing (`pair-code` / `qr.png`).
+
+### Improved — Portability & Binary Size
+- **Portable Whisper CPU builds (`GGML_NATIVE=OFF`, ARM64 `armv8-a` baseline):** disabled host-specific `-march=native` / `-mcpu=native` in both `Dockerfile` and the native binary release workflow to prevent `SIGILL` crashes across VMs, Raspberry Pi, and older CPUs.
+- **Symbol stripping (`[profile.release] strip = "symbols"`):** reduces release binary and tarball footprint while preserving full runtime features and panic/C++ unwinding.
+
+---
+
 ## [0.4.12] — 2026-12-02
 
 ### Fixed — Web Console UI Polish
