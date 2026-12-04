@@ -3,7 +3,7 @@
 > Bahasa: [Português (BR)](../pt-BR/README.md) · [English](../en/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Bahasa Indonesia](../id/README.md) · [Basa Betawi](../bew/README.md) · [Basa Sunda](../su/README.md) · [Basa Jawa](../jv/README.md) · [Hata Batak Toba](../bbc/README.md) · **Bahasa Melayu**
 
 **Apakah itu Softagon Relay?**  
-**Softagon Relay** ialah **gerbang HTTP API WhatsApp Web** sumber terbuka dan hos sendiri (self-hosted) yang dibina dalam **Rust** oleh **[Softagon Sistemas](https://softagon.com.br)**. Ia berjalan sebagai **satu kontena Docker (~55 MB)** dengan **SQLite (WAL)** terbenam, **Konsol Web bergaya Raycast** di `/console`, storan media **Setempat atau S3/R2/MinIO**, **webhook bertandatangan HMAC-SHA256**, **OpenAPI 3.2.1**, dan **transkripsi nota suara berbilang bahasa luar talian** dikuasakan oleh `whisper.cpp`.
+**Softagon Relay** ialah **gerbang HTTP API WhatsApp Web** sumber terbuka dan hos sendiri (self-hosted) yang dibina dalam **Rust** oleh **[Softagon Sistemas](https://softagon.com.br)**. Ia berjalan sebagai **satu bekas Docker (~55 MB)** atau **binari asli Linux (`x86_64` / `arm64`)** — kedua-duanya mempunyai **100% ciri yang sama**: **SQLite (WAL)** terbenam, **Konsol Web bergaya Raycast** di `/console`, storan media **Setempat atau S3/R2/MinIO**, **webhook bertandatangan HMAC-SHA256**, **OpenAPI 3.2.1**, dan **transkripsi nota suara berbilang bahasa luar talian** dikuasakan oleh `whisper.cpp` (didayakan secara lalai).
 
 - **Laman Web Rasmi & Hubungi:** <https://softagon.com.br>
 - **Docker Hub:** <https://hub.docker.com/r/softagon/relay> (`softagon/relay:latest`)
@@ -13,7 +13,7 @@
 
 ---
 
-## 1. Mula Pantas (Docker)
+## 1. Mula Pantas (Docker atau Binari Asli)
 
 ```bash
 KEY="$(openssl rand -hex 32)" && echo "RELAY_API_KEY=$KEY" && docker run -d \
@@ -29,6 +29,15 @@ Buka **Konsol Web** di `http://localhost:8080/console` (atau `/manager`, yang di
 
 ### Docker Compose Diperkukuh
 Gunakan [compose.yaml](../../compose.yaml) repositori (`read_only: true`, `cap_drop: ALL`, `no-new-privileges:true`, UID bukan root `10001`).
+
+### Binari Asli (Tanpa Docker & Persekitaran Sandbox AI)
+Menjalankan di Linux tanpa Docker, Raspberry Pi, atau **komputer awan / sandbox AI** (seperti **Meta Use AI / Muse** atau **Grok Bot**, yang hanya mengekalkan `~/workspace` atau `/workspace`)?
+
+Setiap [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) menerbitkan binari asli yang disahkan untuk **`linux-x86_64`** dan **`linux-arm64`** (`.tar.gz` + `.sha256`) dengan **100% pariti ciri Docker** — **Whisper didayakan secara lalai** (dimuatkan atas permintaan dan dilepaskan semasa melahu), Konsol Web 10 bahasa, SQLite WAL, dan kesemua 29 alat MCP.
+
+- Simpan binari, `.env`, kunci dalam fail `chmod 600` (`RELAY_API_KEY_FILE` bermula `v0.4.13`), SQLite, dan model Whisper dalam folder berterusan anda (`$HOME/workspace/softagon-relay` atau `/workspace/softagon-relay`), ikat ke `127.0.0.1`, kekalkan `MCP_ALLOW_DESTRUCTIVE=false`, dan jalankan dari mana-mana direktori dengan `RELAY_ENV_FILE`.
+- Dalam persekitaran gelung balik (loopback) tanpa port awam, lengkapkan pemautan menggunakan **kod 8 aksara** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`) atau `/pair/{token}/qr.png` (menyokong WhatsApp peribadi dan **WhatsApp Business / Coexistence**).
+- Panduan lengkap langkah demi langkah: **[Native Binary & AI Sandboxes](../native-and-sandboxes.md)**.
 
 ---
 
@@ -171,7 +180,7 @@ Softagon Relay disertakan dengan **MCP Server (Model Context Protocol)** Rust na
 - **Pautan Pemautan Sementara (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (atau MCP `create_pairing_link`) membuka **Kod QR** terus tanpa log masuk atau mendedahkan `RELAY_API_KEY`, memperbaharui kitaran QR tamat tempoh secara automatik sehingga 10 minit, serta menyediakan `qr.png` dan **kod 8 aksara** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Pengepala Tersuai:** hantarkan `bearer_token` atau `auth_header_name`/`auth_header_value` pada `POST`/`PATCH /v1/webhooks`. Respons `401`/`403` menghentikan cubaan semula serta-merta.
 - **Konteks Perbualan Lengkap:** merangkumi `sender_name`, `sender_phone` (termasuk resolusi `@lid`), balasan pasukan daripada telefon (`from_me: true`, `source: "device_sync"`), cap masa sebenar tanpa mencetuskan webhook bagi `is_history_sync`, serta mesej `sticker`, `reaction`, `location` dan `contact`.
-- **Alat MCP, Titik Akhir REST & Naik Taraf Enjin (`v0.4.0`–`v0.4.13`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, direktori kenalan berterusan (`list_contacts`, `save_contact`, `sync_contacts` dengan penyegerakan bersih selepas pemautan), `check_whatsapp`, `get_profile_picture`, `list_groups` (dengan senarai peserta penuh), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, sandaran dwi-DB `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, amaran `session.disconnected`, migrasi automatik sejarah `@lid`, fallback SQLite `quoted.text`, penggabungan mesej berturutan `WEBHOOK_COALESCE_SECONDS` (lalai global `0`; `4s` dalam kit Grok Bot), pautan `/pair/{token}` kekal dalam SQLite selepas mula semula (hash SHA-256 + pengepala keselamatan), versi dipaparkan pada `/v1/health` & UI, ralat protokol setempat dalam 10 bahasa, halaman `/console/mcp` khusus, dan enjin **`whatsapp-rust 0.8.0`** dengan sokongan penuh **WhatsApp Business / Coexistence**.
+- **Alat MCP, Titik Akhir REST & Naik Taraf Enjin (`v0.4.0`–`v0.4.13`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, direktori kenalan berterusan (`list_contacts`, `save_contact`, `sync_contacts` dengan penyegerakan bersih selepas pemautan), `check_whatsapp`, `get_profile_picture`, `list_groups` (dengan senarai peserta penuh), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, sandaran dwi-DB `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, amaran `session.disconnected`, migrasi automatik sejarah `@lid`, fallback SQLite `quoted.text`, penggabungan mesej berturutan `WEBHOOK_COALESCE_SECONDS` (lalai global `0`; `4s` dalam kit Grok Bot), pautan `/pair/{token}` kekal dalam SQLite selepas mula semula (hash SHA-256 + pengepala keselamatan), versi dipaparkan pada `/v1/health` & UI, ralat protokol setempat dalam 10 bahasa, halaman `/console/mcp` khusus, enjin **`whatsapp-rust 0.8.0`** dengan sokongan penuh **WhatsApp Business / Coexistence**, binari asli yang disahkan SHA-256 untuk **`linux-x86_64` & `linux-arm64`** (Whisper mudah alih `GGML_NATIVE=OFF` + Konsol terbenam), `RELAY_API_KEY_FILE` (`chmod 600` / rahsia Docker), dan `RELAY_ENV_FILE`.
 
 ---
 

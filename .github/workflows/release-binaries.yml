@@ -238,10 +238,12 @@ jobs:
               --repo "${{ github.repository }}" \
               --clobber
           else
+            VER="${RELEASE_TAG#v}"
             gh release create "${RELEASE_TAG}" dist/* \
               --repo "${{ github.repository }}" \
               --title "Softagon Relay ${RELEASE_TAG}" \
-              --generate-notes
+              --generate-notes \
+              --notes "$(printf '### Native Linux Binaries (`linux-x86_64` & `linux-arm64` — 100%% Docker parity, Whisper enabled by default)\n```bash\ncurl -fsSLO https://github.com/%s/releases/download/%s/softagon-relay-%s-linux-x86_64.tar.gz\ncurl -fsSLO https://github.com/%s/releases/download/%s/softagon-relay-%s-linux-x86_64.tar.gz.sha256\nsha256sum -c softagon-relay-%s-linux-x86_64.tar.gz.sha256\n```\n*(Replace `x86_64` with `arm64` for ARM64 hosts. Full no-Docker & AI sandbox guide: `docs/native-and-sandboxes.md`.)*\n\n### Docker Image\n```bash\ndocker pull softagon/relay:%s\n```\n' "${{ github.repository }}" "${RELEASE_TAG}" "${RELEASE_TAG}" "${{ github.repository }}" "${RELEASE_TAG}" "${RELEASE_TAG}" "${RELEASE_TAG}" "${VER}")"
           fi
 
       - name: Write release summary

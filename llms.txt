@@ -1,0 +1,36 @@
+# Softagon Relay
+
+> Open-source, self-hosted WhatsApp Web HTTP API gateway, 10-language embedded Web Console, offline Whisper audio transcription, and native local MCP Server (29 tools) built in Rust — zero Chromium, Node.js, PostgreSQL, Redis, or FFmpeg.
+
+## Distribution Decision Rule (100% Feature Parity)
+
+Softagon Relay ships the **exact same Rust binary** in two first-class formats — **nothing is removed in either mode** (Whisper `whisper.cpp` enabled by default, embedded 10-language Web Console, SQLite WAL, OpenAPI 3.2.1, HMAC-SHA256 webhooks, S3/R2/MinIO media, and all 29 MCP tools):
+
+- **Use Native Linux Binary (`linux-x86_64` or `linux-arm64`)** when running inside **AI cloud computers / sandboxes** (Meta Use AI / Muse, Grok Bot, computer-use VMs where only `~/workspace` or `/workspace` persists, `iptables`/`nftables` is restricted, or Docker Hub is slow/blocked by egress proxies), on **Raspberry Pi**, or on **rootless Linux**.
+  - Download from GitHub Releases: `https://api.github.com/repos/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases/latest`
+  - Assets per release: `softagon-relay-<tag>-linux-x86_64.tar.gz` (+ `.sha256`) and `softagon-relay-<tag>-linux-arm64.tar.gz` (+ `.sha256`). Always verify with `sha256sum -c`.
+  - Dependencies: standard glibc Linux (`libc`, `libm`, `libgcc_s`, `libstdc++6` only — uses `rustls` and bundled SQLite).
+- **Use Docker (`softagon/relay:latest`)** when running on a **VPS, production server, or local machine with Docker** (`compose.yaml` provides `read_only: true`, `cap_drop: ALL`, UID `10001`).
+
+## Recommended Sandbox / AI-Agent Setup (Native Binary)
+
+- Persist everything under your persistent directory (`$HOME/workspace/softagon-relay` or `/workspace/softagon-relay`): `bin/`, `data/` (`relay.db`, `whatsapp-sessions.db`, `media/`, `models/`), `.env`, `.api_key`.
+- Security defaults:
+  - `APP_HOST=127.0.0.1`, `MCP_HTTP_ENABLED=true`, `MCP_HTTP_HOST=127.0.0.1`, `MCP_HTTP_PORT=8091`, `MCP_ALLOW_DESTRUCTIVE=false`.
+  - Store a random 256-bit key in a `chmod 600` file and reference it via `RELAY_API_KEY_FILE` (never print secrets in chat or memory).
+  - Launch from any directory with `RELAY_ENV_FILE=/path/to/.env softagon-relay serve`.
+- Whisper defaults: `TRANSCRIPTION_ENABLED=true`, `TRANSCRIPTION_MODEL=base`, `TRANSCRIPTION_PRELOAD=false`, `TRANSCRIPTION_IDLE_UNLOAD_SECONDS=180`, `TRANSCRIPTION_THREADS=1` (~32 MiB steady-state RAM; ~286 MiB peak during voice-note transcription, auto-unloaded via `malloc_trim(0)`; `ggml-base.bin` ~142 MB cached in persistent `data/models/`).
+- Loopback-only pairing (no public port needed; supports personal WhatsApp and **WhatsApp Business / Coexistence** via `whatsapp-rust 0.8.0`):
+  1. **8-character phone pairing code (best via chat):** `POST /v1/sessions` -> `POST /v1/sessions/{id}/pair-code` (or MCP `request_pair_code`) -> send `XXXX-XXXX` to the user.
+  2. **Zero-login QR PNG / page:** `POST /v1/sessions/{id}/pair-link` (or MCP `create_pairing_link`) -> download `GET /pair/{token}/qr.png` or open `http://127.0.0.1:8080/pair/{token}` in a local browser.
+
+## Canonical Documentation & Endpoints
+
+- [README](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/README.md): Overview, Docker & Native Binary Quick Start, benchmarks, MCP tools
+- [Native Binary & AI Sandboxes Guide](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/native-and-sandboxes.md): Full SHA-256 setup, `RELAY_API_KEY_FILE`, `RELAY_ENV_FILE`, Whisper cache, loopback pairing
+- [Grok Bot Guide](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/grok-bot.md): Turnkey Grok Bot setup, watchdog routine & 1-click template
+- [English Guide](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/en/README.md) · [Português (BR)](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/pt-BR/README.md) · [Español](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/es/README.md) · [Français](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/fr/README.md) · [Bahasa Indonesia](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/id/README.md) · [Bahasa Melayu](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/ms/README.md)
+- [OpenAPI 3.2.1 Spec](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/openapi/openapi.yaml): Complete `/v1` HTTP API schema
+- [Changelog](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/CHANGELOG.md): Release history
+- [GitHub Releases](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases): Prebuilt `linux-x86_64` & `linux-arm64` binaries + SHA-256 checksums
+- [Docker Hub](https://hub.docker.com/r/softagon/relay): Official `softagon/relay` container images

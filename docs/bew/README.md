@@ -3,7 +3,7 @@
 > Basa: [Português (BR)](../pt-BR/README.md) · [English](../en/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Bahasa Indonesia](../id/README.md) · **Basa Betawi** · [Basa Sunda](../su/README.md) · [Basa Jawa](../jv/README.md) · [Hata Batak Toba](../bbc/README.md) · [Bahasa Melayu](../ms/README.md)
 
 **Ape tuh Softagon Relay?**  
-**Softagon Relay** entu **gateway HTTP API WhatsApp Web** open-source nyang bisa dijalanin sendiri (self-hosted), dibikin pake **Rust** ame **[Softagon Sistemas](https://softagon.com.br)**. Jalan cukup pake **satu container Docker (~55 MB)** udeh ame **SQLite (WAL)** di dalemnye, **Konsol Web gaya Raycast** di `/console`, simpenan media **Lokal atawa S3/R2/MinIO**, **webhook bertanda tangan HMAC-SHA256**, **OpenAPI 3.2.1**, ame **transkripsi pesan suara multibasa offline** pake `whisper.cpp`.
+**Softagon Relay** entu **gateway HTTP API WhatsApp Web** open-source nyang bisa dijalanin sendiri (self-hosted), dibikin pake **Rust** ame **[Softagon Sistemas](https://softagon.com.br)**. Bisa jalan pake **satu container Docker (~55 MB)** atawa **biner natif Linux (`x86_64` / `arm64`)** — duanye punye **100% fitur nyang same**: **SQLite (WAL)** di dalemnye, **Konsol Web gaya Raycast** di `/console`, simpenan media **Lokal atawa S3/R2/MinIO**, **webhook bertanda tangan HMAC-SHA256**, **OpenAPI 3.2.1**, ame **transkripsi pesan suara multibasa offline** pake `whisper.cpp` (udeh nyala otomatis dari awal).
 
 - **Situs Resmi & Kontak:** <https://softagon.com.br>
 - **Docker Hub:** <https://hub.docker.com/r/softagon/relay> (`softagon/relay:latest`)
@@ -13,7 +13,7 @@
 
 ---
 
-## 1. Mulai Cepet (Docker)
+## 1. Mulai Cepet (Docker atawa Biner Natif)
 
 ```bash
 KEY="$(openssl rand -hex 32)" && echo "RELAY_API_KEY=$KEY" && docker run -d \
@@ -29,6 +29,15 @@ Buka **Konsol Web** di `http://localhost:8080/console` (atawa `/manager`, langsu
 
 ### Docker Compose nyang Aman
 Pake [compose.yaml](../../compose.yaml) dari repositori (`read_only: true`, `cap_drop: ALL`, `no-new-privileges:true`, UID non-root `10001`).
+
+### Biner Natif (Tanpa Docker & Sandbox AI)
+Mau jalanin di Linux tanpa Docker, Raspberry Pi, atawa **komputer cloud / sandbox AI** (kayak **Meta Use AI / Muse** atawa **Grok Bot**, nyang cuma nyimpen `~/workspace` atawa `/workspace`)?
+
+Tiap [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) nyediain biner natif resmi buat **`linux-x86_64`** ame **`linux-arm64`** (`.tar.gz` + `.sha256`) dengen **100% fitur same kayak Docker** — **Whisper udeh aktif dari awal** (dimuat pas butuh doang terus dibersihin pas nganggur), Konsol Web 10 bahasa, SQLite WAL, ame semua 29 alat MCP.
+
+- Simpen biner, `.env`, kunci di file `chmod 600` (`RELAY_API_KEY_FILE` mulai `v0.4.13`), SQLite, ame model Whisper di folder awet ente (`$HOME/workspace/softagon-relay` atawa `/workspace/softagon-relay`), iket ke `127.0.0.1`, biarin `MCP_ALLOW_DESTRUCTIVE=false`, terus jalanin dari folder mane aje pake `RELAY_ENV_FILE`.
+- Di mesin loopback tanpa port publik, hubungin WhatsApp lewat **kode 8 karakter** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`) atawa `/pair/{token}/qr.png` (cocok buat WhatsApp pribadi ame **WhatsApp Business / Coexistence**).
+- Panduan lengkapnye: **[Native Binary & AI Sandboxes](../native-and-sandboxes.md)**.
 
 ---
 
@@ -171,7 +180,7 @@ Softagon Relay udeh bawa **MCP Server (Model Context Protocol)** Rust native pak
 - **Link Pairing Sementara (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (atawa MCP `create_pairing_link`) buka **QR Code** langsung tanpa login `RELAY_API_KEY`, otomatis bikin QR baru ampe 10 menit, plus ada `qr.png` ame **kode 8 karakter** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Header Bebas:** tambahin `bearer_token` atawa `auth_header_name`/`auth_header_value` pas bikin/ubah webhook. Kalo kena `401`/`403`, langsung berenti nyoba ulang.
 - **Konteks Obrolan Komplit:** ada `sender_name`, `sender_phone` (termasuk kontak `@lid`), balesan tim dari HP (`from_me: true`, `source: "device_sync"`), waktu asli tanpa spam webhook pas `is_history_sync`, plus `sticker`, `reaction`, `location`, ame `contact`.
-- **Alat MCP, REST & Pembaruan Mesin (`v0.4.0`–`v0.4.13`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, buku kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` ame sinkronisasi bersih abis pairing), `check_whatsapp`, `get_profile_picture`, `list_groups` (lengkap ame daftar anggota), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, backup ganda `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, peringatan `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, gabungin pesan beruntun `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` di kit Grok Bot), link `/pair/{token}` awet di SQLite abis restart (hash SHA-256 + header aman), versi keliatan di `/v1/health` ame UI, pesan error di 10 bahasa, halaman `/console/mcp` khusus, ame mesin **`whatsapp-rust 0.8.0`** buat **WhatsApp Business / Coexistence**.
+- **Alat MCP, REST & Pembaruan Mesin (`v0.4.0`–`v0.4.13`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, buku kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` ame sinkronisasi bersih abis pairing), `check_whatsapp`, `get_profile_picture`, `list_groups` (lengkap ame daftar anggota), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, backup ganda `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, peringatan `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, gabungin pesan beruntun `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` di kit Grok Bot), link `/pair/{token}` awet di SQLite abis restart (hash SHA-256 + header aman), versi keliatan di `/v1/health` ame UI, pesan error di 10 bahasa, halaman `/console/mcp` khusus, mesin **`whatsapp-rust 0.8.0`** buat **WhatsApp Business / Coexistence**, biner natif terverifikasi SHA-256 buat **`linux-x86_64` & `linux-arm64`** (Whisper portabel `GGML_NATIVE=OFF` + Konsol di dalemnye), `RELAY_API_KEY_FILE` (`chmod 600` / Docker secrets), ame `RELAY_ENV_FILE`.
 
 ---
 

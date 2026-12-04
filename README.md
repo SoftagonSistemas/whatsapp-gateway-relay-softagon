@@ -2,15 +2,22 @@
 
 **Connect your apps and local AI agents to WhatsApp without spinning up Chromium, Node.js, PostgreSQL, Redis, or external transcription APIs.**
 
-Self-hosted WhatsApp Web gateway, embedded Web Console, and native local MCP Server in a single Rust container (~55 MB).
+Self-hosted WhatsApp Web gateway, embedded Web Console, offline Whisper transcription, and native local MCP Server in a **single Rust binary (`linux-x86_64` / `linux-arm64`) or Docker container (~55 MB)** — with **100% feature parity** between both.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/SoftagonSistemas/whatsapp-gateway-relay-softagon)](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases)
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-softagon%2Frelay-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/softagon/relay)
 
-> **Docs:** [Português (BR)](docs/pt-BR/README.md) · [English](docs/en/README.md) · [Español](docs/es/README.md) · [Français](docs/fr/README.md) · [Bahasa Indonesia](docs/id/README.md) · [Basa Betawi](docs/bew/README.md) · [Basa Sunda](docs/su/README.md) · [Basa Jawa](docs/jv/README.md) · [Hata Batak Toba](docs/bbc/README.md) · [Bahasa Melayu](docs/ms/README.md) · [Native Binary & AI Sandboxes](docs/native-and-sandboxes.md) · [Grok Bot Guide](docs/grok-bot.md) · [Add to Grok Bot (1-Click Template)](https://x.ai/bot/Xe4LpCGaepuE-J2BYH363) · [Changelog & Roadmap](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+> **Docs:** [Português (BR)](docs/pt-BR/README.md) · [English](docs/en/README.md) · [Español](docs/es/README.md) · [Français](docs/fr/README.md) · [Bahasa Indonesia](docs/id/README.md) · [Basa Betawi](docs/bew/README.md) · [Basa Sunda](docs/su/README.md) · [Basa Jawa](docs/jv/README.md) · [Hata Batak Toba](docs/bbc/README.md) · [Bahasa Melayu](docs/ms/README.md) · [Native Binary & AI Sandboxes](docs/native-and-sandboxes.md) · [Grok Bot Guide](docs/grok-bot.md) · [Add to Grok Bot (1-Click Template)](https://x.ai/bot/Xe4LpCGaepuE-J2BYH363) · [`llms.txt`](llms.txt) · [Changelog & Roadmap](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## Quick Start (One-Line Docker Run)
+## Quick Start (Docker or Native Binary)
+
+| Environment | Recommended Format | Included Features |
+|---|---|---|
+| **VPS / Production Server / Docker Desktop** | **Docker (`softagon/relay:latest`)** | Full parity: **Whisper enabled by default**, 10-language Web Console, SQLite WAL & 29 MCP tools |
+| **AI Sandboxes (Meta Use AI / Muse, Grok Bot), Raspberry Pi or No-Docker Linux** | **Native Binary (`linux-x86_64` / `linux-arm64`)** from [GitHub Releases](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) | **Exact same binary** (`.tar.gz` + `.sha256`, Whisper on by default) — zero root/Docker needed, survives persistent workspace resets |
+
+### Option A — One-Line Docker Run
 
 ```bash
 KEY="$(openssl rand -hex 32)" && echo "RELAY_API_KEY=$KEY" && docker run -d --name softagon-relay --restart unless-stopped -p 127.0.0.1:8080:8080 -v relay-data:/data -e RELAY_API_KEY="$KEY" softagon/relay:latest
@@ -20,7 +27,7 @@ KEY="$(openssl rand -hex 32)" && echo "RELAY_API_KEY=$KEY" && docker run -d --na
 
 Open **`http://localhost:8080/console`** (or `/manager`), paste the printed `RELAY_API_KEY`, type a phone number, and scan the live SVG QR code.
 
-### Quick Start Without Docker (Native Linux Binary & AI Sandboxes)
+### Option B — Native Linux Binary (No Docker / AI Sandboxes)
 
 Every [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) publishes verified **`linux-x86_64`** and **`linux-arm64`** native binaries (`.tar.gz` + `.sha256`) built with **100% feature parity** with Docker — **Whisper offline transcription enabled by default**, embedded 10-language Web Console, SQLite WAL, and all 29 MCP tools in one executable. Ideal for AI cloud computers/sandboxes (Meta Use AI / Muse, Grok Bot), Raspberry Pi, or rootless Linux hosts where Docker is unavailable or non-persistent.
 

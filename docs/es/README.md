@@ -3,7 +3,7 @@
 > Idiomas: [Português (BR)](../pt-BR/README.md) · [English](../en/README.md) · **Español** · [Français](../fr/README.md) · [Bahasa Indonesia](../id/README.md) · [Basa Betawi](../bew/README.md) · [Basa Sunda](../su/README.md) · [Basa Jawa](../jv/README.md) · [Hata Batak Toba](../bbc/README.md) · [Bahasa Melayu](../ms/README.md)
 
 **¿Qué es Softagon Relay?**  
-**Softagon Relay** es un **gateway WhatsApp Web open-source y self-hosted** desarrollado en **Rust** por **[Softagon Sistemas](https://softagon.com.br)**. Funciona en un **único contenedor Docker (~55 MB)** con **SQLite (WAL)** integrado, **Consola Web estilo Raycast** en `/console`, almacenamiento de medios **Local o S3/R2/MinIO**, **webhooks firmados con HMAC-SHA256**, **OpenAPI 3.2.1** y **transcripción offline multilingüe de notas de voz** con `whisper.cpp`.
+**Softagon Relay** es un **gateway WhatsApp Web open-source y self-hosted** desarrollado en **Rust** por **[Softagon Sistemas](https://softagon.com.br)**. Funciona como **contenedor Docker (~55 MB)** o **binario nativo de Linux (`x86_64` / `arm64`)** — ambos con 100% de paridad de funciones: **SQLite (WAL)** integrado, **Consola Web estilo Raycast** en `/console`, almacenamiento de medios **Local o S3/R2/MinIO**, **webhooks firmados con HMAC-SHA256**, **OpenAPI 3.2.1** y **transcripción offline multilingüe de notas de voz** con `whisper.cpp` (habilitada por defecto).
 
 - **Sitio Web Oficial y Contacto:** <https://softagon.com.br>
 - **Docker Hub:** <https://hub.docker.com/r/softagon/relay> (`softagon/relay:latest`)
@@ -13,7 +13,7 @@
 
 ---
 
-## 1. Inicio Rápido (Docker)
+## 1. Inicio Rápido (Docker o Binario Nativo)
 
 ```bash
 KEY="$(openssl rand -hex 32)" && echo "RELAY_API_KEY=$KEY" && docker run -d \
@@ -29,6 +29,15 @@ Abre la **Consola Web** en `http://localhost:8080/console` (o `/manager`, que re
 
 ### Docker Compose Endurecido
 Usa el [compose.yaml](../../compose.yaml) del repositorio (`read_only: true`, `cap_drop: ALL`, `no-new-privileges:true`, usuario no-root UID `10001`).
+
+### Binario Nativo (Sin Docker y Sandboxes de IA)
+¿Ejecutas en Linux sin Docker, Raspberry Pi o un **entorno/sandbox de IA** (como **Meta Use AI / Muse** o **Grok Bot**, donde solo persiste `~/workspace` o `/workspace`)?
+
+Cada [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) publica binarios nativos verificados para **`linux-x86_64`** y **`linux-arm64`** (`.tar.gz` + `.sha256`) con **100% de paridad con Docker** — **Whisper habilitado por defecto** (carga bajo demanda con descarga automática en inactividad), Consola Web en 10 idiomas, SQLite WAL y las 29 herramientas MCP.
+
+- Guarda el binario, `.env`, la clave en archivo `chmod 600` (`RELAY_API_KEY_FILE` en `v0.4.13+`), SQLite y los modelos de Whisper en tu carpeta persistente (`$HOME/workspace/softagon-relay` o `/workspace/softagon-relay`), enlaza a `127.0.0.1`, mantén `MCP_ALLOW_DESTRUCTIVE=false` e inicia desde cualquier directorio con `RELAY_ENV_FILE`.
+- En entornos solo-loopback sin puertos públicos, vincula mediante **código de 8 caracteres** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`) o `/pair/{token}/qr.png` (compatible con cuentas personales y **WhatsApp Business / Coexistence**).
+- Guía completa paso a paso: **[Native Binary & AI Sandboxes](../native-and-sandboxes.md)**.
 
 ---
 
@@ -171,7 +180,7 @@ Softagon Relay incluye un **MCP Server (Model Context Protocol)** nativo en Rust
 - **Enlace temporal de vinculación (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (o MCP `create_pairing_link`) abre el **código QR** sin pedir `RELAY_API_KEY`, renueva automáticamente ciclos expirados hasta 10 minutos e incluye `qr.png` nativo y **código de 8 caracteres** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhooks con Bearer o cabecera personalizada:** pasa `bearer_token` o `auth_header_name`/`auth_header_value` en `POST`/`PATCH /v1/webhooks` para conectar directo a rutinas sin proxy. Las respuestas `401`/`403` detienen los reintentos.
 - **Contexto completo de atención:** incluye `sender_name`, `sender_phone` (resuelto incluso para `@lid`), respuestas enviadas desde el móvil del equipo (`from_me: true`, `source: "device_sync"`), marca de tiempo real sin alertas por `is_history_sync`, además de `sticker`, `reaction`, `location` y `contact`.
-- **Herramientas MCP, endpoints REST y mejoras del motor (`v0.4.0`–`v0.4.13`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, directorio persistente de contactos (`list_contacts`, `save_contact`, `sync_contacts` con sincronización limpia post-vinculación), `check_whatsapp`, `get_profile_picture`, `list_groups` (con participantes completos), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, respaldo doble `softagon-relay backup`, métricas Prometheus `GET /v1/metrics`, alertas `session.disconnected`, migración automática de historial `@lid`, fallback SQLite para `quoted.text`, agrupación de ráfagas `WEBHOOK_COALESCE_SECONDS` (predeterminado global `0`; `4s` en el kit Grok Bot), enlaces `/pair/{token}` persistentes en SQLite tras reinicios (hash SHA-256 + cabeceras de seguridad), versión visible en `/v1/health` e interfaz, errores localizados en los 10 idiomas, referencia `/console/mcp` dedicada y **`whatsapp-rust 0.8.0`** con soporte completo para **WhatsApp Business / Coexistence**.
+- **Herramientas MCP, endpoints REST y mejoras del motor (`v0.4.0`–`v0.4.13`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, directorio persistente de contactos (`list_contacts`, `save_contact`, `sync_contacts` con sincronización limpia post-vinculación), `check_whatsapp`, `get_profile_picture`, `list_groups` (con participantes completos), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, respaldo doble `softagon-relay backup`, métricas Prometheus `GET /v1/metrics`, alertas `session.disconnected`, migración automática de historial `@lid`, fallback SQLite para `quoted.text`, agrupación de ráfagas `WEBHOOK_COALESCE_SECONDS` (predeterminado global `0`; `4s` en el kit Grok Bot), enlaces `/pair/{token}` persistentes en SQLite tras reinicios (hash SHA-256 + cabeceras de seguridad), versión visible en `/v1/health` e interfaz, errores localizados en los 10 idiomas, referencia `/console/mcp` dedicada, **`whatsapp-rust 0.8.0`** con soporte completo para **WhatsApp Business / Coexistence**, binarios nativos verificados con SHA-256 para **`linux-x86_64` y `linux-arm64`** (Whisper portátil `GGML_NATIVE=OFF` + Consola integrados), `RELAY_API_KEY_FILE` (`chmod 600` / Docker secrets) y `RELAY_ENV_FILE`.
 
 ---
 

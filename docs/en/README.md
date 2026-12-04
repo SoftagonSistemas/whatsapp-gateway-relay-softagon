@@ -3,7 +3,7 @@
 > Languages: [Português (BR)](../pt-BR/README.md) · **English** · [Español](../es/README.md) · [Français](../fr/README.md) · [Bahasa Indonesia](../id/README.md) · [Basa Betawi](../bew/README.md) · [Basa Sunda](../su/README.md) · [Basa Jawa](../jv/README.md) · [Hata Batak Toba](../bbc/README.md) · [Bahasa Melayu](../ms/README.md)
 
 **What is Softagon Relay?**  
-**Softagon Relay** is an open-source, self-hosted **WhatsApp Web HTTP API gateway** built in **Rust** by **[Softagon Sistemas](https://softagon.com.br)**. It runs as a **single Docker container (~55 MB)** with embedded **SQLite (WAL)**, a **Raycast-style Web Console** at `/console`, **Local or S3/R2/MinIO** media storage, **HMAC-SHA256 signed webhooks**, **OpenAPI 3.2.1**, and **offline multilingual voice-note transcription** powered by `whisper.cpp`.
+**Softagon Relay** is an open-source, self-hosted **WhatsApp Web HTTP API gateway** built in **Rust** by **[Softagon Sistemas](https://softagon.com.br)**. It runs as a **single Docker container (~55 MB)** or a **native Linux binary (`x86_64` / `arm64`)** — both with 100% identical features: embedded **SQLite (WAL)**, a **Raycast-style Web Console** at `/console`, **Local or S3/R2/MinIO** media storage, **HMAC-SHA256 signed webhooks**, **OpenAPI 3.2.1**, and **offline multilingual voice-note transcription** powered by `whisper.cpp` (enabled by default).
 
 - **Official Website & Contact:** <https://softagon.com.br>
 - **Docker Hub:** <https://hub.docker.com/r/softagon/relay> (`softagon/relay:latest`)
@@ -13,7 +13,7 @@
 
 ---
 
-## 1. Quick Start (Docker)
+## 1. Quick Start (Docker or Native Binary)
 
 ```bash
 KEY="$(openssl rand -hex 32)" && echo "RELAY_API_KEY=$KEY" && docker run -d \
@@ -193,7 +193,7 @@ Softagon Relay ships with a native Rust **MCP Server (Model Context Protocol)** 
 - **Zero-Login Pairing Link (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (or MCP `create_pairing_link`) opens the **QR Code** directly without login or exposing `RELAY_API_KEY`, auto-renews expired 60s cycles for up to 10 minutes, and provides native `qr.png` plus an **8-character code** alternative (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Custom Auth Headers:** pass `bearer_token` or `auth_header_name`/`auth_header_value` on `POST`/`PATCH /v1/webhooks` to talk directly to Grok Bot routines without a forwarder proxy. HTTP `401`/`403` responses stop retries immediately.
 - **Rich Conversation Context:** webhooks and SQLite history include `sender_name` (`push_name`), `sender_phone` (resolved even for `@lid` contacts), phone-sent team replies (`from_me: true`, `source: "device_sync"`), real timestamps with `is_history_sync` webhook suppression, plus `sticker`, `reaction`, `location`, and `contact` messages.
-- **Full Interactive MCP Tools, REST Endpoints & Engine Upgrades (`v0.4.0`–`v0.4.13`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, persistent contacts directory (`list_contacts`, `save_contact`, `sync_contacts` with clean post-pairing address-book sync), `check_whatsapp`, `get_profile_picture`, `list_groups` (with full participant hydration), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, dual-DB online `softagon-relay backup`, Prometheus `GET /v1/metrics`, `session.disconnected` alerts, automatic legacy `@lid` history migration, SQLite `quoted.text` fallback, burst coalescing `WEBHOOK_COALESCE_SECONDS` (global default `0`; `4s` in Grok Bot kit), persistent SQLite `/pair/{token}` links across restarts (SHA-256 hash + hardened headers), visible live version in `/v1/health` & UI, localized protocol errors, dedicated `/console/mcp` reference, and **`whatsapp-rust 0.8.0`** with full **WhatsApp Business / Coexistence** pairing support.
+- **Full Interactive MCP Tools, REST Endpoints & Engine Upgrades (`v0.4.0`–`v0.4.13`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, persistent contacts directory (`list_contacts`, `save_contact`, `sync_contacts` with clean post-pairing address-book sync), `check_whatsapp`, `get_profile_picture`, `list_groups` (with full participant hydration), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, dual-DB online `softagon-relay backup`, Prometheus `GET /v1/metrics`, `session.disconnected` alerts, automatic legacy `@lid` history migration, SQLite `quoted.text` fallback, burst coalescing `WEBHOOK_COALESCE_SECONDS` (global default `0`; `4s` in Grok Bot kit), persistent SQLite `/pair/{token}` links across restarts (SHA-256 hash + hardened headers), visible live version in `/v1/health` & UI, localized protocol errors, dedicated `/console/mcp` reference, **`whatsapp-rust 0.8.0`** with full **WhatsApp Business / Coexistence** pairing support, SHA-256 verified **`linux-x86_64` & `linux-arm64`** native binaries (portable `GGML_NATIVE=OFF` Whisper + Console embedded), `RELAY_API_KEY_FILE` (`chmod 600` / Docker secrets), and `RELAY_ENV_FILE`.
 
 ---
 
