@@ -23,6 +23,10 @@ concurrency:
   group: release-binaries-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   console:
     name: Console SPA build
@@ -91,6 +95,8 @@ jobs:
           ref: ${{ needs.console.outputs.tag }}
 
       - name: Install native build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
           set -euo pipefail
           apt-get update
