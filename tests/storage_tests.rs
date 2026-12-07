@@ -403,3 +403,156 @@ async fn pairing_links_survive_restart_and_store_only_token_hash() {
         .unwrap();
     assert_eq!(left, 0);
 }
+
+#[test]
+fn binary_in_subfolder_does_not_inherit_parent_dotenv() {
+    use std::process::Command;
+
+    let bin = env!("CARGO_BIN_EXE_softagon-relay");
+    let parent = TempDir::new().unwrap();
+    let sub = parent.path().join("sandbox-test");
+    std::fs::create_dir_all(&sub).unwrap();
+
+    // Parent directory holds a valid production-like .env
+    std::fs::write(
+        parent.path().join(".env"),
+        "RELAY_API_KEY=parent-production-secret-key-0123456789\nAPP_PORT=19876\n",
+    )
+    .unwrap();
+
+    // 1. Running inside subfolder WITHOUT its own .env must NOT inherit parent/.env
+    let out = Command::new(bin)
+        .arg("serve")
+        .current_dir(&sub)
+        .env_remove("RELAY_API_KEY")
+        .env_remove("RELAY_API_KEY_FILE")
+        .env_remove("RELAY_ENV_FILE")
+        .output()
+        .expect("failed to run softagon-relay binary");
+    assert!(
+        !out.status.success(),
+        "binary in subfolder unexpectedly started by inheriting parent .env"
+    );
+    let combined = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        combined.contains("RELAY_API_KEY"),
+        "expected missing RELAY_API_KEY error when parent .env is ignored, got: {combined}"
+    );
+
+    // 2. Placing a local ./.env inside the subfolder IS loaded (proving CWD-only behavior)
+    std::fs::write(sub.join(".env"), "RELAY_API_KEY=short\n").unwrap();
+    let out_local = Command::new(bin)
+        .arg("serve")
+        .current_dir(&sub)
+        .env_remove("RELAY_API_KEY")
+        .env_remove("RELAY_API_KEY_FILE")
+        .env_remove("RELAY_ENV_FILE")
+        .output()
+        .expect("failed to run softagon-relay binary with local .env");
+    assert!(!out_local.status.success());
+    let combined_local = format!(
+        "{}{}",
+        String::from_utf8_lossy(&out_local.stdout),
+        String::from_utf8_lossy(&out_local.stderr)
+    );
+    assert!(
+        combined_local.contains("16 characters") || combined_local.contains("too short"),
+        "expected local ./.env short-key validation error, got: {combined_local}"
+    );
+}
+
+#[tokio::test]
+async fn sqlite_upgrade_from_legacy_schema_preserves_data_and_applies_new_migrations() {
+    use sqlx::migrate::Migrator;
+    use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
+    use std::path::Path;
+
+    let dir = TempDir::new().unwrap();
+    let legacy_migrations = dir.path().join("legacy_migrations");
+    std::fs::create_dir_all(&legacy_migrations).unwrap();
+
+    // Simulate a production database created on an older release (0001..0004 only)
+    let repo_migrations = Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations");
+    for file in [
+        "0001_initial.sql",
+        "0002_mcp_audit.sql",
+        "0003_session_status_reason.sql",
+        "0004_webhook_auth_headers.sql",
+    ] {
+        std::fs::copy(repo_migrations.join(file), legacy_migrations.join(file)).unwrap();
+    }
+
+    let db_path = dir.path().join("relay.db");
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&db_path)
+                .create_if_missing(true),
+        )
+        .await
+        .unwrap();
+
+    Migrator::new(legacy_migrations)
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .unwrap();
+
+    // Seed pre-upgrade production records (session, message, webhook)
+    sqlx::query(
+        "INSERT INTO sessions (id, name, status, created_at, updated_at) VALUES ('sess_legacy', 'prod', 'connected', '2026-11-28T10:00:00Z', '2026-11-28T10:00:00Z')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO messages (id, session_id, direction, chat_jid, message_type, text_body, status, metadata_json, created_at, updated_at) VALUES ('msg_legacy_1', 'sess_legacy', 'inbound', '5511999990001@s.whatsapp.net', 'text', 'Hello from v0.4.8', 'received', '{}', '2026-11-28T10:01:00Z', '2026-11-28T10:01:00Z')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO webhooks (id, url, secret, events_json, enabled, created_at, updated_at) VALUES ('wh_legacy', 'https://example.invalid/hook', 'sec_legacy', '[\"message.received\"]', 1, '2026-11-28T10:00:00Z', '2026-11-28T10:00:00Z')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    pool.close().await;
+
+    // Upgrade via Database::connect (runs migrations 0005..0007 on top of legacy DB)
+    let cfg = SqliteConfig {
+        relay_database_path: db_path,
+        whatsapp_database_path: dir.path().join("wa.db"),
+        busy_timeout_ms: 5000,
+        journal_mode: JournalMode::Wal,
+    };
+    let upgraded = Database::connect(&cfg).await.unwrap();
+
+    // Verify legacy data survived intact
+    let sess = upgraded.get_session("sess_legacy").await.unwrap().unwrap();
+    assert_eq!(sess.name, "prod");
+    let chats = upgraded.list_chats("sess_legacy", None, 10).await.unwrap();
+    assert_eq!(chats.len(), 1);
+    assert_eq!(chats[0].chat_jid, "5511999990001@s.whatsapp.net");
+    assert_eq!(chats[0].archived, None);
+
+    // Verify new chat_states migration (0007) works seamlessly with legacy rows
+    upgraded
+        .upsert_chat_archived("sess_legacy", "5511999990001@s.whatsapp.net", true)
+        .await
+        .unwrap();
+    let chats_after = upgraded.list_chats("sess_legacy", None, 10).await.unwrap();
+    assert_eq!(chats_after[0].archived, Some(true));
+    let state = upgraded
+        .get_chat_state("sess_legacy", "5511999990001@s.whatsapp.net")
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(state.archived);
+}

@@ -209,11 +209,54 @@ if (eventTypes.length === 0) {
   }
 }
 
+// 5. Bidirectional Axum <-> OpenAPI /v1 route & HTTP method contract parity
+const apiModRs = fs.readFileSync('src/api/mod.rs', 'utf8');
+const openapiFull = fs.readFileSync('openapi/openapi.yaml', 'utf8');
+const axumOps = new Set();
+const routeRe = /\.route\(\s*"(\/v1\/[^"]+)"\s*,([\s\S]*?)\)\s*(?=\.route\(|\.layer\(|;)/g;
+for (const m of apiModRs.matchAll(routeRe)) {
+  for (const hm of m[2].matchAll(/\b(get|post|put|patch|delete)\s*\(/g)) {
+    axumOps.add(`${hm[1].toUpperCase()} ${m[1]}`);
+  }
+}
+const openapiPathsBlock = openapiFull.match(/^paths:\n([\s\S]*?)(?=^\S)/m)?.[1] ?? '';
+const openapiOps = new Set();
+let curPath = null;
+for (const line of openapiPathsBlock.split('\n')) {
+  const pm = line.match(/^  (\/v1\/[^:]+):/);
+  if (pm) {
+    curPath = pm[1];
+    continue;
+  }
+  if (/^  \//.test(line)) {
+    curPath = null;
+    continue;
+  }
+  const mm = curPath && line.match(/^    (get|post|put|patch|delete):/);
+  if (mm) {
+    openapiOps.add(`${mm[1].toUpperCase()} ${curPath}`);
+  }
+}
+if (axumOps.size === 0) {
+  fail('Could not extract /v1 routes from src/api/mod.rs');
+} else {
+  for (const op of axumOps) {
+    if (!openapiOps.has(op)) {
+      fail(`openapi/openapi.yaml is missing Axum route: ${op}`);
+    }
+  }
+  for (const op of openapiOps) {
+    if (!axumOps.has(op)) {
+      fail(`openapi/openapi.yaml documents nonexistent Axum route: ${op}`);
+    }
+  }
+}
+
 if (errors > 0) {
   console.error(`[check-i18n-docs] Failed with ${errors} error(s).`);
   process.exit(1);
 }
 
 console.log(
-  `[check-i18n-docs] OK: v${cargoVersion}, ${LOCALES.length} locales (${baseKeys.length} leaf keys), ${mcpCount} MCP tools, ${eventTypes.length} webhook events, 0 PII hits, ${LOCALES.length * 7} localized screenshots + demo.gif verified.`,
+  `[check-i18n-docs] OK: v${cargoVersion}, ${LOCALES.length} locales (${baseKeys.length} leaf keys), ${axumOps.size} /v1 ops, ${mcpCount} MCP tools, ${eventTypes.length} webhook events, 0 PII hits, ${LOCALES.length * 7} localized screenshots + demo.gif verified.`,
 );

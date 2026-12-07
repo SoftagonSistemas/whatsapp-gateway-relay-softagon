@@ -33,8 +33,9 @@ Never modify files. Inspect `git status`, `git diff`, OpenAPI, tests, Console i1
 4. **Source-of-Truth & Agent Documentation Parity:**
    - Run `node scripts/check-i18n-docs.mjs` and `python3 -m py_compile scripts/e2e-live.py`.
    - Confirm `llms.txt`, `docs/native-and-sandboxes.md`, `docs/grok-bot.md`, `integrations/grok-bot/TEMPLATE.md`, `docs/dockerhub.md`, and `CHANGELOG.md` describe the new capability accurately (not just the tool count).
-5. **Test Coverage & Staging Hygiene:**
-   - Confirm integration tests cover happy paths, error status codes, state reads, and OpenAPI assertions.
+5. **Test Coverage, Upgrade Safety & Staging Hygiene:**
+   - Confirm integration tests cover happy paths, error status codes, state reads, OpenAPI assertions, CWD-only `.env` isolation, and SQLite schema upgrade from older migrations.
+   - Confirm `./scripts/smoke-test.sh` has been run against the candidate Docker image before promoting `:latest`.
    - Flag any unintended files (`console/tsconfig.tsbuildinfo`, `scripts/__pycache__`, `.env`, local handoff folders) so they are excluded from commits.
 
 # Output Format
