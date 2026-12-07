@@ -62,6 +62,12 @@ pub struct ArchiveChatRequest {
 }
 
 #[derive(Debug, Deserialize)]
+pub struct ListChatsQuery {
+    pub q: Option<String>,
+    pub limit: Option<i64>,
+}
+
+#[derive(Debug, Deserialize)]
 pub struct SendLocationRequest {
     #[serde(alias = "chat_jid")]
     pub to: String,
@@ -324,14 +330,46 @@ pub async fn archive_chat(
     Path(session_id): Path<String>,
     Json(body): Json<ArchiveChatRequest>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
-    state
+    let canonical = state
         .sessions
         .archive_chat(&session_id, &body.chat_jid, body.archived)
         .await?;
     Ok(Json(serde_json::json!({
         "session_id": session_id,
-        "chat_jid": body.chat_jid,
+        "chat_jid": canonical,
         "archived": body.archived,
+    })))
+}
+
+pub async fn get_chat_archive_state(
+    State(state): State<AppState>,
+    Path((session_id, chat_jid)): Path<(String, String)>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    let record = state
+        .sessions
+        .get_chat_archive_state(&session_id, &chat_jid)
+        .await?;
+    Ok(Json(serde_json::json!({
+        "session_id": session_id,
+        "chat_jid": record.as_ref().map(|r| r.chat_jid.as_str()).unwrap_or(chat_jid.as_str()),
+        "archived": record.as_ref().map(|r| r.archived),
+        "updated_at": record.as_ref().map(|r| r.updated_at.as_str()),
+    })))
+}
+
+pub async fn list_chats(
+    State(state): State<AppState>,
+    Path(session_id): Path<String>,
+    Query(query): Query<ListChatsQuery>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    let _ = state.sessions.get_session(&session_id).await?;
+    let chats = state
+        .db
+        .list_chats(&session_id, query.q.as_deref(), query.limit.unwrap_or(50))
+        .await?;
+    Ok(Json(serde_json::json!({
+        "session_id": session_id,
+        "chats": chats,
     })))
 }
 

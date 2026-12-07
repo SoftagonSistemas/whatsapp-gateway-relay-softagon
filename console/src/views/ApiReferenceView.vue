@@ -408,7 +408,7 @@ onUnmounted(() => {
           </a>
           <router-link to="/mcp" class="spec-pill spec-pill-full">
             <Cpu :size="11" aria-hidden="true" />
-            <span>MCP (29)</span>
+            <span>MCP (30)</span>
           </router-link>
         </div>
       </div>

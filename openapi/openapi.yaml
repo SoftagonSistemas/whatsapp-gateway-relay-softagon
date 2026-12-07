@@ -1,7 +1,7 @@
 openapi: 3.2.1
 info:
   title: Softagon Relay API
-  version: 0.4.14
+  version: 0.4.15
   summary: Open-source, self-hosted WhatsApp messaging gateway
   description: |
     Softagon Relay exposes a versioned HTTP API for managing WhatsApp Web sessions,
@@ -596,6 +596,33 @@ paths:
       responses:
         "200":
           description: Message revoked
+  /v1/sessions/{session_id}/chats:
+    get:
+      tags: [Messages]
+      operationId: listChats
+      summary: List conversations with latest message summary and persisted archive state
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+            maximum: 200
+      responses:
+        "200":
+          description: List of chat summaries (including `archived` boolean or null when not yet observed)
+        "401":
+          description: Unauthorized (missing or invalid Bearer API key)
+        "404":
+          description: Session not found
   /v1/sessions/{session_id}/chats/presence:
     post:
       tags: [Messages]
@@ -648,10 +675,54 @@ paths:
                     type: boolean
         "400":
           description: Invalid request (e.g., empty chat_jid)
+        "401":
+          description: Unauthorized (missing or invalid Bearer API key)
         "404":
           description: Session not found
         "409":
           description: Session not connected
+        "422":
+          description: Unprocessable Entity (missing required `chat_jid` field or malformed JSON payload)
+  /v1/sessions/{session_id}/chats/{chat_jid}/archive:
+    get:
+      tags: [Messages]
+      operationId: getChatArchiveState
+      summary: Get persisted archive state for a WhatsApp chat
+      description: >
+        Returns the last known archive state synced from WhatsApp App State Sync or
+        set via `POST /v1/sessions/{session_id}/chats/archive`. Returns `archived: null`
+        when the chat's archive state has not yet been observed.
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+        - name: chat_jid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Persisted chat archive state
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [session_id, chat_jid, archived, updated_at]
+                properties:
+                  session_id:
+                    type: string
+                  chat_jid:
+                    type: string
+                  archived:
+                    type: ["boolean", "null"]
+                  updated_at:
+                    type: ["string", "null"]
+                    format: date-time
+        "400":
+          description: Invalid request (empty chat_jid)
+        "401":
+          description: Unauthorized (missing or invalid Bearer API key)
+        "404":
+          description: Session not found
   /v1/sessions/{session_id}/contacts:
     get:
       tags: [Sessions]
@@ -934,7 +1005,7 @@ components:
       properties:
         version:
           type: string
-          example: 0.4.14
+          example: 0.4.15
         status:
           type: string
           example: ok

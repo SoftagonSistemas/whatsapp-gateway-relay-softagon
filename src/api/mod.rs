@@ -116,6 +116,10 @@ pub fn build_router(state: AppState) -> Router {
             patch(routes::messages::edit_message).delete(routes::messages::revoke_message),
         )
         .route(
+            "/v1/sessions/{session_id}/chats",
+            get(routes::messages::list_chats),
+        )
+        .route(
             "/v1/sessions/{session_id}/chats/read",
             post(routes::messages::mark_read),
         )
@@ -126,6 +130,10 @@ pub fn build_router(state: AppState) -> Router {
         .route(
             "/v1/sessions/{session_id}/chats/archive",
             post(routes::messages::archive_chat),
+        )
+        .route(
+            "/v1/sessions/{session_id}/chats/{chat_jid}/archive",
+            get(routes::messages::get_chat_archive_state),
         )
         .route(
             "/v1/sessions/{session_id}/contacts",

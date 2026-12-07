@@ -71,7 +71,7 @@
     "try1": "Cobain: 62 812-3456-7890",
     "try2": "Cobain: webhook",
     "mcp": "Server MCP (Agen AI)",
-    "mcpSub": "29 alat buat Claude, Cursor, Grok Bot & n8n"
+    "mcpSub": "30 alat buat Claude, Cursor, Grok Bot & n8n"
   },
   "connect": {
     "backAria": "Balik ke bilah perintah",
@@ -268,7 +268,7 @@
     "whisperReady": "Whisper siap",
     "whisperOff": "Whisper dimatiin",
     "mcpTitle": "Server MCP (AI)",
-    "mcpSub": "29 alat · Streamable HTTP & stdio buat agen"
+    "mcpSub": "30 alat · Streamable HTTP & stdio buat agen"
   },
   "events": {
     "title": "Event",
@@ -405,8 +405,8 @@
   },
   "mcpReference": {
     "title": "Server MCP",
-    "subtitle": "Sambungin agen AI (Claude Desktop, Cursor, Windsurf, Grok Bot, n8n) ke WhatsApp pake 29 alat bawaan lewat Streamable HTTP atau stdio.",
-    "badge": "29 alat · HTTP + stdio",
+    "subtitle": "Sambungin agen AI (Claude Desktop, Cursor, Windsurf, Grok Bot, n8n) ke WhatsApp pake 30 alat bawaan lewat Streamable HTTP atau stdio.",
+    "badge": "30 alat · HTTP + stdio",
     "filter": "Saring alat MCP…",
     "noMatch": "Kagak ada alat yang cocok.",
     "quickDocs": "Dokumentasi",

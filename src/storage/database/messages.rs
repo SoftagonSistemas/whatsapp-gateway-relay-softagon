@@ -50,6 +50,15 @@ pub struct ChatSummaryRecord {
     pub last_sender_jid: Option<String>,
     pub last_message_at: String,
     pub message_count: i64,
+    pub archived: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+pub struct ChatStateRecord {
+    pub session_id: String,
+    pub chat_jid: String,
+    pub archived: bool,
+    pub updated_at: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
@@ -206,7 +215,8 @@ impl Database {
                     COALESCE(m.text_body, m.caption) AS last_text,
                     m.sender_jid AS last_sender_jid,
                     m.created_at AS last_message_at,
-                    agg.message_count AS message_count
+                    agg.message_count AS message_count,
+                    cs.archived AS archived
                 FROM messages m
                 INNER JOIN (
                     SELECT chat_jid, MAX(created_at) AS max_created, COUNT(*) AS message_count
@@ -216,6 +226,8 @@ impl Database {
                       AND chat_jid NOT LIKE '%@newsletter'
                     GROUP BY chat_jid
                 ) agg ON agg.chat_jid = m.chat_jid AND agg.max_created = m.created_at
+                LEFT JOIN chat_states cs
+                    ON cs.session_id = m.session_id AND cs.chat_jid = m.chat_jid
                 WHERE m.session_id = ?1
                   AND m.chat_jid != 'status@broadcast'
                   AND m.chat_jid NOT LIKE '%@newsletter'
@@ -286,7 +298,8 @@ impl Database {
                     COALESCE(m.text_body, m.caption) AS last_text,
                     m.sender_jid AS last_sender_jid,
                     m.created_at AS last_message_at,
-                    agg.message_count AS message_count
+                    agg.message_count AS message_count,
+                    cs.archived AS archived
                 FROM messages m
                 INNER JOIN (
                     SELECT chat_jid, MAX(created_at) AS max_created, COUNT(*) AS message_count
@@ -296,6 +309,8 @@ impl Database {
                       AND chat_jid NOT LIKE '%@newsletter'
                     GROUP BY chat_jid
                 ) agg ON agg.chat_jid = m.chat_jid AND agg.max_created = m.created_at
+                LEFT JOIN chat_states cs
+                    ON cs.session_id = m.session_id AND cs.chat_jid = m.chat_jid
                 WHERE m.session_id = ?1
                   AND m.chat_jid != 'status@broadcast'
                   AND m.chat_jid NOT LIKE '%@newsletter'
@@ -594,5 +609,67 @@ impl Database {
             .fetch_one(self.pool())
             .await?;
         Ok(count)
+    }
+
+    pub async fn upsert_chat_archived(
+        &self,
+        session_id: &str,
+        chat_jid: &str,
+        archived: bool,
+    ) -> Result<ChatStateRecord, DbError> {
+        let now = Utc::now().to_rfc3339();
+        sqlx::query(
+            r#"
+            INSERT INTO chat_states (session_id, chat_jid, archived, updated_at)
+            VALUES (?1, ?2, ?3, ?4)
+            ON CONFLICT(session_id, chat_jid) DO UPDATE SET
+                archived = excluded.archived,
+                updated_at = excluded.updated_at
+            "#,
+        )
+        .bind(session_id)
+        .bind(chat_jid)
+        .bind(archived)
+        .bind(&now)
+        .execute(self.pool())
+        .await?;
+        Ok(ChatStateRecord {
+            session_id: session_id.to_string(),
+            chat_jid: chat_jid.to_string(),
+            archived,
+            updated_at: now,
+        })
+    }
+
+    pub async fn get_chat_state(
+        &self,
+        session_id: &str,
+        chat_jid: &str,
+    ) -> Result<Option<ChatStateRecord>, DbError> {
+        let trimmed = chat_jid.trim();
+        let canonical = if trimmed.contains('@') {
+            trimmed.to_string()
+        } else {
+            let digits: String = trimmed.chars().filter(|c| c.is_ascii_digit()).collect();
+            if digits.is_empty() {
+                trimmed.to_string()
+            } else {
+                format!("{digits}@s.whatsapp.net")
+            }
+        };
+        let row = sqlx::query_as::<_, ChatStateRecord>(
+            r#"
+            SELECT session_id, chat_jid, archived, updated_at
+            FROM chat_states
+            WHERE session_id = ?1 AND (chat_jid = ?2 OR chat_jid = ?3)
+            LIMIT 1
+            "#,
+        )
+        .bind(session_id)
+        .bind(trimmed)
+        .bind(&canonical)
+        .fetch_optional(self.pool())
+        .await?;
+        Ok(row)
     }
 }

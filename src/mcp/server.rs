@@ -807,13 +807,14 @@ impl RelayMcpServer {
             "archived": input.archived,
         });
         self.audit_and_wrap("archive_chat", Some(&sid), args, || async {
-            self.service
+            let canonical = self
+                .service
                 .archive_chat(&input.session_id, &input.chat_jid, input.archived)
                 .await
                 .map_err(|e| e.to_string())?;
             Ok(serde_json::json!({
                 "session_id": input.session_id,
-                "chat_jid": input.chat_jid,
+                "chat_jid": canonical,
                 "archived": input.archived,
             }))
         })

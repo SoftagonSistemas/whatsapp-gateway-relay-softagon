@@ -6,6 +6,19 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [0.4.15] — 2026-12-06
+
+### Added — Persisted Chat Archive State & Read Endpoints
+- **SQLite `chat_states` table (`migrations/0007_chat_states.sql`):** persists per-chat archive state (`archived`, `updated_at`) from both outbound `POST /v1/sessions/{id}/chats/archive` calls and inbound WhatsApp `Event::ArchiveUpdate` syncs (including `from_full_sync`, while keeping `chat.archived` webhooks suppressed during initial full sync).
+- **Read endpoints:** `GET /v1/sessions/{session_id}/chats/{chat_jid}/archive` (returns `{ session_id, chat_jid, archived: true|false|null, updated_at }`) and `GET /v1/sessions/{session_id}/chats` (lists conversations with `archived` state). MCP `list_chats` also returns `archived` automatically.
+
+### Fixed & Hardened — Config Isolation, Parity Guardrails & Docs
+- **Prevent parent-directory `.env` hijacking (`src/config/mod.rs`):** when `RELAY_ENV_FILE` is unset, `softagon-relay` now loads **only `./.env` in the current working directory** instead of walking up parent directories via `dotenvy::dotenv()` — preventing a test binary launched in a subfolder from silently loading the production `.env` and stealing the live WhatsApp session (`conflict=replaced`). Documented explicitly in `.env.example`, `docs/native-and-sandboxes.md`, `docs/grok-bot.md`, `integrations/grok-bot/TEMPLATE.md`, and `llms.txt`.
+- **Automated parity guardrails (`scripts/check-i18n-docs.mjs`):** pre-push and CI now dynamically verify that the exact MCP tool count (`src/mcp/server.rs`) and webhook event list (`src/core/events/mod.rs`) match across `McpReferenceView.vue`, `ApiReferenceView.vue`, `EventsView.vue`, all 10 `console/src/i18n/*.json` catalogs, `openapi/openapi.yaml`, `README.md`, `llms.txt`, `docs/native-and-sandboxes.md`, `docs/dockerhub.md`, all 10 `docs/*/README.md` guides, and `scripts/e2e-live.py`.
+- **Console, OpenAPI, E2E & Agent Docs:** updated `29` → `30` MCP tools across all 10 Console i18n catalogs, `ApiReferenceView.vue`, `docs/native-and-sandboxes.md`, and `scripts/e2e-live.py` (with live `archive_chat` + `GET .../archive` checks); added `401` and `422` error responses to `POST /v1/sessions/{session_id}/chats/archive` in `openapi/openapi.yaml`; added chat archiving to `llms.txt`, `docs/grok-bot.md`, and `integrations/grok-bot/TEMPLATE.md`.
+
+---
+
 ## [0.4.14] — 2026-12-06
 
 ### Added — Archive & Unarchive WhatsApp Chats (`App State Sync`)

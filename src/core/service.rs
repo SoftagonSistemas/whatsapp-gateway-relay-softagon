@@ -404,9 +404,19 @@ impl RelayService {
         session_id: &str,
         chat_jid: &str,
         archived: bool,
-    ) -> Result<(), SessionError> {
+    ) -> Result<String, SessionError> {
         self.sessions
             .archive_chat(session_id, chat_jid, archived)
+            .await
+    }
+
+    pub async fn get_chat_archive_state(
+        &self,
+        session_id: &str,
+        chat_jid: &str,
+    ) -> Result<Option<crate::storage::database::messages::ChatStateRecord>, SessionError> {
+        self.sessions
+            .get_chat_archive_state(session_id, chat_jid)
             .await
     }
 

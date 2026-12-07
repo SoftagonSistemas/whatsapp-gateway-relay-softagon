@@ -71,7 +71,7 @@
     "try1": "Cuba: +60 12-3456-789",
     "try2": "Cuba: webhook",
     "mcp": "Pelayan MCP (Ejen AI)",
-    "mcpSub": "29 alat untuk Claude, Cursor, Grok Bot & n8n"
+    "mcpSub": "30 alat untuk Claude, Cursor, Grok Bot & n8n"
   },
   "connect": {
     "backAria": "Kembali ke bar arahan",
@@ -268,7 +268,7 @@
     "whisperReady": "Whisper sedia",
     "whisperOff": "Ciri Whisper dimatikan",
     "mcpTitle": "Pelayan MCP (AI)",
-    "mcpSub": "29 alat · Streamable HTTP & stdio untuk ejen"
+    "mcpSub": "30 alat · Streamable HTTP & stdio untuk ejen"
   },
   "events": {
     "title": "Acara",
@@ -405,8 +405,8 @@
   },
   "mcpReference": {
     "title": "Pelayan MCP",
-    "subtitle": "Sambungkan ejen AI (Claude Desktop, Cursor, Windsurf, Grok Bot, n8n) ke WhatsApp dengan 29 alat terbina melalui Streamable HTTP atau stdio.",
-    "badge": "29 alat · HTTP + stdio",
+    "subtitle": "Sambungkan ejen AI (Claude Desktop, Cursor, Windsurf, Grok Bot, n8n) ke WhatsApp dengan 30 alat terbina melalui Streamable HTTP atau stdio.",
+    "badge": "30 alat · HTTP + stdio",
     "filter": "Tapis alat MCP…",
     "noMatch": "Tiada alat ditemui.",
     "quickDocs": "Dokumentasi",

@@ -809,7 +809,7 @@ impl WhatsAppEngine for WhatsAppRustEngine {
         session_id: &str,
         chat_jid: &str,
         archived: bool,
-    ) -> Result<(), EngineError> {
+    ) -> Result<String, EngineError> {
         let client = self.connected_client(session_id).await?;
         let chat = resolve_recipient_jid(&client, chat_jid).await?;
         let res = if archived {
@@ -823,7 +823,8 @@ impl WhatsAppEngine for WhatsAppRustEngine {
             }
             whatsapp_rust::AppStateError::InvalidRequest(msg) => EngineError::InvalidRecipient(msg),
             other => EngineError::Protocol(format!("archive_chat failed: {other}")),
-        })
+        })?;
+        Ok(chat.to_non_ad().to_string())
     }
 
     async fn send_location(
@@ -1441,7 +1442,7 @@ async fn handle_wa_event(
                 .await;
         }
         Event::ArchiveUpdate(au) => {
-            if au.from_full_sync || is_ignored_jid(&au.jid) {
+            if is_ignored_jid(&au.jid) {
                 return;
             }
             let archived = au.action.archived.unwrap_or(false);
@@ -1450,6 +1451,7 @@ async fn handle_wa_event(
                     session_id: session_id.to_string(),
                     chat_jid: au.jid.to_non_ad().to_string(),
                     archived,
+                    from_full_sync: au.from_full_sync,
                 })
                 .await;
         }

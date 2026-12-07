@@ -129,11 +129,91 @@ for (const code of LOCALES) {
   }
 }
 
+// 4. Source-of-truth parity: MCP tool count & webhook event types across Console, OpenAPI, e2e, and docs
+const mcpServerRs = fs.readFileSync('src/mcp/server.rs', 'utf8');
+const mcpToolNames = [...mcpServerRs.matchAll(/#\[tool\([\s\S]*?\)\]\s*async fn\s+([a-z0-9_]+)/g)].map(
+  (m) => m[1],
+);
+const mcpCount = mcpToolNames.length;
+if (mcpCount === 0) {
+  fail('Could not extract #[tool(...)] definitions from src/mcp/server.rs');
+} else {
+  const mcpView = fs.readFileSync('console/src/views/McpReferenceView.vue', 'utf8');
+  for (const toolName of mcpToolNames) {
+    if (!mcpView.includes(`name: '${toolName}'`)) {
+      fail(`console/src/views/McpReferenceView.vue is missing MCP tool "${toolName}"`);
+    }
+  }
+  const apiView = fs.readFileSync('console/src/views/ApiReferenceView.vue', 'utf8');
+  if (!apiView.includes(`MCP (${mcpCount})`)) {
+    fail(`console/src/views/ApiReferenceView.vue must display "MCP (${mcpCount})"`);
+  }
+  for (const code of LOCALES) {
+    const data = JSON.parse(fs.readFileSync(`console/src/i18n/${code}.json`, 'utf8'));
+    const countRe = new RegExp(`\\b${mcpCount}\\b`);
+    for (const [label, val] of [
+      ['home.mcpSub', data.home?.mcpSub],
+      ['session.mcpSub', data.session?.mcpSub],
+      ['mcpReference.subtitle', data.mcpReference?.subtitle],
+      ['mcpReference.badge', data.mcpReference?.badge],
+    ]) {
+      if (!countRe.test(String(val ?? ''))) {
+        fail(`console/src/i18n/${code}.json: ${label} must reflect ${mcpCount} MCP tools`);
+      }
+    }
+  }
+  for (const docFile of [
+    'README.md',
+    'llms.txt',
+    'docs/native-and-sandboxes.md',
+    'docs/dockerhub.md',
+    ...LOCALES.map((c) => `docs/${c}/README.md`),
+  ]) {
+    const content = fs.readFileSync(docFile, 'utf8');
+    if (!new RegExp(`\\b${mcpCount}\\b`).test(content)) {
+      fail(`${docFile} does not mention the current ${mcpCount} MCP tool count`);
+    }
+  }
+  const e2ePy = fs.readFileSync('scripts/e2e-live.py', 'utf8');
+  if (!e2ePy.includes(`len(tools) == ${mcpCount}`)) {
+    fail(`scripts/e2e-live.py must assert "len(tools) == ${mcpCount}"`);
+  }
+}
+
+const eventsModRs = fs.readFileSync('src/core/events/mod.rs', 'utf8');
+const allEventsBlock = eventsModRs.match(/ALL_EVENT_TYPES:\s*&\[&str\]\s*=\s*&\[([\s\S]*?)\];/)?.[1] ?? '';
+const eventTypes = [...allEventsBlock.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+if (eventTypes.length === 0) {
+  fail('Could not extract ALL_EVENT_TYPES from src/core/events/mod.rs');
+} else {
+  const eventsView = fs.readFileSync('console/src/views/EventsView.vue', 'utf8');
+  const openapiYaml = fs.readFileSync('openapi/openapi.yaml', 'utf8');
+  for (const ev of eventTypes) {
+    if (!eventsView.includes(`'${ev}'`)) {
+      fail(`console/src/views/EventsView.vue is missing webhook event "${ev}"`);
+    }
+    if (!openapiYaml.includes(`- ${ev}`)) {
+      fail(`openapi/openapi.yaml is missing webhook event "${ev}"`);
+    }
+    const i18nKey = ev.replace(/\./g, '_');
+    for (const code of LOCALES) {
+      const data = JSON.parse(fs.readFileSync(`console/src/i18n/${code}.json`, 'utf8'));
+      if (!data.events?.evDesc?.[i18nKey]) {
+        fail(`console/src/i18n/${code}.json is missing events.evDesc.${i18nKey}`);
+      }
+      const doc = fs.readFileSync(`docs/${code}/README.md`, 'utf8');
+      if (!doc.includes(`\`${ev}\``)) {
+        fail(`docs/${code}/README.md is missing webhook event \`${ev}\``);
+      }
+    }
+  }
+}
+
 if (errors > 0) {
   console.error(`[check-i18n-docs] Failed with ${errors} error(s).`);
   process.exit(1);
 }
 
 console.log(
-  `[check-i18n-docs] OK: v${cargoVersion}, ${LOCALES.length} locales (${baseKeys.length} leaf keys), 0 PII hits, ${LOCALES.length * 7} localized screenshots + demo.gif verified.`,
+  `[check-i18n-docs] OK: v${cargoVersion}, ${LOCALES.length} locales (${baseKeys.length} leaf keys), ${mcpCount} MCP tools, ${eventTypes.length} webhook events, 0 PII hits, ${LOCALES.length * 7} localized screenshots + demo.gif verified.`,
 );

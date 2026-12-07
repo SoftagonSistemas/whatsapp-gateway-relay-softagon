@@ -194,6 +194,7 @@ pub enum EngineEvent {
         session_id: String,
         chat_jid: String,
         archived: bool,
+        from_full_sync: bool,
     },
 }
 
@@ -415,10 +416,10 @@ pub trait WhatsAppEngine: Send + Sync {
     async fn archive_chat(
         &self,
         _session_id: &str,
-        _chat_jid: &str,
+        chat_jid: &str,
         _archived: bool,
-    ) -> Result<(), EngineError> {
-        Ok(())
+    ) -> Result<String, EngineError> {
+        Ok(chat_jid.to_string())
     }
 
     async fn subscribe_presence(&self, _session_id: &str, _jid: &str) -> Result<(), EngineError> {

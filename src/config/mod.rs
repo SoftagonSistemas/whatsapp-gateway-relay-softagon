@@ -244,7 +244,13 @@ impl AppConfig {
                 std::env::var(k).ok()
             });
         }
-        dotenvy::dotenv().ok();
+        // Load only `./.env` in the current working directory — never walk up parent
+        // directories (which would let a test copy in a subfolder hijack a parent
+        // production `.env` and `DATA_DIR`, causing `conflict=replaced`).
+        let cwd_env = Path::new(".env");
+        if cwd_env.is_file() {
+            let _ = dotenvy::from_path(cwd_env);
+        }
         Self::from_lookup(|k| std::env::var(k).ok())
     }
 

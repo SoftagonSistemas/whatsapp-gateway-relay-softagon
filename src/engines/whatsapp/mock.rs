@@ -71,6 +71,17 @@ impl MockWhatsAppEngine {
     }
 
     pub async fn simulate_chat_archived(&self, session_id: &str, chat_jid: &str, archived: bool) {
+        self.simulate_chat_archived_with_sync(session_id, chat_jid, archived, false)
+            .await;
+    }
+
+    pub async fn simulate_chat_archived_with_sync(
+        &self,
+        session_id: &str,
+        chat_jid: &str,
+        archived: bool,
+        from_full_sync: bool,
+    ) {
         let tx = {
             let guard = self.sessions.read().await;
             guard.get(session_id).map(|s| s.event_tx.clone())
@@ -81,6 +92,7 @@ impl MockWhatsAppEngine {
                     session_id: session_id.to_string(),
                     chat_jid: chat_jid.to_string(),
                     archived,
+                    from_full_sync,
                 })
                 .await;
         }
@@ -302,20 +314,27 @@ impl WhatsAppEngine for MockWhatsAppEngine {
         session_id: &str,
         chat_jid: &str,
         archived: bool,
-    ) -> Result<(), EngineError> {
+    ) -> Result<String, EngineError> {
         let status = self.get_status(session_id).await?;
         if status != SessionConnectionState::Connected {
             return Err(EngineError::NotConnected(session_id.to_string()));
         }
-        if chat_jid.trim().is_empty() {
+        let trimmed = chat_jid.trim();
+        if trimmed.is_empty() {
             return Err(EngineError::InvalidRecipient("empty chat_jid".to_string()));
         }
+        let canonical = if trimmed.contains('@') {
+            trimmed.to_string()
+        } else {
+            let digits: String = trimmed.chars().filter(|c| c.is_ascii_digit()).collect();
+            format!("{digits}@s.whatsapp.net")
+        };
         self.archived_chats.write().await.push((
             session_id.to_string(),
-            chat_jid.trim().to_string(),
+            canonical.clone(),
             archived,
         ));
-        Ok(())
+        Ok(canonical)
     }
 
     async fn resolve_contact(

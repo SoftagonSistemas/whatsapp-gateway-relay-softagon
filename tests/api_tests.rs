@@ -1419,6 +1419,23 @@ async fn archive_and_unarchive_chat_flow() {
         .await;
     assert_eq!(st, StatusCode::NOT_FOUND);
 
+    // 5b. Unobserved chat archive state returns archived: null
+    let (st, state_before) = app
+        .request(
+            Request::builder()
+                .method("GET")
+                .uri(format!(
+                    "/v1/sessions/{sid}/chats/5511988887777@s.whatsapp.net/archive"
+                ))
+                .header(header::AUTHORIZATION, app.auth_header())
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(state_before["archived"], serde_json::Value::Null);
+    assert_eq!(state_before["updated_at"], serde_json::Value::Null);
+
     // 6. Archive chat (omitting `archived` defaults to true, using `to` alias)
     let (st, body) = app
         .request(
@@ -1437,6 +1454,23 @@ async fn archive_and_unarchive_chat_flow() {
     assert_eq!(body["session_id"], sid);
     assert_eq!(body["chat_jid"], "5511988887777@s.whatsapp.net");
     assert_eq!(body["archived"], true);
+
+    // 6b. GET archive state now returns archived: true
+    let (st, state_after) = app
+        .request(
+            Request::builder()
+                .method("GET")
+                .uri(format!(
+                    "/v1/sessions/{sid}/chats/5511988887777@s.whatsapp.net/archive"
+                ))
+                .header(header::AUTHORIZATION, app.auth_header())
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(state_after["archived"], true);
+    assert!(state_after["updated_at"].is_string());
 
     // 7. Unarchive chat explicitly
     let (st, body) = app
@@ -1496,9 +1530,42 @@ async fn archive_and_unarchive_chat_flow() {
     assert_eq!(st, StatusCode::CREATED);
 
     app.engine
+        .simulate_chat_archived_with_sync(&sid, "5511977776666@s.whatsapp.net", true, true)
+        .await;
+    app.engine
         .simulate_chat_archived(&sid, "5511988887777@s.whatsapp.net", true)
         .await;
     tokio::time::sleep(std::time::Duration::from_millis(80)).await;
+
+    // Full-sync archive update must still persist in SQLite
+    let (st, synced_state) = app
+        .request(
+            Request::builder()
+                .method("GET")
+                .uri(format!(
+                    "/v1/sessions/{sid}/chats/5511977776666@s.whatsapp.net/archive"
+                ))
+                .header(header::AUTHORIZATION, app.auth_header())
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(synced_state["archived"], true);
+
+    // GET /v1/sessions/{sid}/chats returns 200 with chats array
+    let (st, chats_resp) = app
+        .request(
+            Request::builder()
+                .method("GET")
+                .uri(format!("/v1/sessions/{sid}/chats"))
+                .header(header::AUTHORIZATION, app.auth_header())
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK);
+    assert!(chats_resp["chats"].is_array());
 
     let (st, spec) = app
         .request(
@@ -1511,8 +1578,19 @@ async fn archive_and_unarchive_chat_flow() {
         )
         .await;
     assert_eq!(st, StatusCode::OK);
+    let archive_post = &spec["paths"]["/v1/sessions/{session_id}/chats/archive"]["post"];
     assert!(
-        spec["paths"]["/v1/sessions/{session_id}/chats/archive"]["post"].is_object(),
+        archive_post.is_object(),
         "OpenAPI spec should include POST /v1/sessions/{{session_id}}/chats/archive"
+    );
+    assert!(archive_post["responses"]["401"].is_object());
+    assert!(archive_post["responses"]["422"].is_object());
+    assert!(
+        spec["paths"]["/v1/sessions/{session_id}/chats/{chat_jid}/archive"]["get"].is_object(),
+        "OpenAPI spec should include GET /v1/sessions/{{session_id}}/chats/{{chat_jid}}/archive"
+    );
+    assert!(
+        spec["paths"]["/v1/sessions/{session_id}/chats"]["get"].is_object(),
+        "OpenAPI spec should include GET /v1/sessions/{{session_id}}/chats"
     );
 }

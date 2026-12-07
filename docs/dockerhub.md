@@ -50,7 +50,7 @@ Measured across **8 continuous hours** of real production traffic (**2026-11-27/
 ```yaml
 services:
   relay:
-    image: softagon/relay:0.4.14
+    image: softagon/relay:0.4.15
     container_name: softagon-relay
     restart: unless-stopped
     ports:
@@ -88,8 +88,9 @@ volumes:
 
 | Tag | Architecture | Description |
 |---|---|---|
-| `latest` | `linux/amd64` | Latest stable release (`0.4.14`) |
+| `latest` | `linux/amd64` | Latest stable release (`0.4.15`) |
 | `0.4` | `linux/amd64` | Latest `0.4.x` release |
+| `0.4.15` | `linux/amd64` | Persisted chat archive state (`GET /v1/sessions/{id}/chats/{chat_jid}/archive`, `GET /v1/sessions/{id}/chats`, `archived` in MCP `list_chats`), CWD-only `.env` loading (prevents `conflict=replaced` parent `.env` hijack), automated MCP/webhook parity CI checks, Console `30` MCP count fix & updated OpenAPI/Grok Bot/`llms.txt`/E2E |
 | `0.4.14` | `linux/amd64` | Archive & unarchive WhatsApp chats via App State Sync (`POST /v1/sessions/{id}/chats/archive`, MCP `archive_chat` — 30 tools, webhook `chat.archived` — 12 event types) + 10-locale Console & docs parity |
 | `0.4.13` | `linux/amd64` | Automated `linux-x86_64` & `linux-arm64` native binary releases (with Whisper & Console), `RELAY_API_KEY_FILE` (`chmod 600`/Docker secrets) & `RELAY_ENV_FILE`, portable `GGML_NATIVE=OFF` Whisper build, stripped release binary, and AI Sandboxes / no-Docker guide |
 | `0.4.12` | `linux/amd64` | Native Bahasa Melayu (`ms`) UI & docs review by `@caseylee-TC` (PR #13), Console MCP default port fix (`8081` → `8091`), API sidebar `MCP (29)` wrap fix, and refreshed 10-locale docs + 70 screenshots & `demo.gif` |

@@ -751,7 +751,7 @@ impl SessionManager {
         session_id: &str,
         chat_jid: &str,
         archived: bool,
-    ) -> Result<(), SessionError> {
+    ) -> Result<String, SessionError> {
         let trimmed = chat_jid.trim();
         if trimmed.is_empty() {
             return Err(SessionError::BadRequest(
@@ -759,10 +759,33 @@ impl SessionManager {
             ));
         }
         let _ = self.get_session(session_id).await?;
-        self.engine
+        let canonical = self
+            .engine
             .archive_chat(session_id, trimmed, archived)
             .await?;
-        Ok(())
+        if let Err(err) = self
+            .db
+            .upsert_chat_archived(session_id, &canonical, archived)
+            .await
+        {
+            warn!(session_id = %session_id, chat_jid = %canonical, error = %err, "failed to persist chat archive state");
+        }
+        Ok(canonical)
+    }
+
+    pub async fn get_chat_archive_state(
+        &self,
+        session_id: &str,
+        chat_jid: &str,
+    ) -> Result<Option<crate::storage::database::messages::ChatStateRecord>, SessionError> {
+        let trimmed = chat_jid.trim();
+        if trimmed.is_empty() {
+            return Err(SessionError::BadRequest(
+                "chat_jid must not be empty".to_string(),
+            ));
+        }
+        let _ = self.get_session(session_id).await?;
+        Ok(self.db.get_chat_state(session_id, trimmed).await?)
     }
 
     pub async fn subscribe_presence(
@@ -1860,18 +1883,28 @@ impl SessionManager {
                 session_id,
                 chat_jid,
                 archived,
+                from_full_sync,
             } => {
-                let _ = self
-                    .events
-                    .publish(
-                        "chat.archived",
-                        &session_id,
-                        serde_json::json!({
-                            "chat_jid": chat_jid,
-                            "archived": archived,
-                        }),
-                    )
-                    .await;
+                if let Err(err) = self
+                    .db
+                    .upsert_chat_archived(&session_id, &chat_jid, archived)
+                    .await
+                {
+                    warn!(session_id = %session_id, chat_jid = %chat_jid, error = %err, "failed to upsert synced chat archive state");
+                }
+                if !from_full_sync {
+                    let _ = self
+                        .events
+                        .publish(
+                            "chat.archived",
+                            &session_id,
+                            serde_json::json!({
+                                "chat_jid": chat_jid,
+                                "archived": archived,
+                            }),
+                        )
+                        .await;
+                }
             }
         }
     }

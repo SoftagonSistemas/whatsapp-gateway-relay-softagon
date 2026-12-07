@@ -206,7 +206,7 @@ def main():
     tl = mcp_rpc("tools/list")
     tools = [t["name"] for t in tl["result"]["tools"]]
     print("MCP tools:", len(tools))
-    check("MCP 29 tools", len(tools) == 29, tools)
+    check("MCP 30 tools", len(tools) == 30, tools)
     chat = f"{me}@s.whatsapp.net"
     mcp("list_sessions")
     mcp("get_session_status", {"session_id": SID})
@@ -229,6 +229,11 @@ def main():
     if mext:
         mcp("send_reaction", {"session_id": SID, "chat_jid": chat, "message_id": mext, "emoji": "❤️", "from_me": True})
     mcp("send_chat_presence", {"session_id": SID, "chat_jid": chat, "state": "composing"})
+    mcp("archive_chat", {"session_id": SID, "chat_jid": chat, "archived": True})
+    rest("get chat archive state (archived)", "GET", f"/v1/sessions/{SID}/chats/{chat}/archive")
+    mcp("archive_chat", {"session_id": SID, "chat_jid": chat, "archived": False})
+    rest("get chat archive state (unarchived)", "GET", f"/v1/sessions/{SID}/chats/{chat}/archive")
+    rest("list chats", "GET", f"/v1/sessions/{SID}/chats?limit=5")
     mcp("subscribe_presence", {"session_id": SID, "jid_or_phone": chat})
     mcp("mark_read", {"session_id": SID, "chat_jid": chat})
     mcp("list_contacts", {"session_id": SID, "limit": 5})
