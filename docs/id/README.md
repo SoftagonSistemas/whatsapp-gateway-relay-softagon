@@ -33,7 +33,7 @@ Gunakan [compose.yaml](../../compose.yaml) dari repositori (`read_only: true`, `
 ### Biner Natif (Tanpa Docker & Sandbox AI)
 Menjalankan di Linux tanpa Docker, Raspberry Pi, atau **komputer cloud / sandbox AI** (seperti **Meta Use AI / Muse** atau **Grok Bot**, di mana hanya `~/workspace` atau `/workspace` yang persisten)?
 
-Setiap [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) menyertakan biner natif terverifikasi untuk **`linux-x86_64`** dan **`linux-arm64`** (`.tar.gz` + `.sha256`) dengan **100% paritas fitur Docker** — **Whisper aktif secara default** (dimuat sesuai permintaan dan dibersihkan saat idle), Konsol Web 10 bahasa, SQLite WAL, dan seluruh 29 alat MCP.
+Setiap [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) menyertakan biner natif terverifikasi untuk **`linux-x86_64`** dan **`linux-arm64`** (`.tar.gz` + `.sha256`) dengan **100% paritas fitur Docker** — **Whisper aktif secara default** (dimuat sesuai permintaan dan dibersihkan saat idle), Konsol Web 10 bahasa, SQLite WAL, dan seluruh 30 alat MCP.
 
 - Simpan biner, `.env`, kunci dalam file `chmod 600` (`RELAY_API_KEY_FILE` di `v0.4.13+`), SQLite, dan model Whisper di folder persisten Anda (`$HOME/workspace/softagon-relay` atau `/workspace/softagon-relay`), ikat ke `127.0.0.1`, biarkan `MCP_ALLOW_DESTRUCTIVE=false`, lalu jalankan dari direktori mana saja dengan `RELAY_ENV_FILE`.
 - Di lingkungan loopback tanpa port publik, lakukan pairing lewat **kode 8 karakter** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`) atau `/pair/{token}/qr.png` (mendukung WhatsApp pribadi dan **WhatsApp Business / Coexistence**).
@@ -70,7 +70,7 @@ Kelola seluruh akun WhatsApp yang terhubung dari satu tempat:
 ![Layar Manajemen Sesi Softagon Relay](../images/id/session.png)
 
 ### 2.5 Event & Webhook (`/console/events`)
-Daftarkan URL webhook untuk menerima event secara real-time di seluruh **11 jenis event** (`session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`). Relay otomatis membuat secret HMAC-SHA256, memvalidasi header autentikasi kustom sejak awal, dan memudahkan pengaktifan atau penghapusan langganan.
+Daftarkan URL webhook untuk menerima event secara real-time di seluruh **12 jenis event** (`session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`, `chat.archived`). Relay otomatis membuat secret HMAC-SHA256, memvalidasi header autentikasi kustom sejak awal, dan memudahkan pengaktifan atau penghapusan langganan.
 
 ![Layar Event dan Webhook Softagon Relay](../images/id/events.png)
 
@@ -80,7 +80,7 @@ Dihasilkan langsung dari `/openapi.yaml` (juga tersedia di **`/openapi.json`** u
 ![Layar Referensi API Interaktif Softagon Relay](../images/id/api.png)
 
 ### 2.7 Dokumentasi Server MCP (`/console/mcp`)
-Beralih antara **API** dan **MCP** langsung dari bilah atas (atau tekan `g` lalu `m`). Salin konfigurasi JSON siap pakai untuk **Streamable HTTP**, **stdio (Docker)**, dan **stdio (Biner)** (dengan opsi menampilkan kunci saat ini), serta cari seluruh **29 alat MCP native** beserta lencana keamanan, parameter, dan contoh payload.
+Beralih antara **API** dan **MCP** langsung dari bilah atas (atau tekan `g` lalu `m`). Salin konfigurasi JSON siap pakai untuk **Streamable HTTP**, **stdio (Docker)**, dan **stdio (Biner)** (dengan opsi menampilkan kunci saat ini), serta cari seluruh **30 alat MCP native** beserta lencana keamanan, parameter, dan contoh payload.
 
 ![Layar Dokumentasi Server MCP Softagon Relay](../images/id/mcp.png)
 
@@ -126,7 +126,7 @@ Authorization: Bearer <RELAY_API_KEY>
 
 ## 4. Webhook Bertanda Tangan (HMAC-SHA256)
 
-Event: `session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`.
+Event: `session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`, `chat.archived`.
 
 Header pada setiap pengiriman (**at-least-once** dengan exponential backoff + jitter):
 - `X-Relay-Event-Id`: ID event UUIDv7 stabil untuk deduplikasi
@@ -149,7 +149,7 @@ Softagon Relay menyertakan **MCP Server (Model Context Protocol)** Rust native b
 
 - **STDIO (mode lokal default):** jalankan `softagon-relay mcp` (atau `softagon-relay mcp --stdio`). Semua log diarahkan ke `stderr` agar `stdout` tetap bersih untuk JSON-RPC.
 - **Streamable HTTP:** jalankan `softagon-relay mcp --http` atau aktifkan `MCP_HTTP_ENABLED=true` bersama `softagon-relay serve` — bind ke `127.0.0.1:8091/mcp` secara default (di Docker di balik `-p 127.0.0.1:8091:8091`, atur `MCP_HTTP_HOST=0.0.0.0` + `MCP_ALLOW_CONTAINER_BIND=true`), selalu menegakkan validasi `Host`/`Origin` loopback dan `Authorization: Bearer <RELAY_API_KEY>`.
-- **Alat (Tools):** `list_sessions`, `create_session`, `create_pairing_link`, `request_pair_code`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `mark_read`, `send_text_message`, `send_media_message`, `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, ditambah alat destruktif `logout_session` / `delete_session` (**nonaktif secara default** kecuali `MCP_ALLOW_DESTRUCTIVE=true` dan `confirm: true`).
+- **Alat (Tools):** `list_sessions`, `create_session`, `create_pairing_link`, `request_pair_code`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `archive_chat`, `mark_read`, `send_text_message`, `send_media_message`, `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, ditambah alat destruktif `logout_session` / `delete_session` (**nonaktif secara default** kecuali `MCP_ALLOW_DESTRUCTIVE=true` dan `confirm: true`).
 - **Jejak audit:** setiap pemanggilan tool MCP dicatat ke `mcp_audit_log` di SQLite.
 
 ```json
@@ -180,7 +180,7 @@ Softagon Relay menyertakan **MCP Server (Model Context Protocol)** Rust native b
 - **Tautan Pairing Sementara (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (atau MCP `create_pairing_link`) membuka **QR Code** tanpa login atau mengekspos `RELAY_API_KEY`, memperbarui otomatis siklus QR hingga 10 menit, serta menyediakan `qr.png` dan **kode 8 karakter** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Header Kustom:** kirim `bearer_token` atau `auth_header_name`/`auth_header_value` pada `POST`/`PATCH /v1/webhooks`. Respons `401`/`403` langsung menghentikan percobaan ulang.
 - **Konteks Percakapan Lengkap:** mencakup `sender_name`, `sender_phone` (termasuk resolusi `@lid`), balasan tim dari ponsel (`from_me: true`, `source: "device_sync"`), timestamp asli tanpa memicu webhook saat `is_history_sync`, serta pesan `sticker`, `reaction`, `location`, dan `contact`.
-- **Alat MCP, Endpoint REST & Pembaruan Mesin (`v0.4.0`–`v0.4.13`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, direktori kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` dengan sinkronisasi bersih pasca-pairing), `check_whatsapp`, `get_profile_picture`, `list_groups` (dengan daftar peserta lengkap), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, backup ganda `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, peringatan `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, penggabungan pesan beruntun `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` di kit Grok Bot), tautan `/pair/{token}` persisten di SQLite setelah restart (hash SHA-256 + header keamanan), versi terlihat di `/v1/health` & UI, pesan error terlokalisasi di 10 bahasa, halaman `/console/mcp` khusus, mesin **`whatsapp-rust 0.8.0`** dengan dukungan penuh **WhatsApp Business / Coexistence**, biner natif terverifikasi SHA-256 untuk **`linux-x86_64` & `linux-arm64`** (Whisper portabel `GGML_NATIVE=OFF` + Konsol tertanam), `RELAY_API_KEY_FILE` (`chmod 600` / Docker secrets), dan `RELAY_ENV_FILE`.
+- **Alat MCP, Endpoint REST & Pembaruan Mesin (`v0.4.0`–`v0.4.14`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `archive_chat`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, direktori kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` dengan sinkronisasi bersih pasca-pairing), `check_whatsapp`, `get_profile_picture`, `list_groups` (dengan daftar peserta lengkap), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, backup ganda `softagon-relay backup`, metrik Prometheus `GET /v1/metrics`, peringatan `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, penggabungan pesan beruntun `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` di kit Grok Bot), tautan `/pair/{token}` persisten di SQLite setelah restart (hash SHA-256 + header keamanan), versi terlihat di `/v1/health` & UI, pesan error terlokalisasi di 10 bahasa, halaman `/console/mcp` khusus, mesin **`whatsapp-rust 0.8.0`** dengan dukungan penuh **WhatsApp Business / Coexistence**, biner natif terverifikasi SHA-256 untuk **`linux-x86_64` & `linux-arm64`** (Whisper portabel `GGML_NATIVE=OFF` + Konsol tertanam), `RELAY_API_KEY_FILE` (`chmod 600` / Docker secrets), dan `RELAY_ENV_FILE`.
 
 ---
 

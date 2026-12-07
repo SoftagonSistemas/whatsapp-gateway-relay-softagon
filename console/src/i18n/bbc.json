@@ -314,7 +314,8 @@
       "message_transcription_completed": "Transkripsi tona soara dung sae",
       "message_transcription_failed": "Transkripsi tona soara gagal",
       "group_updated": "Info manang pangisi ni grup marubah",
-      "chat_presence": "Kontak mangkatik, mangrekam, manang online"
+      "chat_presence": "Kontak mangkatik, mangrekam, manang online",
+      "chat_archived": "Pangkataion diarsipkon manang dipaharuar sian arsip"
     }
   },
   "login": {

@@ -804,6 +804,28 @@ impl WhatsAppEngine for WhatsAppRustEngine {
         res.map_err(|e| EngineError::Protocol(format!("send_chat_presence failed: {e}")))
     }
 
+    async fn archive_chat(
+        &self,
+        session_id: &str,
+        chat_jid: &str,
+        archived: bool,
+    ) -> Result<(), EngineError> {
+        let client = self.connected_client(session_id).await?;
+        let chat = resolve_recipient_jid(&client, chat_jid).await?;
+        let res = if archived {
+            client.chat_actions().archive_chat(&chat, None).await
+        } else {
+            client.chat_actions().unarchive_chat(&chat, None).await
+        };
+        res.map_err(|e| match e {
+            whatsapp_rust::AppStateError::NotConnected => {
+                EngineError::NotConnected(session_id.to_string())
+            }
+            whatsapp_rust::AppStateError::InvalidRequest(msg) => EngineError::InvalidRecipient(msg),
+            other => EngineError::Protocol(format!("archive_chat failed: {other}")),
+        })
+    }
+
     async fn send_location(
         &self,
         session_id: &str,
@@ -1415,6 +1437,19 @@ async fn handle_wa_event(
                     details: serde_json::json!({
                         "group_jid": update.group_jid.to_string(),
                     }),
+                })
+                .await;
+        }
+        Event::ArchiveUpdate(au) => {
+            if au.from_full_sync || is_ignored_jid(&au.jid) {
+                return;
+            }
+            let archived = au.action.archived.unwrap_or(false);
+            let _ = tx
+                .send(EngineEvent::ChatArchived {
+                    session_id: session_id.to_string(),
+                    chat_jid: au.jid.to_non_ad().to_string(),
+                    archived,
                 })
                 .await;
         }

@@ -124,6 +124,10 @@ pub fn build_router(state: AppState) -> Router {
             post(routes::messages::send_chat_presence),
         )
         .route(
+            "/v1/sessions/{session_id}/chats/archive",
+            post(routes::messages::archive_chat),
+        )
+        .route(
             "/v1/sessions/{session_id}/contacts",
             get(routes::messages::list_contacts),
         )

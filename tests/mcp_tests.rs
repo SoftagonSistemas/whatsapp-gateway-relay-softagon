@@ -310,6 +310,7 @@ async fn mcp_agent_workflow_finds_joao_sends_message_and_audits_blocks() {
     assert!(tool_names.contains(&"send_media_message"));
     assert!(tool_names.contains(&"get_contact"));
     assert!(tool_names.contains(&"mark_read"));
+    assert!(tool_names.contains(&"archive_chat"));
     assert!(tool_names.contains(&"create_pairing_link"));
     assert!(tool_names.contains(&"request_pair_code"));
 
@@ -392,6 +393,65 @@ async fn mcp_agent_workflow_finds_joao_sends_message_and_audits_blocks() {
     )
     .unwrap();
     assert_eq!(first_msg["message_id"], second_msg["message_id"]);
+
+    // 3b. Agent archives and unarchives João's chat
+    let (st_arch, body_arch) = post_mcp_json(
+        &router,
+        key,
+        None,
+        json!({
+            "jsonrpc": "2.0",
+            "id": 31,
+            "method": "tools/call",
+            "params": {
+                "name": "archive_chat",
+                "arguments": {
+                    "session_id": session.id,
+                    "chat_jid": "5511988887777@s.whatsapp.net",
+                    "archived": true
+                }
+            }
+        }),
+    )
+    .await;
+    assert_eq!(st_arch, StatusCode::OK, "archive_chat failed: {body_arch}");
+    assert_eq!(body_arch["result"]["isError"], Value::Bool(false));
+    let arch_res: Value =
+        serde_json::from_str(body_arch["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!(arch_res["archived"], true);
+
+    let (st_unarch, body_unarch) = post_mcp_json(
+        &router,
+        key,
+        None,
+        json!({
+            "jsonrpc": "2.0",
+            "id": 32,
+            "method": "tools/call",
+            "params": {
+                "name": "archive_chat",
+                "arguments": {
+                    "session_id": session.id,
+                    "chat_jid": "5511988887777@s.whatsapp.net",
+                    "archived": false
+                }
+            }
+        }),
+    )
+    .await;
+    assert_eq!(
+        st_unarch,
+        StatusCode::OK,
+        "archive_chat(false) failed: {body_unarch}"
+    );
+    assert_eq!(body_unarch["result"]["isError"], Value::Bool(false));
+    let unarch_res: Value = serde_json::from_str(
+        body_unarch["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(unarch_res["archived"], false);
 
     // 4. Destructive logout_session must be blocked by default
     let (st_block, body_block) = post_mcp_json(

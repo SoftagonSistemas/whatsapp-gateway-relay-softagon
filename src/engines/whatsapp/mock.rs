@@ -22,6 +22,7 @@ pub struct MockWhatsAppEngine {
     sessions: Arc<RwLock<HashMap<String, MockSessionState>>>,
     pub sent_texts: Arc<RwLock<Vec<(String, SendTextParams)>>>,
     pub sent_media: Arc<RwLock<Vec<(String, SendMediaParams)>>>,
+    pub archived_chats: Arc<RwLock<Vec<(String, String, bool)>>>,
 }
 
 impl MockWhatsAppEngine {
@@ -64,6 +65,22 @@ impl MockWhatsAppEngine {
                 .send(EngineEvent::MessageReceived {
                     session_id: session_id.to_string(),
                     message: Box::new(message),
+                })
+                .await;
+        }
+    }
+
+    pub async fn simulate_chat_archived(&self, session_id: &str, chat_jid: &str, archived: bool) {
+        let tx = {
+            let guard = self.sessions.read().await;
+            guard.get(session_id).map(|s| s.event_tx.clone())
+        };
+        if let Some(tx) = tx {
+            let _ = tx
+                .send(EngineEvent::ChatArchived {
+                    session_id: session_id.to_string(),
+                    chat_jid: chat_jid.to_string(),
+                    archived,
                 })
                 .await;
         }
@@ -277,6 +294,27 @@ impl WhatsAppEngine for MockWhatsAppEngine {
         if status != SessionConnectionState::Connected {
             return Err(EngineError::NotConnected(session_id.to_string()));
         }
+        Ok(())
+    }
+
+    async fn archive_chat(
+        &self,
+        session_id: &str,
+        chat_jid: &str,
+        archived: bool,
+    ) -> Result<(), EngineError> {
+        let status = self.get_status(session_id).await?;
+        if status != SessionConnectionState::Connected {
+            return Err(EngineError::NotConnected(session_id.to_string()));
+        }
+        if chat_jid.trim().is_empty() {
+            return Err(EngineError::InvalidRecipient("empty chat_jid".to_string()));
+        }
+        self.archived_chats.write().await.push((
+            session_id.to_string(),
+            chat_jid.trim().to_string(),
+            archived,
+        ));
         Ok(())
     }
 

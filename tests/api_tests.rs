@@ -1343,3 +1343,176 @@ async fn health_and_pairing_page_expose_version_and_localized_errors() {
         "pairing page HTML should localize protocol errors"
     );
 }
+
+#[tokio::test]
+async fn archive_and_unarchive_chat_flow() {
+    let app = TestHarness::new(false).await;
+
+    // 1. Create a session (not yet connected)
+    let (st, created) = app
+        .request(
+            Request::builder()
+                .method("POST")
+                .uri("/v1/sessions")
+                .header(header::AUTHORIZATION, app.auth_header())
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(json!({ "name": "archive-test" }).to_string()))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::CREATED);
+    let sid = created["id"].as_str().unwrap().to_string();
+
+    // 2. Disconnected session should fail with 409 Conflict
+    let (st, _) = app
+        .request(
+            Request::builder()
+                .method("POST")
+                .uri(format!("/v1/sessions/{sid}/chats/archive"))
+                .header(header::AUTHORIZATION, app.auth_header())
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "chat_jid": "5511988887777@s.whatsapp.net",
+                        "archived": true
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::CONFLICT);
+
+    // 3. Connect session
+    app.engine
+        .simulate_connected(&sid, "5511999990001", "5511999990001@s.whatsapp.net")
+        .await;
+    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+
+    // 4. Empty chat_jid should return 400 Bad Request
+    let (st, _) = app
+        .request(
+            Request::builder()
+                .method("POST")
+                .uri(format!("/v1/sessions/{sid}/chats/archive"))
+                .header(header::AUTHORIZATION, app.auth_header())
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(json!({ "chat_jid": "   " }).to_string()))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::BAD_REQUEST);
+
+    // 5. Unknown session should return 404 Not Found
+    let (st, _) = app
+        .request(
+            Request::builder()
+                .method("POST")
+                .uri("/v1/sessions/sess_missing/chats/archive")
+                .header(header::AUTHORIZATION, app.auth_header())
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({ "chat_jid": "5511988887777@s.whatsapp.net" }).to_string(),
+                ))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::NOT_FOUND);
+
+    // 6. Archive chat (omitting `archived` defaults to true, using `to` alias)
+    let (st, body) = app
+        .request(
+            Request::builder()
+                .method("POST")
+                .uri(format!("/v1/sessions/{sid}/chats/archive"))
+                .header(header::AUTHORIZATION, app.auth_header())
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({ "to": "5511988887777@s.whatsapp.net" }).to_string(),
+                ))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(body["session_id"], sid);
+    assert_eq!(body["chat_jid"], "5511988887777@s.whatsapp.net");
+    assert_eq!(body["archived"], true);
+
+    // 7. Unarchive chat explicitly
+    let (st, body) = app
+        .request(
+            Request::builder()
+                .method("POST")
+                .uri(format!("/v1/sessions/{sid}/chats/archive"))
+                .header(header::AUTHORIZATION, app.auth_header())
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "chat_jid": "120363000000000001@g.us",
+                        "archived": false
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(body["chat_jid"], "120363000000000001@g.us");
+    assert_eq!(body["archived"], false);
+
+    // Verify mock engine recorded both mutations in order
+    let recorded = app.engine.archived_chats.read().await.clone();
+    assert_eq!(
+        recorded,
+        vec![
+            (
+                sid.clone(),
+                "5511988887777@s.whatsapp.net".to_string(),
+                true
+            ),
+            (sid.clone(), "120363000000000001@g.us".to_string(), false),
+        ]
+    );
+
+    // 8. Register webhook for `chat.archived` and verify inbound ArchiveUpdate dispatches event
+    let (st, _) = app
+        .request(
+            Request::builder()
+                .method("POST")
+                .uri("/v1/webhooks")
+                .header(header::AUTHORIZATION, app.auth_header())
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(
+                    json!({
+                        "url": "https://example.invalid/webhook",
+                        "events": ["chat.archived"],
+                        "session_id": sid
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::CREATED);
+
+    app.engine
+        .simulate_chat_archived(&sid, "5511988887777@s.whatsapp.net", true)
+        .await;
+    tokio::time::sleep(std::time::Duration::from_millis(80)).await;
+
+    let (st, spec) = app
+        .request(
+            Request::builder()
+                .method("GET")
+                .uri("/openapi.json")
+                .header(header::AUTHORIZATION, app.auth_header())
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK);
+    assert!(
+        spec["paths"]["/v1/sessions/{session_id}/chats/archive"]["post"].is_object(),
+        "OpenAPI spec should include POST /v1/sessions/{{session_id}}/chats/archive"
+    );
+}

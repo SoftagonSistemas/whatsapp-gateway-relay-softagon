@@ -1,7 +1,7 @@
 openapi: 3.2.1
 info:
   title: Softagon Relay API
-  version: 0.4.13
+  version: 0.4.14
   summary: Open-source, self-hosted WhatsApp messaging gateway
   description: |
     Softagon Relay exposes a versioned HTTP API for managing WhatsApp Web sessions,
@@ -606,6 +606,52 @@ paths:
       responses:
         "200":
           description: Presence sent
+  /v1/sessions/{session_id}/chats/archive:
+    post:
+      tags: [Messages]
+      operationId: archiveChat
+      summary: Archive or unarchive a WhatsApp chat via App State Sync
+      description: >
+        Archives (`archived: true`, default) or unarchives (`archived: false`) an
+        individual or group WhatsApp conversation across linked devices.
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chat_jid]
+              properties:
+                chat_jid:
+                  type: string
+                  description: Target chat JID (`5511999990001@s.whatsapp.net` or `120363...@g.us`), `@lid`, or phone number with country code. Also accepts alias `to`.
+                archived:
+                  type: boolean
+                  default: true
+                  description: Set to `true` to archive or `false` to unarchive.
+      responses:
+        "200":
+          description: Chat archive state updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [session_id, chat_jid, archived]
+                properties:
+                  session_id:
+                    type: string
+                  chat_jid:
+                    type: string
+                  archived:
+                    type: boolean
+        "400":
+          description: Invalid request (e.g., empty chat_jid)
+        "404":
+          description: Session not found
+        "409":
+          description: Session not connected
   /v1/sessions/{session_id}/contacts:
     get:
       tags: [Sessions]
@@ -888,7 +934,7 @@ components:
       properties:
         version:
           type: string
-          example: 0.4.13
+          example: 0.4.14
         status:
           type: string
           example: ok
@@ -1111,6 +1157,7 @@ components:
               - message.transcription.failed
               - group.updated
               - chat.presence
+              - chat.archived
               - session.disconnected
               - message.edited
               - message.revoked
@@ -1198,6 +1245,7 @@ components:
             - message.transcription.failed
             - group.updated
             - chat.presence
+            - chat.archived
             - session.disconnected
             - message.edited
             - message.revoked

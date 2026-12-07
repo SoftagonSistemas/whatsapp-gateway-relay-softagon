@@ -314,7 +314,8 @@
       "message_transcription_completed": "Transcription du message vocal terminée",
       "message_transcription_failed": "Échec de la transcription du message vocal",
       "group_updated": "Les informations ou les participants du groupe ont changé",
-      "chat_presence": "Le contact écrit, enregistre ou est en ligne"
+      "chat_presence": "Le contact écrit, enregistre ou est en ligne",
+      "chat_archived": "Discussion archivée ou désarchivée"
     }
   },
   "login": {

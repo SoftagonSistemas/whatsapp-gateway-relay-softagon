@@ -255,6 +255,17 @@ pub struct SaveContactInput {
     pub save_on_primary_addressbook: bool,
 }
 
+#[derive(Debug, Deserialize, Serialize, JsonSchema)]
+pub struct ArchiveChatInput {
+    /// Connected WhatsApp session ID.
+    pub session_id: String,
+    /// Target chat JID (e.g., 5511999990001@s.whatsapp.net or 120363...@g.us), @lid, or phone number with country code.
+    pub chat_jid: String,
+    /// Set to true to archive the chat, or false to unarchive it (default: true).
+    #[serde(default = "default_true")]
+    pub archived: bool,
+}
+
 fn default_true() -> bool {
     true
 }
@@ -776,6 +787,34 @@ impl RelayMcpServer {
                 "session_id": input.session_id,
                 "chat_jid": input.chat_jid,
                 "state": state,
+            }))
+        })
+        .await
+    }
+
+    /// Archive or unarchive a WhatsApp chat (individual contact or group) via App State Sync.
+    #[tool(
+        description = "Archive or unarchive a WhatsApp chat (individual contact or group) via App State Sync. Set archived=true to archive or archived=false to unarchive."
+    )]
+    async fn archive_chat(
+        &self,
+        Parameters(input): Parameters<ArchiveChatInput>,
+    ) -> Result<CallToolResult, McpError> {
+        let sid = input.session_id.clone();
+        let args = serde_json::json!({
+            "session_id": sid,
+            "chat_jid": input.chat_jid,
+            "archived": input.archived,
+        });
+        self.audit_and_wrap("archive_chat", Some(&sid), args, || async {
+            self.service
+                .archive_chat(&input.session_id, &input.chat_jid, input.archived)
+                .await
+                .map_err(|e| e.to_string())?;
+            Ok(serde_json::json!({
+                "session_id": input.session_id,
+                "chat_jid": input.chat_jid,
+                "archived": input.archived,
             }))
         })
         .await
@@ -1306,7 +1345,7 @@ impl ServerHandler for RelayMcpServer {
                 env!("CARGO_PKG_VERSION"),
             ))
             .with_instructions(
-                "Softagon Relay local WhatsApp MCP server. Manage sessions with list_sessions/create_session/get_session_status, pair without login via create_pairing_link (auto-renewing QR) or request_pair_code (8-digit code), inspect conversations with list_chats/search_messages/get_chat_messages/get_message_transcription, resolve contacts/groups with get_contact/check_whatsapp/get_profile_picture/list_groups/get_group_info, send read receipts and typing indicators with mark_read/send_chat_presence, and interact with send_text_message/send_media_message (with reply_to_message_id, as_voice_note, sticker, and idempotency_key), send_reaction, send_location, send_contact, edit_message, and revoke_message.",
+                "Softagon Relay local WhatsApp MCP server. Manage sessions with list_sessions/create_session/get_session_status, pair without login via create_pairing_link (auto-renewing QR) or request_pair_code (8-digit code), inspect conversations with list_chats/search_messages/get_chat_messages/get_message_transcription, resolve contacts/groups with get_contact/check_whatsapp/get_profile_picture/list_groups/get_group_info, send read receipts, typing indicators, and archive/unarchive chats with mark_read/send_chat_presence/archive_chat, and interact with send_text_message/send_media_message (with reply_to_message_id, as_voice_note, sticker, and idempotency_key), send_reaction, send_location, send_contact, edit_message, and revoke_message.",
             )
     }
 }

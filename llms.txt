@@ -1,10 +1,10 @@
 # Softagon Relay
 
-> Open-source, self-hosted WhatsApp Web HTTP API gateway, 10-language embedded Web Console, offline Whisper audio transcription, and native local MCP Server (29 tools) built in Rust — zero Chromium, Node.js, PostgreSQL, Redis, or FFmpeg.
+> Open-source, self-hosted WhatsApp Web HTTP API gateway, 10-language embedded Web Console, offline Whisper audio transcription, and native local MCP Server (30 tools) built in Rust — zero Chromium, Node.js, PostgreSQL, Redis, or FFmpeg.
 
 ## Distribution Decision Rule (100% Feature Parity)
 
-Softagon Relay ships the **exact same Rust binary** in two first-class formats — **nothing is removed in either mode** (Whisper `whisper.cpp` enabled by default, embedded 10-language Web Console, SQLite WAL, OpenAPI 3.2.1, HMAC-SHA256 webhooks, S3/R2/MinIO media, and all 29 MCP tools):
+Softagon Relay ships the **exact same Rust binary** in two first-class formats — **nothing is removed in either mode** (Whisper `whisper.cpp` enabled by default, embedded 10-language Web Console, SQLite WAL, OpenAPI 3.2.1, HMAC-SHA256 webhooks, S3/R2/MinIO media, and all 30 MCP tools):
 
 - **Use Native Linux Binary (`linux-x86_64` or `linux-arm64`)** when running inside **AI cloud computers / sandboxes** (Meta Use AI / Muse, Grok Bot, computer-use VMs where only `~/workspace` or `/workspace` persists, `iptables`/`nftables` is restricted, or Docker Hub is slow/blocked by egress proxies), on **Raspberry Pi**, or on **rootless Linux**.
   - Download from GitHub Releases: `https://api.github.com/repos/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases/latest`

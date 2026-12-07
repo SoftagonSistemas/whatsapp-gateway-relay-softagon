@@ -314,7 +314,8 @@
       "message_transcription_completed": "Transkripsi nota suara selesai",
       "message_transcription_failed": "Transkripsi nota suara gagal",
       "group_updated": "Maklumat atau ahli kumpulan berubah",
-      "chat_presence": "Kenalan sedang menaip, merakam atau dalam talian"
+      "chat_presence": "Kenalan sedang menaip, merakam atau dalam talian",
+      "chat_archived": "Sembang diarkibkan atau dinyaharkibkan"
     }
   },
   "login": {

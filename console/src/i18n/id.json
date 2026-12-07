@@ -314,7 +314,8 @@
       "message_transcription_completed": "Transkripsi pesan suara selesai",
       "message_transcription_failed": "Transkripsi pesan suara gagal",
       "group_updated": "Info atau anggota grup berubah",
-      "chat_presence": "Kontak sedang mengetik, merekam, atau online"
+      "chat_presence": "Kontak sedang mengetik, merekam, atau online",
+      "chat_archived": "Obrolan diarsipkan atau dikeluarkan dari arsip"
     }
   },
   "login": {

@@ -746,6 +746,25 @@ impl SessionManager {
         Ok(())
     }
 
+    pub async fn archive_chat(
+        &self,
+        session_id: &str,
+        chat_jid: &str,
+        archived: bool,
+    ) -> Result<(), SessionError> {
+        let trimmed = chat_jid.trim();
+        if trimmed.is_empty() {
+            return Err(SessionError::BadRequest(
+                "chat_jid must not be empty".to_string(),
+            ));
+        }
+        let _ = self.get_session(session_id).await?;
+        self.engine
+            .archive_chat(session_id, trimmed, archived)
+            .await?;
+        Ok(())
+    }
+
     pub async fn subscribe_presence(
         &self,
         session_id: &str,
@@ -1836,6 +1855,23 @@ impl SessionManager {
                 {
                     warn!(session_id = %session_id, jid = %jid, error = %err, "failed to upsert synced contact");
                 }
+            }
+            EngineEvent::ChatArchived {
+                session_id,
+                chat_jid,
+                archived,
+            } => {
+                let _ = self
+                    .events
+                    .publish(
+                        "chat.archived",
+                        &session_id,
+                        serde_json::json!({
+                            "chat_jid": chat_jid,
+                            "archived": archived,
+                        }),
+                    )
+                    .await;
             }
         }
     }

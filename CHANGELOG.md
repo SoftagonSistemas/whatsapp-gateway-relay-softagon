@@ -6,6 +6,16 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [0.4.14] — 2026-12-06
+
+### Added — Archive & Unarchive WhatsApp Chats (`App State Sync`)
+- **REST API (`POST /v1/sessions/{session_id}/chats/archive`):** archive (`archived: true`, default) or unarchive (`archived: false`) individual or group WhatsApp conversations via `whatsapp-rust 0.8.0` App State Sync (`regular_low`). Accepts JID (`@s.whatsapp.net`, `@g.us`), `@lid`, or phone number (also accepts alias `to`).
+- **MCP Tool (`archive_chat`):** brings the native MCP Server to **30 tools**, allowing AI agents to archive or unarchive chats directly with full SQLite audit logging.
+- **Webhook Event (`chat.archived`):** brings the gateway to **12 webhook event types**, dispatching real-time `chat.archived` events when a chat is archived or unarchived on any linked device (while skipping `from_full_sync` history replays to prevent webhook floods on initial pairing).
+- **Web Console & 10-Language Docs:** added `chat.archived` to Events & Webhooks (`/console/events`) with translations across all 10 locales, added `archive_chat` to the MCP Server Reference (`/console/mcp`), updated OpenAPI 3.2.1 (`/openapi.yaml` & `/openapi.json`), `llms.txt`, `docs/dockerhub.md`, and all 10 locale `README.md` guides.
+
+---
+
 ## [0.4.13] — 2026-12-04
 
 ### Added — Native Linux Binaries (`x86_64` & `arm64`) & Secret/Env File Loading

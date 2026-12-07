@@ -399,6 +399,17 @@ impl RelayService {
             .await
     }
 
+    pub async fn archive_chat(
+        &self,
+        session_id: &str,
+        chat_jid: &str,
+        archived: bool,
+    ) -> Result<(), SessionError> {
+        self.sessions
+            .archive_chat(session_id, chat_jid, archived)
+            .await
+    }
+
     pub async fn subscribe_presence(
         &self,
         session_id: &str,

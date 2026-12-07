@@ -200,6 +200,18 @@ const MCP_TOOLS: McpToolDef[] = [
     example: { session_id: 'sess_...', chat_jid: '5511999990001@s.whatsapp.net', state: 'composing' },
   },
   {
+    name: 'archive_chat',
+    group: 'messages',
+    safety: 'write',
+    summary: 'Archive or unarchive a WhatsApp chat (individual or group) via App State Sync.',
+    params: [
+      { name: 'session_id', required: true, type: 'string' },
+      { name: 'chat_jid', required: true, type: 'string' },
+      { name: 'archived', type: 'boolean (default true)' },
+    ],
+    example: { session_id: 'sess_...', chat_jid: '5511999990001@s.whatsapp.net', archived: true },
+  },
+  {
     name: 'send_location',
     group: 'messages',
     safety: 'write',

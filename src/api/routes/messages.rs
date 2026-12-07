@@ -54,6 +54,14 @@ pub struct SendChatPresenceRequest {
 }
 
 #[derive(Debug, Deserialize)]
+pub struct ArchiveChatRequest {
+    #[serde(alias = "to")]
+    pub chat_jid: String,
+    #[serde(default = "default_true")]
+    pub archived: bool,
+}
+
+#[derive(Debug, Deserialize)]
 pub struct SendLocationRequest {
     #[serde(alias = "chat_jid")]
     pub to: String,
@@ -308,6 +316,22 @@ pub async fn send_chat_presence(
         "session_id": session_id,
         "chat_jid": body.chat_jid,
         "state": body.state,
+    })))
+}
+
+pub async fn archive_chat(
+    State(state): State<AppState>,
+    Path(session_id): Path<String>,
+    Json(body): Json<ArchiveChatRequest>,
+) -> Result<Json<serde_json::Value>, ApiError> {
+    state
+        .sessions
+        .archive_chat(&session_id, &body.chat_jid, body.archived)
+        .await?;
+    Ok(Json(serde_json::json!({
+        "session_id": session_id,
+        "chat_jid": body.chat_jid,
+        "archived": body.archived,
     })))
 }
 

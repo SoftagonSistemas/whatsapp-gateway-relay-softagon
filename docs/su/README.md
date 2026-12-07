@@ -33,7 +33,7 @@ Anggo [compose.yaml](../../compose.yaml) tina répositori (`read_only: true`, `c
 ### Binér Natif (Tanpa Docker & Sandbox AI)
 Ngajalankeun di Linux tanpa Docker, Raspberry Pi, atawa **komputer cloud / sandbox AI** (sapertos **Meta Use AI / Muse** atawa **Grok Bot**, anu ngan ukur nyimpen `~/workspace` atawa `/workspace`)?
 
-Unggal [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) nyadiakeun binér natif anu diverifikasi pikeun **`linux-x86_64`** sareng **`linux-arm64`** (`.tar.gz` + `.sha256`) kalayan **100% fitur sami sareng Docker** — **Whisper aktip sacara baku** (dimuat upami diperyogikeun teras dileupaskeun nalika nganggur), Konsol Wéb 10 basa, SQLite WAL, sareng sakabéh 29 alat MCP.
+Unggal [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) nyadiakeun binér natif anu diverifikasi pikeun **`linux-x86_64`** sareng **`linux-arm64`** (`.tar.gz` + `.sha256`) kalayan **100% fitur sami sareng Docker** — **Whisper aktip sacara baku** (dimuat upami diperyogikeun teras dileupaskeun nalika nganggur), Konsol Wéb 10 basa, SQLite WAL, sareng sakabéh 30 alat MCP.
 
 - Simpen binér, `.env`, konci dina file `chmod 600` (`RELAY_API_KEY_FILE` ti `v0.4.13`), SQLite, sareng modél Whisper dina folder awét anjeun (`$HOME/workspace/softagon-relay` atawa `/workspace/softagon-relay`), iket kana `127.0.0.1`, jaga `MCP_ALLOW_DESTRUCTIVE=false`, sareng jalankeun ti diréktori mana waé nganggo `RELAY_ENV_FILE`.
 - Di lingkungan loopback tanpa port publik, sambungkeun WhatsApp nganggo **kode 8 karakter** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`) atawa `/pair/{token}/qr.png` (ngadukung WhatsApp pribadi sareng **WhatsApp Business / Coexistence**).
@@ -70,7 +70,7 @@ Atur sadaya akun WhatsApp anu nyambung ti hiji tempat:
 ![Layar Manajemén Sési Softagon Relay](../images/su/session.png)
 
 ### 2.5 Kajadian & Webhook (`/console/events`)
-Daftarkeun URL webhook pikeun nampi kajadian sacara real-time dina sadaya **11 jinis kajadian** (`session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`). Relay otomatis ngadamel secret HMAC-SHA256 sareng mariksa header autentikasi khusus ti awal.
+Daftarkeun URL webhook pikeun nampi kajadian sacara real-time dina sadaya **12 jinis kajadian** (`session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`, `chat.archived`). Relay otomatis ngadamel secret HMAC-SHA256 sareng mariksa header autentikasi khusus ti awal.
 
 ![Layar Kajadian sareng Webhook Softagon Relay](../images/su/events.png)
 
@@ -80,7 +80,7 @@ Dijieun langsung tina `/openapi.yaml` (ogé sayogi di **`/openapi.json`** pikeun
 ![Layar Référénsi API Interaktif Softagon Relay](../images/su/api.png)
 
 ### 2.7 Dokuméntasi Sérver MCP (`/console/mcp`)
-Pindah antara **API** sareng **MCP** langsung tina tombol di luhur (atawa pencét `g` tuluy `m`). Salin konfigurasi JSON siap paké pikeun **Streamable HTTP**, **stdio (Docker)**, sareng **stdio (Binér)** (kalayan pilihan némbongkeun konci ayeuna) sarta téangan sadaya **29 alat MCP asli** lengkep sareng lencana kaamanan, paraméter, sareng conto payload.
+Pindah antara **API** sareng **MCP** langsung tina tombol di luhur (atawa pencét `g` tuluy `m`). Salin konfigurasi JSON siap paké pikeun **Streamable HTTP**, **stdio (Docker)**, sareng **stdio (Binér)** (kalayan pilihan némbongkeun konci ayeuna) sarta téangan sadaya **30 alat MCP asli** lengkep sareng lencana kaamanan, paraméter, sareng conto payload.
 
 ![Layar Dokuméntasi Sérver MCP Softagon Relay](../images/su/mcp.png)
 
@@ -126,7 +126,7 @@ Authorization: Bearer <RELAY_API_KEY>
 
 ## 4. Webhook Ditandatanganan (HMAC-SHA256)
 
-Kajadian: `session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`.
+Kajadian: `session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`, `chat.archived`.
 
 Header dina unggal pangiriman (**at-least-once** kalayan exponential backoff + jitter):
 - `X-Relay-Event-Id`: ID kajadian UUIDv7 stabil pikeun déduplikasi
@@ -149,7 +149,7 @@ Softagon Relay dilengkepan ku **MCP Server (Model Context Protocol)** Rust nativ
 
 - **STDIO (mode lokal standar):** jalankeun `softagon-relay mcp` (atawa `softagon-relay mcp --stdio`). Sadaya log dialihkeun ka `stderr` supados `stdout` tetep bersih pikeun JSON-RPC.
 - **Streamable HTTP:** jalankeun `softagon-relay mcp --http` atawa aktifkeun `MCP_HTTP_ENABLED=true` babarengan jeung `softagon-relay serve` — bind ka `127.0.0.1:8091/mcp` sacara standar (dina Docker di tukangeun `-p 127.0.0.1:8091:8091`, setél `MCP_HTTP_HOST=0.0.0.0` + `MCP_ALLOW_CONTAINER_BIND=true`), sok mastikeun validasi `Host`/`Origin` loopback jeung `Authorization: Bearer <RELAY_API_KEY>`.
-- **Pakakas (Tools):** `list_sessions`, `create_session`, `create_pairing_link`, `request_pair_code`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `mark_read`, `send_text_message`, `send_media_message`, `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, sareng `logout_session` / `delete_session` (**nonaktif sacara standar** iwal `MCP_ALLOW_DESTRUCTIVE=true` + `confirm: true`).
+- **Pakakas (Tools):** `list_sessions`, `create_session`, `create_pairing_link`, `request_pair_code`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `archive_chat`, `mark_read`, `send_text_message`, `send_media_message`, `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, sareng `logout_session` / `delete_session` (**nonaktif sacara standar** iwal `MCP_ALLOW_DESTRUCTIVE=true` + `confirm: true`).
 - **Catatan audit:** unggal pamanggilan tool MCP disimpen dina `mcp_audit_log` di SQLite.
 
 ```json
@@ -180,7 +180,7 @@ Softagon Relay dilengkepan ku **MCP Server (Model Context Protocol)** Rust nativ
 - **Tautan Pairing Samentawis (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (atawa MCP `create_pairing_link`) muka **QR Code** tanpa login `RELAY_API_KEY`, nganyarankeun QR otomatis dugi ka 10 menit, kalayan `qr.png` sareng **kode 8 karakter** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhook Bearer & Header Khusus:** lebetkeun `bearer_token` atawa `auth_header_name`/`auth_header_value` dina `POST`/`PATCH /v1/webhooks`. Réspon `401`/`403` langsung ngeureunkeun nyobaan deui.
 - **Kontéks Obrolan Lengkep:** nyadiakeun `sender_name`, `sender_phone` (kaasup résolusi `@lid`), waleran tim tina HP (`from_me: true`, `source: "device_sync"`), waktos asli tanpa ngahirupkeun webhook dina `is_history_sync`, sarta `sticker`, `reaction`, `location`, sareng `contact`.
-- **Alat MCP, Endpoint REST & Pembaruan Mesin (`v0.4.0`–`v0.4.13`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, buku kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` kalayan sinkronisasi bersih saatos pairing), `check_whatsapp`, `get_profile_picture`, `list_groups` (kalayan daptar anggota lengkep), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, backup ganda `softagon-relay backup`, métrik Prometheus `GET /v1/metrics`, bewara `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, ngagabungkeun pesen ngaruntuy `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` dina kit Grok Bot), tautan `/pair/{token}` awét di SQLite saatos restart (hash SHA-256 + header kaamanan), vérsi katingali di `/v1/health` sareng UI, pesen éror dina 10 basa, kaca `/console/mcp` husus, mesin **`whatsapp-rust 0.8.0`** pikeun **WhatsApp Business / Coexistence**, binér natif anu diverifikasi SHA-256 pikeun **`linux-x86_64` & `linux-arm64`** (Whisper portabel `GGML_NATIVE=OFF` + Konsol di jerona), `RELAY_API_KEY_FILE` (`chmod 600` / Docker secrets), sareng `RELAY_ENV_FILE`.
+- **Alat MCP, Endpoint REST & Pembaruan Mesin (`v0.4.0`–`v0.4.14`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `archive_chat`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, buku kontak persisten (`list_contacts`, `save_contact`, `sync_contacts` kalayan sinkronisasi bersih saatos pairing), `check_whatsapp`, `get_profile_picture`, `list_groups` (kalayan daptar anggota lengkep), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, backup ganda `softagon-relay backup`, métrik Prometheus `GET /v1/metrics`, bewara `session.disconnected`, migrasi otomatis riwayat `@lid`, fallback SQLite `quoted.text`, ngagabungkeun pesen ngaruntuy `WEBHOOK_COALESCE_SECONDS` (default global `0`; `4s` dina kit Grok Bot), tautan `/pair/{token}` awét di SQLite saatos restart (hash SHA-256 + header kaamanan), vérsi katingali di `/v1/health` sareng UI, pesen éror dina 10 basa, kaca `/console/mcp` husus, mesin **`whatsapp-rust 0.8.0`** pikeun **WhatsApp Business / Coexistence**, binér natif anu diverifikasi SHA-256 pikeun **`linux-x86_64` & `linux-arm64`** (Whisper portabel `GGML_NATIVE=OFF` + Konsol di jerona), `RELAY_API_KEY_FILE` (`chmod 600` / Docker secrets), sareng `RELAY_ENV_FILE`.
 
 ---
 

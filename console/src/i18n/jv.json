@@ -314,7 +314,8 @@
       "message_transcription_completed": "Transkripsi pesen swara rampung",
       "message_transcription_failed": "Transkripsi pesen swara gagal",
       "group_updated": "Info utawa anggota grup owah",
-      "chat_presence": "Kontak lagi ngetik, ngrekam, utawa online"
+      "chat_presence": "Kontak lagi ngetik, ngrekam, utawa online",
+      "chat_archived": "Obrolan diarsipaké utawa dibatalaké arsipé"
     }
   },
   "login": {

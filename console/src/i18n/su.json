@@ -314,7 +314,8 @@
       "message_transcription_completed": "Transkripsi pesen sora réngsé",
       "message_transcription_failed": "Transkripsi pesen sora gagal",
       "group_updated": "Inpo atawa anggota grup robih",
-      "chat_presence": "Kontak keur ngetik, ngarékam, atawa online"
+      "chat_presence": "Kontak keur ngetik, ngarékam, atawa online",
+      "chat_archived": "Obrolan diarsipkeun atawa dikaluarkeun tina arsip"
     }
   },
   "login": {

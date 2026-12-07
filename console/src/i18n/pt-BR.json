@@ -314,7 +314,8 @@
       "message_transcription_completed": "Transcrição de áudio concluída",
       "message_transcription_failed": "Falha na transcrição de áudio",
       "group_updated": "Dados ou participantes do grupo mudaram",
-      "chat_presence": "Contato digitando, gravando ou online"
+      "chat_presence": "Contato digitando, gravando ou online",
+      "chat_archived": "Conversa arquivada ou desarquivada"
     }
   },
   "login": {

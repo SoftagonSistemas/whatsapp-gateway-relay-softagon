@@ -314,7 +314,8 @@
       "message_transcription_completed": "Transkripsi pesen suara kelar",
       "message_transcription_failed": "Transkripsi pesen suara gagal",
       "group_updated": "Info atawa anggota grup berubah",
-      "chat_presence": "Kontak lagi ngetik, ngerekam, atawa online"
+      "chat_presence": "Kontak lagi ngetik, ngerekam, atawa online",
+      "chat_archived": "Obrolan diarsipin atawa dikeluarin deri arsip"
     }
   },
   "login": {

@@ -190,6 +190,11 @@ pub enum EngineEvent {
         first_name: Option<String>,
         push_name: Option<String>,
     },
+    ChatArchived {
+        session_id: String,
+        chat_jid: String,
+        archived: bool,
+    },
 }
 
 #[derive(Debug, Clone)]
@@ -403,6 +408,15 @@ pub trait WhatsAppEngine: Send + Sync {
         _session_id: &str,
         _chat_jid: &str,
         _state: ChatPresenceState,
+    ) -> Result<(), EngineError> {
+        Ok(())
+    }
+
+    async fn archive_chat(
+        &self,
+        _session_id: &str,
+        _chat_jid: &str,
+        _archived: bool,
     ) -> Result<(), EngineError> {
         Ok(())
     }

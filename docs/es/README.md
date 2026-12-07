@@ -33,7 +33,7 @@ Usa el [compose.yaml](../../compose.yaml) del repositorio (`read_only: true`, `c
 ### Binario Nativo (Sin Docker y Sandboxes de IA)
 ¿Ejecutas en Linux sin Docker, Raspberry Pi o un **entorno/sandbox de IA** (como **Meta Use AI / Muse** o **Grok Bot**, donde solo persiste `~/workspace` o `/workspace`)?
 
-Cada [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) publica binarios nativos verificados para **`linux-x86_64`** y **`linux-arm64`** (`.tar.gz` + `.sha256`) con **100% de paridad con Docker** — **Whisper habilitado por defecto** (carga bajo demanda con descarga automática en inactividad), Consola Web en 10 idiomas, SQLite WAL y las 29 herramientas MCP.
+Cada [GitHub Release](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/releases) publica binarios nativos verificados para **`linux-x86_64`** y **`linux-arm64`** (`.tar.gz` + `.sha256`) con **100% de paridad con Docker** — **Whisper habilitado por defecto** (carga bajo demanda con descarga automática en inactividad), Consola Web en 10 idiomas, SQLite WAL y las 30 herramientas MCP.
 
 - Guarda el binario, `.env`, la clave en archivo `chmod 600` (`RELAY_API_KEY_FILE` en `v0.4.13+`), SQLite y los modelos de Whisper en tu carpeta persistente (`$HOME/workspace/softagon-relay` o `/workspace/softagon-relay`), enlaza a `127.0.0.1`, mantén `MCP_ALLOW_DESTRUCTIVE=false` e inicia desde cualquier directorio con `RELAY_ENV_FILE`.
 - En entornos solo-loopback sin puertos públicos, vincula mediante **código de 8 caracteres** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`) o `/pair/{token}/qr.png` (compatible con cuentas personales y **WhatsApp Business / Coexistence**).
@@ -70,7 +70,7 @@ Administra todas tus sesiones desde un solo lugar:
 ![Pantalla de Gestión de Sesión de Softagon Relay en Español](../images/es/session.png)
 
 ### 2.5 Eventos y Webhooks (`/console/events`)
-Registra URLs para recibir eventos en tiempo real en los **11 tipos de evento** (`session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`). Relay genera automáticamente el secreto HMAC-SHA256, valida las cabeceras personalizadas al crear y permite activar, pausar o eliminar suscripciones.
+Registra URLs para recibir eventos en tiempo real en los **12 tipos de evento** (`session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`, `chat.archived`). Relay genera automáticamente el secreto HMAC-SHA256, valida las cabeceras personalizadas al crear y permite activar, pausar o eliminar suscripciones.
 
 ![Pantalla de Eventos y Webhooks de Softagon Relay en Español](../images/es/events.png)
 
@@ -80,7 +80,7 @@ Generada en vivo desde `/openapi.yaml` (también disponible en **`/openapi.json`
 ![Referencia Interactiva de la API de Softagon Relay en Español](../images/es/api.png)
 
 ### 2.7 Documentación del Servidor MCP (`/console/mcp`)
-Alterna entre **API** y **MCP** directamente desde el selector superior (o pulsa `g` luego `m`). Copia configuraciones JSON listas para **Streamable HTTP**, **stdio (Docker)** y **stdio (Binario)** (con opción de mostrar la clave actual) y explora las **29 herramientas MCP nativas** con insignias de seguridad, parámetros y ejemplos de payload.
+Alterna entre **API** y **MCP** directamente desde el selector superior (o pulsa `g` luego `m`). Copia configuraciones JSON listas para **Streamable HTTP**, **stdio (Docker)** y **stdio (Binario)** (con opción de mostrar la clave actual) y explora las **30 herramientas MCP nativas** con insignias de seguridad, parámetros y ejemplos de payload.
 
 ![Documentación del Servidor MCP de Softagon Relay en Español](../images/es/mcp.png)
 
@@ -126,7 +126,7 @@ Authorization: Bearer <RELAY_API_KEY>
 
 ## 4. Webhooks Firmados (HMAC-SHA256)
 
-Eventos: `session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`.
+Eventos: `session.status`, `session.disconnected`, `message.received`, `message.sent`, `message.edited`, `message.revoked`, `message.ack`, `message.transcription.completed`, `message.transcription.failed`, `group.updated`, `chat.presence`, `chat.archived`.
 
 Cabeceras en cada entrega (**at-least-once** con backoff exponencial + jitter):
 - `X-Relay-Event-Id`: ID único UUIDv7 para deduplicación
@@ -149,7 +149,7 @@ Softagon Relay incluye un **MCP Server (Model Context Protocol)** nativo en Rust
 
 - **STDIO (modo local predeterminado):** ejecuta `softagon-relay mcp` (o `softagon-relay mcp --stdio`). Los logs se envían a `stderr` para mantener `stdout` limpio para JSON-RPC.
 - **Streamable HTTP:** ejecuta `softagon-relay mcp --http` o activa `MCP_HTTP_ENABLED=true` junto con `softagon-relay serve` — escucha en `127.0.0.1:8091/mcp` por defecto (en Docker detrás de `-p 127.0.0.1:8091:8091`, usa `MCP_HTTP_HOST=0.0.0.0` + `MCP_ALLOW_CONTAINER_BIND=true`), siempre con validación de `Host`/`Origin` (anti-DNS rebinding) y `Authorization: Bearer <RELAY_API_KEY>`.
-- **Herramientas:** `list_sessions`, `create_session`, `create_pairing_link`, `request_pair_code`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `mark_read`, `send_text_message`, `send_media_message`, `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message` y (deshabilitadas por defecto) `logout_session` / `delete_session` (`MCP_ALLOW_DESTRUCTIVE=true` y `confirm: true`).
+- **Herramientas:** `list_sessions`, `create_session`, `create_pairing_link`, `request_pair_code`, `get_session_status`, `list_chats`, `search_messages`, `get_chat_messages`, `get_message_transcription`, `get_contact`, `list_contacts`, `save_contact`, `sync_contacts`, `check_whatsapp`, `get_profile_picture`, `list_groups`, `get_group_info`, `subscribe_presence`, `send_chat_presence`, `archive_chat`, `mark_read`, `send_text_message`, `send_media_message`, `send_reaction`, `send_location`, `send_contact`, `edit_message`, `revoke_message` y (deshabilitadas por defecto) `logout_session` / `delete_session` (`MCP_ALLOW_DESTRUCTIVE=true` y `confirm: true`).
 - **Auditoría:** cada invocación MCP se registra en `mcp_audit_log` en SQLite.
 
 ```json
@@ -180,7 +180,7 @@ Softagon Relay incluye un **MCP Server (Model Context Protocol)** nativo en Rust
 - **Enlace temporal de vinculación (`/pair/{token}`):** `POST /v1/sessions/{id}/pair-link` (o MCP `create_pairing_link`) abre el **código QR** sin pedir `RELAY_API_KEY`, renueva automáticamente ciclos expirados hasta 10 minutos e incluye `qr.png` nativo y **código de 8 caracteres** (`POST /v1/sessions/{id}/pair-code` / MCP `request_pair_code`).
 - **Webhooks con Bearer o cabecera personalizada:** pasa `bearer_token` o `auth_header_name`/`auth_header_value` en `POST`/`PATCH /v1/webhooks` para conectar directo a rutinas sin proxy. Las respuestas `401`/`403` detienen los reintentos.
 - **Contexto completo de atención:** incluye `sender_name`, `sender_phone` (resuelto incluso para `@lid`), respuestas enviadas desde el móvil del equipo (`from_me: true`, `source: "device_sync"`), marca de tiempo real sin alertas por `is_history_sync`, además de `sticker`, `reaction`, `location` y `contact`.
-- **Herramientas MCP, endpoints REST y mejoras del motor (`v0.4.0`–`v0.4.13`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, directorio persistente de contactos (`list_contacts`, `save_contact`, `sync_contacts` con sincronización limpia post-vinculación), `check_whatsapp`, `get_profile_picture`, `list_groups` (con participantes completos), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, respaldo doble `softagon-relay backup`, métricas Prometheus `GET /v1/metrics`, alertas `session.disconnected`, migración automática de historial `@lid`, fallback SQLite para `quoted.text`, agrupación de ráfagas `WEBHOOK_COALESCE_SECONDS` (predeterminado global `0`; `4s` en el kit Grok Bot), enlaces `/pair/{token}` persistentes en SQLite tras reinicios (hash SHA-256 + cabeceras de seguridad), versión visible en `/v1/health` e interfaz, errores localizados en los 10 idiomas, referencia `/console/mcp` dedicada, **`whatsapp-rust 0.8.0`** con soporte completo para **WhatsApp Business / Coexistence**, binarios nativos verificados con SHA-256 para **`linux-x86_64` y `linux-arm64`** (Whisper portátil `GGML_NATIVE=OFF` + Consola integrados), `RELAY_API_KEY_FILE` (`chmod 600` / Docker secrets) y `RELAY_ENV_FILE`.
+- **Herramientas MCP, endpoints REST y mejoras del motor (`v0.4.0`–`v0.4.14`):** `reply_to_message_id`, `send_reaction`, `send_chat_presence`, `archive_chat`, `subscribe_presence`, `as_voice_note` (PTT), `sticker`, `send_location`, `send_contact`, `edit_message`, `revoke_message`, directorio persistente de contactos (`list_contacts`, `save_contact`, `sync_contacts` con sincronización limpia post-vinculación), `check_whatsapp`, `get_profile_picture`, `list_groups` (con participantes completos), `get_group_info`, `GET /v1/media/{media_id}`, `MEDIA_RETENTION_DAYS`, respaldo doble `softagon-relay backup`, métricas Prometheus `GET /v1/metrics`, alertas `session.disconnected`, migración automática de historial `@lid`, fallback SQLite para `quoted.text`, agrupación de ráfagas `WEBHOOK_COALESCE_SECONDS` (predeterminado global `0`; `4s` en el kit Grok Bot), enlaces `/pair/{token}` persistentes en SQLite tras reinicios (hash SHA-256 + cabeceras de seguridad), versión visible en `/v1/health` e interfaz, errores localizados en los 10 idiomas, referencia `/console/mcp` dedicada, **`whatsapp-rust 0.8.0`** con soporte completo para **WhatsApp Business / Coexistence**, binarios nativos verificados con SHA-256 para **`linux-x86_64` y `linux-arm64`** (Whisper portátil `GGML_NATIVE=OFF` + Consola integrados), `RELAY_API_KEY_FILE` (`chmod 600` / Docker secrets) y `RELAY_ENV_FILE`.
 
 ---
 

@@ -19,6 +19,7 @@ pub const ALL_EVENT_TYPES: &[&str] = &[
     "message.transcription.failed",
     "group.updated",
     "chat.presence",
+    "chat.archived",
 ];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

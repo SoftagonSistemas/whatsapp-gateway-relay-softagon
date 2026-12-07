@@ -21,6 +21,7 @@ const ALL_EVENTS = [
   'message.transcription.failed',
   'group.updated',
   'chat.presence',
+  'chat.archived',
 ] as const;
 
 function eventDesc(ev: string): string {

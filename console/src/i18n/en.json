@@ -314,7 +314,8 @@
       "message_transcription_completed": "Voice-note transcription finished",
       "message_transcription_failed": "Voice-note transcription failed",
       "group_updated": "Group details or participants changed",
-      "chat_presence": "Contact is typing, recording or online"
+      "chat_presence": "Contact is typing, recording or online",
+      "chat_archived": "Chat archived or unarchived"
     }
   },
   "login": {
