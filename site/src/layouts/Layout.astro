@@ -1,0 +1,62 @@
+---
+import '../styles/bento.css'
+import { RELAY_META } from '../data/relay'
+
+interface Props {
+  title?: string
+  description?: string
+}
+
+const {
+  title = 'Softagon Relay — WhatsApp Gateway for AI Agents & Apps',
+  description = 'Open-source, self-hosted WhatsApp Web gateway in a single Rust binary or ~55 MB Docker container. Embedded 10-language Web Console, offline Whisper transcription, 30 MCP tools, and copy-paste AI install prompt.',
+} = Astro.props
+
+const canonical = new URL(Astro.url.pathname, RELAY_META.siteUrl).toString()
+const ogImage = `${RELAY_META.siteUrl}/images/social-preview.png`
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/images/softagon-icon.png" />
+    <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown version" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <meta name="theme-color" content="#070c17" />
+
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('softagon-relay-theme')
+          const theme = saved === 'light' || saved === 'dark' ? saved : 'dark'
+          document.documentElement.setAttribute('data-theme', theme)
+        } catch {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+    <slot />
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script>
+      import '../scripts/bento'
+    </script>
+  </body>
+</html>

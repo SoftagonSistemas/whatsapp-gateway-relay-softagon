@@ -1,0 +1,664 @@
+---
+import { version as fellowVersion } from 'virtual:fellow'
+import Layout from '../layouts/Layout.astro'
+import {
+  CONSOLE_TABS,
+  FAQS,
+  INSTALL_PROMPTS,
+  LOCALES,
+  MCP_SNIPPETS,
+  MCP_TOOLS,
+  RELAY_META,
+} from '../data/relay'
+
+const dockerOneLiner =
+  'KEY="$(openssl rand -hex 32)" && echo "RELAY_API_KEY=$KEY" && docker run -d --name softagon-relay --restart unless-stopped -p 127.0.0.1:8080:8080 -v relay-data:/data -e RELAY_API_KEY="$KEY" softagon/relay:latest'
+
+const firstPrompt = INSTALL_PROMPTS[0]
+const firstConsoleTab = CONSOLE_TABS[0]
+const firstMcp = MCP_SNIPPETS.http
+---
+
+<Layout>
+  <!-- Sticky Glass Header -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="/" class="brand" aria-label="Softagon Relay home">
+        <img src="/images/softagon-lockup-dark.png" alt="Softagon" class="logo-dark" height="26" />
+        <img src="/images/softagon-lockup-light.png" alt="Softagon" class="logo-light" height="26" />
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-product">Relay</span>
+        <span class="version-pill">v{RELAY_META.version}</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#install-prompt">Prompts</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#mcp">MCP</a>
+        <a href="#grok-bot">Grok Bot</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button
+          id="theme-toggle"
+          class="btn btn-icon"
+          type="button"
+          aria-label="Toggle light and dark theme"
+          title="Toggle theme"
+        >
+          <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+
+        <a
+          href={RELAY_META.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn hide-xs"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+
+        <button class="btn btn-primary" type="button" data-copy-action="prompt">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <span class="btn-label">Copy Prompt</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="eyebrow">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Open Source · Apache-2.0<span class="hide-xs"> · Single Rust Binary</span> · v{RELAY_META.version}</span>
+      </div>
+
+      <h1 id="hero-title">
+        WhatsApp gateway.<br />
+        Built for <span class="grad-text">AI agents.</span>
+      </h1>
+
+      <p class="hero-sub">
+        Connect your apps, <strong>Grok Bot</strong>, <strong>Claude</strong>, <strong>Cursor</strong>, or <strong>n8n</strong> to WhatsApp in 60 seconds.
+        Zero Chromium, Node.js, PostgreSQL, Redis, or external transcription APIs.
+      </p>
+
+      <div class="hero-ctas">
+        <button class="btn btn-primary btn-lg" type="button" data-copy-action="prompt">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <span class="btn-label">Copy AI Install Prompt</span>
+        </button>
+
+        <a href="#install-prompt" class="btn btn-cyan btn-lg">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m7 7 5 5-5 5M13 17h5" />
+          </svg>
+          <span>Quick Start &amp; Prompts</span>
+        </a>
+
+        <a
+          href={RELAY_META.grokImportUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-lg"
+        >
+          <span>Add to Grok Bot ↗</span>
+        </a>
+      </div>
+
+      <div class="trust-strip" aria-label="Key highlights">
+        <span class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+          ~32 MiB RAM steady-state
+        </span>
+        <span class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /></svg>
+          ~55 MB single artifact
+        </span>
+        <span class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2 4-4" /></svg>
+          30 native MCP tools
+        </span>
+        <span class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z" /></svg>
+          10 embedded languages
+        </span>
+        <span class="trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+          100% Docker &amp; Native parity
+        </span>
+      </div>
+    </section>
+
+    <!-- Bento Grid -->
+    <div class="bento-grid">
+      <!-- ROW 1: AI Copy-Paste Prompt (7) + Console Preview & Docker One-Liner (5) -->
+      <section id="install-prompt" class="bento-card card-accent-cyan span-7" aria-labelledby="prompt-heading">
+        <div class="card-head">
+          <div>
+            <div class="card-eyebrow">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3m-3.6-6.4-2.1 2.1M7.7 16.3l-2.1 2.1m0-12.8 2.1 2.1m8.6 8.6 2.1 2.1" /></svg>
+              Zero-Friction AI Setup
+            </div>
+            <h2 id="prompt-heading" class="card-title card-title-lg">Paste once. Your AI installs everything.</h2>
+            <p class="card-desc">
+              No DevOps maze required. Pick a target and paste this hardened prompt into Claude Code, Cursor, Codex, Grok Bot, Muse, or Antigravity.
+            </p>
+          </div>
+          <span class="chip chip-cyan">Zero secrets leaked</span>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="AI installation target">
+          {INSTALL_PROMPTS.map((preset, index) => (
+            <button
+              type="button"
+              role="tab"
+              class="tab-btn"
+              aria-selected={index === 0 ? 'true' : 'false'}
+              data-tab-group="prompt"
+              data-tab-target={preset.id}
+              data-hint={preset.targetHint}
+            >
+              <span>{preset.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="code-shell">
+          <div class="code-toolbar">
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span id="active-prompt-label" class="code-label">prompt-{firstPrompt.id}.md</span>
+            <button class="btn btn-primary btn-sm" type="button" data-copy-action="prompt">
+              <span class="btn-label">Copy prompt</span>
+            </button>
+          </div>
+          <pre id="active-prompt-text" class="code-pre">{firstPrompt.prompt}</pre>
+        </div>
+
+        <div class="prompt-meta">
+          <span id="active-prompt-hint">{firstPrompt.targetHint}</span>
+          <a href="/index.md" style="color: var(--cyan); font-weight: 700; text-decoration: none;">Agent Markdown (/index.md) ↗</a>
+        </div>
+
+        {INSTALL_PROMPTS.map((preset) => (
+          <template id={`prompt-tpl-${preset.id}`}>{preset.prompt}</template>
+        ))}
+      </section>
+
+      <section class="bento-card span-5" aria-labelledby="console-heading">
+        <div class="card-head">
+          <div>
+            <div class="card-eyebrow">Embedded Console · /console</div>
+            <h2 id="console-heading" class="card-title">Raycast-style UI built in</h2>
+          </div>
+          <span class="chip">Vue 3 + rust-embed</span>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Web Console views">
+          {CONSOLE_TABS.map((tab, index) => (
+            <button
+              type="button"
+              role="tab"
+              class="tab-btn"
+              aria-selected={index === 0 ? 'true' : 'false'}
+              data-tab-group="console"
+              data-tab-target={tab.id}
+              data-src={tab.src}
+              data-alt={tab.alt}
+              data-caption={tab.caption}
+              style="font-size: 11.5px; padding: 5px 8px;"
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div class="preview-frame">
+          <div class="preview-img-wrap">
+            <img
+              id="console-preview-img"
+              src={firstConsoleTab.src}
+              alt={firstConsoleTab.alt}
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+          <div class="preview-caption">
+            <span id="console-preview-caption">{firstConsoleTab.caption}</span>
+            <span class="mono" style="color: #4fcbee;">127.0.0.1:8080</span>
+          </div>
+        </div>
+
+        <div class="code-inline-box">
+          <code title={dockerOneLiner}>docker run -d -p 127.0.0.1:8080:8080 -v relay-data:/data softagon/relay:latest</code>
+          <button
+            type="button"
+            class="btn btn-cyan btn-sm"
+            data-copy-action="docker"
+            data-copy-text={dockerOneLiner}
+          >
+            <span class="btn-label">Copy 1-liner</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ROW 2: Metrics Trio (4 + 4 + 4) -->
+      <section id="benchmarks" class="bento-card span-4" aria-labelledby="ram-heading">
+        <div>
+          <div class="card-eyebrow">Memory Efficiency</div>
+          <h2 id="ram-heading" class="card-title">Fraction of the RAM</h2>
+          <p class="card-desc">Measured continuously over an 8-hour live production soak test with a real WhatsApp session.</p>
+        </div>
+
+        <div>
+          <span class="big-num">31.7</span><span class="big-unit">MiB RAM</span>
+        </div>
+
+        <div class="bar-compare" aria-label="RAM comparison chart">
+          <div class="bar-row">
+            <div class="bar-row-head">
+              <span>Softagon Relay (Rust)</span>
+              <span class="mono" style="color: var(--cyan);">~32 MiB</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill relay"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-row-head">
+              <span>Chromium / Puppeteer / Node</span>
+              <span class="mono" style="color: var(--muted);">350–900+ MiB</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill chromium"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bento-card span-4" aria-labelledby="artifact-heading">
+        <div>
+          <div class="card-eyebrow green">Zero External Stack</div>
+          <h2 id="artifact-heading" class="card-title">One self-contained artifact</h2>
+          <p class="card-desc">Everything compiled into a single binary or Docker image — no Postgres, Redis, RabbitMQ, or FFmpeg.</p>
+        </div>
+
+        <div>
+          <span class="big-num">~55</span><span class="big-unit">MB image</span>
+        </div>
+
+        <div class="pill-wall">
+          <span class="chip chip-cyan">Tokio + Axum</span>
+          <span class="chip">SQLite WAL</span>
+          <span class="chip">whisper.cpp</span>
+          <span class="chip">symphonia Opus</span>
+          <span class="chip">rmcp (30 tools)</span>
+          <span class="chip">rust-embed UI</span>
+          <span class="chip">OpenAPI 3.2.1</span>
+          <span class="chip">rustls</span>
+        </div>
+      </section>
+
+      <section class="bento-card span-4" aria-labelledby="soak-heading">
+        <div>
+          <div class="card-eyebrow amber">8h Production Soak Test</div>
+          <h2 id="soak-heading" class="card-title">Verified under load</h2>
+          <p class="card-desc">16 automated 30-minute checkpoints · zero leaks, returned below initial 48 MiB baseline.</p>
+        </div>
+
+        <div class="mini-stat-grid">
+          <div class="mini-stat">
+            <strong>1,083</strong>
+            <span>Signed webhooks · 0 failures</span>
+          </div>
+          <div class="mini-stat">
+            <strong>100%</strong>
+            <span>@lid resolved (127/127)</span>
+          </div>
+          <div class="mini-stat">
+            <strong>4.5×</strong>
+            <span>Real-time Whisper CPU</span>
+          </div>
+          <div class="mini-stat">
+            <strong>0</strong>
+            <span>ERROR logs in 8 hours</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 3: Native MCP Server (6) + Grok Bot Featured (6) -->
+      <section id="mcp" class="bento-card span-6" aria-labelledby="mcp-heading">
+        <div class="card-head">
+          <div>
+            <div class="card-eyebrow">Native Local MCP Server · rmcp</div>
+            <h2 id="mcp-heading" class="card-title">30 WhatsApp tools for AI agents</h2>
+            <p class="card-desc">Claude Desktop, Cursor, Antigravity &amp; VS Code connect directly to RelayService — destructive tools stay blocked by default.</p>
+          </div>
+          <span class="chip chip-green">Audit logged</span>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="MCP transport configuration">
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            aria-selected="true"
+            data-tab-group="mcp"
+            data-tab-target="http"
+            data-filename="mcp-http.json"
+            data-note={MCP_SNIPPETS.http.note}
+          >{MCP_SNIPPETS.http.label}</button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            aria-selected="false"
+            data-tab-group="mcp"
+            data-tab-target="docker"
+            data-filename="mcp-stdio-docker.json"
+            data-note={MCP_SNIPPETS.docker.note}
+          >{MCP_SNIPPETS.docker.label}</button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            aria-selected="false"
+            data-tab-group="mcp"
+            data-tab-target="binary"
+            data-filename="mcp-stdio-binary.json"
+            data-note={MCP_SNIPPETS.binary.note}
+          >{MCP_SNIPPETS.binary.label}</button>
+        </div>
+
+        <div class="code-shell">
+          <div class="code-toolbar">
+            <span id="active-mcp-label" class="code-label">mcp-http.json</span>
+            <button type="button" class="btn btn-sm" data-copy-action="mcp">
+              <span class="btn-label">Copy JSON</span>
+            </button>
+          </div>
+          <pre id="active-mcp-code" class="code-pre compact">{firstMcp.code}</pre>
+        </div>
+
+        <p id="active-mcp-note" class="card-desc" style="margin-top: -6px;">{firstMcp.note}</p>
+
+        <div class="tool-cloud" aria-label="All 30 MCP tools">
+          {MCP_TOOLS.map((tool) => (
+            <span class={tool.destructive ? 'tool-pill guarded' : 'tool-pill'} title={tool.destructive ? 'Blocked unless MCP_ALLOW_DESTRUCTIVE=true and confirm: true' : tool.group}>
+              {tool.name}
+            </span>
+          ))}
+        </div>
+
+        <template id="mcp-tpl-http">{MCP_SNIPPETS.http.code}</template>
+        <template id="mcp-tpl-docker">{MCP_SNIPPETS.docker.code}</template>
+        <template id="mcp-tpl-binary">{MCP_SNIPPETS.binary.code}</template>
+      </section>
+
+      <section id="grok-bot" class="bento-card card-accent-orange span-6" aria-labelledby="grok-heading">
+        <div class="card-head">
+          <div>
+            <div class="card-eyebrow orange">Official Template</div>
+            <h2 id="grok-heading" class="card-title">Ready for Grok Bot in 1 click</h2>
+            <p class="card-desc">Featured on GrokBotTemplates — turn WhatsApp into a personal or business assistant inside Grok Bot’s persistent Linux computer.</p>
+          </div>
+          <span class="chip chip-orange">No Docker needed</span>
+        </div>
+
+        <div class="grok-preview">
+          <div class="grok-avatar">
+            <img src="/images/softagon-relay-logo-1x1.png" alt="Softagon Relay logo" />
+          </div>
+          <div>
+            <strong>Softagon Relay — WhatsApp Assistant</strong>
+            <span>Runs locally on /workspace · On-demand &amp; business hours</span>
+          </div>
+        </div>
+
+        <ul class="check-list">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            <span><strong>Zero-login QR pairing:</strong> opens <code class="mono">/pair/&#123;token&#125;</code> directly in Chrome — never exposes <code class="mono">RELAY_API_KEY</code>.</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            <span><strong>10-minute auto-renewing QR</strong> plus native 8-character phone code fallback.</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            <span><strong>4s burst coalescing</strong> groups rapid client messages to save hourly routine quotas.</span>
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            <span><strong>Direct bearer webhooks</strong> with <code class="mono">session.disconnected</code> alerts and <code class="mono">chat.archived</code> sync.</span>
+          </li>
+        </ul>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto;">
+          <a href={RELAY_META.grokImportUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            1-Click Grok Bot Import ↗
+          </a>
+          <a href={RELAY_META.grokDirectoryUrl} target="_blank" rel="noopener noreferrer" class="btn">
+            View Template Listing ↗
+          </a>
+          <a href={RELAY_META.grokGuideUrl} target="_blank" rel="noopener noreferrer" class="btn">
+            Guide
+          </a>
+        </div>
+      </section>
+
+      <!-- ROW 4: Whisper (4) + Dual Parity (4) + 10 Languages (4) -->
+      <section class="bento-card span-4" aria-labelledby="whisper-heading">
+        <div>
+          <div class="card-eyebrow">Offline Voice AI</div>
+          <h2 id="whisper-heading" class="card-title">Local Whisper built in</h2>
+          <p class="card-desc">Pure-Rust OGG/Opus decoding (<code class="mono">symphonia</code> + <code class="mono">rubato</code>) with zero FFmpeg. Audio never leaves your server.</p>
+        </div>
+
+        <div class="waveform" aria-hidden="true">
+          <div class="wave-bar" style="height: 40%; animation-delay: 0s;"></div>
+          <div class="wave-bar" style="height: 80%; animation-delay: 0.1s;"></div>
+          <div class="wave-bar" style="height: 55%; animation-delay: 0.2s;"></div>
+          <div class="wave-bar" style="height: 95%; animation-delay: 0.3s;"></div>
+          <div class="wave-bar" style="height: 62%; animation-delay: 0.4s;"></div>
+          <div class="wave-bar" style="height: 88%; animation-delay: 0.15s;"></div>
+          <div class="wave-bar" style="height: 48%; animation-delay: 0.35s;"></div>
+          <div class="wave-bar" style="height: 76%; animation-delay: 0.25s;"></div>
+          <div class="wave-bar" style="height: 58%; animation-delay: 0.45s;"></div>
+          <div class="wave-bar" style="height: 90%; animation-delay: 0.05s;"></div>
+          <div class="wave-bar" style="height: 42%; animation-delay: 0.3s;"></div>
+          <div class="wave-bar" style="height: 70%; animation-delay: 0.2s;"></div>
+        </div>
+
+        <p class="card-desc" style="margin-top: auto;">
+          Lazy-loads <strong style="color: var(--text-2);">286 MiB peak</strong> only while transcribing, then unloads after <code class="mono">180s</code> idle right back down to <strong style="color: var(--cyan);">~32 MiB</strong>.
+        </p>
+      </section>
+
+      <section class="bento-card span-4" aria-labelledby="parity-heading">
+        <div>
+          <div class="card-eyebrow green">Identical Binaries</div>
+          <h2 id="parity-heading" class="card-title">Docker or Native — zero compromises</h2>
+          <p class="card-desc">Same Rust binary, same Whisper engine, same 10-language Console, same 30 MCP tools.</p>
+        </div>
+
+        <div class="parity-grid">
+          <div class="parity-box">
+            <strong>Docker Image</strong>
+            <span><code class="mono">softagon/relay:latest</code><br />read_only · cap_drop ALL · UID 10001</span>
+          </div>
+          <div class="parity-box">
+            <strong>Native Linux</strong>
+            <span><code class="mono">x86_64</code> &amp; <code class="mono">arm64</code><br />SHA-256 verified · zero root</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto;">
+          <a href={RELAY_META.releasesUrl} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-cyan">GitHub Releases ↗</a>
+          <a href={RELAY_META.dockerHubUrl} target="_blank" rel="noopener noreferrer" class="btn btn-sm">Docker Hub ↗</a>
+        </div>
+      </section>
+
+      <section class="bento-card span-4" aria-labelledby="i18n-heading">
+        <div>
+          <div class="card-eyebrow">WebMCP-Ready · 10 Locales</div>
+          <h2 id="i18n-heading" class="card-title">Speaks your team’s language</h2>
+          <p class="card-desc">Localized Console, protocol errors, and visual guides shipped inside the binary.</p>
+        </div>
+
+        <div class="locale-grid">
+          {LOCALES.map((loc) => (
+            <div class="locale-pill">
+              <span>{loc.label}</span>
+              <code>{loc.code}</code>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ROW 5: Security (5) + Architecture Flow (7) -->
+      <section class="bento-card span-5" aria-labelledby="sec-heading">
+        <div>
+          <div class="card-eyebrow green">Security &amp; Webhooks</div>
+          <h2 id="sec-heading" class="card-title">Hardened by default</h2>
+          <p class="card-desc">Signed deliveries, secret isolation, and loopback-only binding straight out of the box.</p>
+        </div>
+
+        <div class="sec-grid">
+          <div class="sec-row"><strong>Webhook signatures</strong><code>HMAC-SHA256</code></div>
+          <div class="sec-row"><strong>Reliable outbox</strong><code>12 events · UUIDv7</code></div>
+          <div class="sec-row"><strong>Default bind</strong><code>127.0.0.1</code></div>
+          <div class="sec-row"><strong>Secret loading</strong><code>RELAY_API_KEY_FILE</code></div>
+          <div class="sec-row"><strong>Session isolation</strong><code>RELAY_ENV_FILE</code></div>
+          <div class="sec-row"><strong>Hot backups</strong><code>dual SQLite WAL</code></div>
+        </div>
+      </section>
+
+      <section id="architecture" class="bento-card span-7" aria-labelledby="arch-heading">
+        <div>
+          <div class="card-eyebrow">Simple Architecture</div>
+          <h2 id="arch-heading" class="card-title">One process between WhatsApp and everything you build</h2>
+          <p class="card-desc">Works with personal WhatsApp and WhatsApp Business / Coexistence via <code class="mono">whatsapp-rust</code>. Store media locally or on S3, Cloudflare R2, or MinIO.</p>
+        </div>
+
+        <div class="arch-flow" role="img" aria-label="Architecture flow from WhatsApp Web to Softagon Relay core to REST API, webhooks, MCP agents, and Web Console">
+          <div class="arch-node">
+            <strong>WhatsApp</strong>
+            <span>Personal &amp; Business<br />Coexistence · @lid</span>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">⇄</div>
+          <div class="arch-node center">
+            <strong>Softagon Relay</strong>
+            <span>Rust · Axum · SQLite WAL<br />Whisper · Outbox · rmcp</span>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">⇄</div>
+          <div class="arch-node">
+            <strong>Your Stack</strong>
+            <span>REST /v1 · Webhooks<br />MCP · Console · n8n</span>
+          </div>
+        </div>
+
+        <div class="pill-wall" style="margin-top: 2px;">
+          <span class="chip">AWS S3 / R2 / MinIO</span>
+          <span class="chip">OpenAPI 3.2.1 + Scalar</span>
+          <span class="chip">WebMCP declarative forms</span>
+          <span class="chip">Idempotency keys</span>
+          <span class="chip">Dual-DB hot backup</span>
+        </div>
+      </section>
+
+      <!-- ROW 6: FAQ (6) + Open Source & Agent Discovery (6) -->
+      <section id="faq" class="bento-card span-6" aria-labelledby="faq-heading">
+        <div>
+          <div class="card-eyebrow">FAQ</div>
+          <h2 id="faq-heading" class="card-title">Common questions</h2>
+        </div>
+
+        <div class="faq-list">
+          {FAQS.map((item, idx) => (
+            <details class="faq-item" open={idx === 0}>
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="bento-card span-6" aria-labelledby="docs-heading">
+        <div>
+          <div class="card-eyebrow">Docs &amp; Agent Discovery</div>
+          <h2 id="docs-heading" class="card-title">Explore the repo &amp; specs</h2>
+          <p class="card-desc">Every endpoint, binary, webhook event, and localization catalog is open-source under Apache-2.0.</p>
+        </div>
+
+        <div class="link-grid">
+          <a href={RELAY_META.readmeUrl} target="_blank" rel="noopener noreferrer" class="res-link">
+            <strong><span>README</span><span>↗</span></strong>
+            <span>Overview, quick start &amp; roadmap</span>
+          </a>
+          <a href={RELAY_META.nativeGuideUrl} target="_blank" rel="noopener noreferrer" class="res-link">
+            <strong><span>Native &amp; Sandboxes</span><span>↗</span></strong>
+            <span>SHA-256 Linux setup without Docker</span>
+          </a>
+          <a href={RELAY_META.openapiUrl} target="_blank" rel="noopener noreferrer" class="res-link">
+            <strong><span>OpenAPI 3.2.1</span><span>↗</span></strong>
+            <span>Full /v1 REST schema YAML</span>
+          </a>
+          <a href={RELAY_META.grokGuideUrl} target="_blank" rel="noopener noreferrer" class="res-link">
+            <strong><span>Grok Bot Guide</span><span>↗</span></strong>
+            <span>Watchdog routine &amp; 24/7 mode</span>
+          </a>
+          <a href="/llms.txt" class="res-link">
+            <strong><span>/llms.txt</span><span>→</span></strong>
+            <span>Concise index for AI agents</span>
+          </a>
+          <a href="/index.md" class="res-link">
+            <strong><span>/index.md</span><span>→</span></strong>
+            <span>Clean Markdown version of this page</span>
+          </a>
+        </div>
+
+        <div class="fellow-banner">
+          <span>
+            Built with <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a> &amp;
+            <a href={RELAY_META.fellowUrl} target="_blank" rel="noopener noreferrer">Fellow Framework</a>
+            <span class="mono" style="opacity: 0.8;">({fellowVersion})</span>
+          </span>
+          <a href="/sitemap.xml">sitemap.xml →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong style="color: var(--text);">Softagon Relay v{RELAY_META.version}</strong> · Apache-2.0 ·
+        Maintained by <a href={RELAY_META.softagonUrl} target="_blank" rel="noopener noreferrer">Softagon Sistemas</a>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 14px;">
+        <a href={RELAY_META.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href={RELAY_META.changelogUrl} target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href={RELAY_META.securityUrl} target="_blank" rel="noopener noreferrer">Security</a>
+        <a href="/llms.txt">llms.txt</a>
+      </div>
+      <div style="width: 100%; font-size: 11.5px; opacity: 0.82;">
+        Independent, unofficial open-source project built on <a href="https://github.com/oxidezap/whatsapp-rust" target="_blank" rel="noopener noreferrer">whatsapp-rust</a>. Not affiliated with, authorized by, or endorsed by Meta or WhatsApp.
+      </div>
+    </div>
+  </footer>
+</Layout>
