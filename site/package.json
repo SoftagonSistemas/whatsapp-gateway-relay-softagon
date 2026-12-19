@@ -9,7 +9,8 @@
     "dev": "bunx --bun astro dev",
     "build": "bunx --bun astro build",
     "preview": "bunx --bun astro preview",
-    "check": "bunx --bun astro sync && bunx --bun tsc --noEmit --pretty false"
+    "check": "bunx --bun astro sync && bunx --bun tsc --noEmit --pretty false",
+    "deploy": "bun run build && cf deploy ./dist"
   },
   "dependencies": {
     "@fellowframework/astro": "1.0.0-alpha.56",
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@types/bun": "^1.3.10",
+    "cf": "^1.2.0",
     "typescript": "^5.8.3"
   },
   "engines": {
