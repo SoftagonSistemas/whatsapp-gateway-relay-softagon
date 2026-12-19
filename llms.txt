@@ -31,6 +31,7 @@ Softagon Relay ships the **exact same Rust binary** in two first-class formats �
 
 ## Canonical Documentation & Endpoints
 
+- [Official Website & Copy-Paste AI Install Prompt](https://relay.softagon.app): Bento Grid landing page, benchmarks, MCP catalog & AI prompts ([`llms.txt`](https://relay.softagon.app/llms.txt) · [`llms-full.txt`](https://relay.softagon.app/llms-full.txt) · [`index.md`](https://relay.softagon.app/index.md))
 - [README](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/README.md): Overview, Docker & Native Binary Quick Start, benchmarks, MCP tools
 - [Native Binary & AI Sandboxes Guide](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/native-and-sandboxes.md): Full SHA-256 setup, `RELAY_API_KEY_FILE`, `RELAY_ENV_FILE`, Whisper cache, loopback pairing
 - [Grok Bot Guide](https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/grok-bot.md): Turnkey Grok Bot setup, watchdog routine & 1-click template
