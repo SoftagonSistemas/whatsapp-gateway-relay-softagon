@@ -6,6 +6,9 @@
 - License: Apache-2.0
 - Site: {{siteUrl}}
 - Agent Install Skill (`SKILL.md`): {{siteUrl}}/skill.md
+- Agent Skills Index (RFC v0.2.0): {{siteUrl}}/.well-known/agent-skills/index.json
+- MCP Server Card (SEP-2127): {{siteUrl}}/.well-known/mcp/server-card.json
+- Markdown Negotiation: send `Accept: text/markdown` to `{{siteUrl}}/`
 - Full Reference (single file for AI agents): {{siteUrl}}/llms-full.txt
 - Repository (GitHub): {{repoUrl}}
 - Releases (linux-x86_64 & linux-arm64 + SHA-256): {{releasesUrl}}

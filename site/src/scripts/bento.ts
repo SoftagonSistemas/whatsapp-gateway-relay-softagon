@@ -183,3 +183,55 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy-action]').forEach((btn)
     }
   })
 })
+
+// WebMCP (experimental browser agent tools): register read-only discovery helpers
+interface WebMcpTool {
+  name: string
+  description: string
+  inputSchema: Record<string, unknown>
+  execute: (input?: Record<string, unknown>) => Promise<unknown> | unknown
+}
+
+const modelContext = (
+  navigator as unknown as { modelContext?: { registerTool?: (tool: WebMcpTool) => void } }
+).modelContext
+
+if (modelContext?.registerTool) {
+  modelContext.registerTool({
+    name: 'get_install_prompt',
+    description:
+      'Return the safe, ready-to-paste Softagon Relay setup prompt for ChatGPT, Claude, Cursor/Codex, or Grok Bot.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        assistant: {
+          type: 'string',
+          enum: ['chatgpt', 'claude', 'cursor', 'grok'],
+          description: 'Target AI assistant preset.',
+        },
+      },
+    },
+    execute: (input) => {
+      const id = String(input?.assistant ?? 'chatgpt')
+      return {
+        assistant: id,
+        skillUrl: 'https://relay.softagon.app/skill.md',
+        prompt: getPromptText(id) || getPromptText('chatgpt'),
+      }
+    },
+  })
+
+  modelContext.registerTool({
+    name: 'get_agent_discovery_urls',
+    description: 'List machine-readable discovery endpoints for Softagon Relay.',
+    inputSchema: { type: 'object', properties: {} },
+    execute: () => ({
+      skill: 'https://relay.softagon.app/skill.md',
+      agentSkillsIndex: 'https://relay.softagon.app/.well-known/agent-skills/index.json',
+      mcpServerCard: 'https://relay.softagon.app/.well-known/mcp/server-card.json',
+      llmsTxt: 'https://relay.softagon.app/llms.txt',
+      llmsFullTxt: 'https://relay.softagon.app/llms-full.txt',
+      markdownPage: 'https://relay.softagon.app/index.md',
+    }),
+  })
+}

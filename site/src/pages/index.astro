@@ -9,7 +9,9 @@ import {
   LOCALES,
   MCP_SNIPPETS,
   MCP_TOOLS,
+  PAIN_POINTS,
   RELAY_META,
+  USE_CASES,
 } from '../data/relay'
 
 const dockerOneLiner =
@@ -365,6 +367,37 @@ const firstMcp = MCP_SNIPPETS.http
           >
             <span class="btn-label">Copy 1-liner</span>
           </button>
+        </div>
+      </section>
+
+      <!-- ROW 1.5: Real Pain Points (Before vs After) + Concrete Use Cases (12) -->
+      <section class="bento-card span-12" aria-labelledby="pain-heading">
+        <div class="card-head">
+          <div>
+            <div class="card-eyebrow orange">Why people switch</div>
+            <h2 id="pain-heading" class="card-title">Real problems it fixes — without the usual headaches</h2>
+            <p class="card-desc">Built for founders and builders who want AI inside WhatsApp without paying per-message markups, leaking API keys, or babysitting crashed servers.</p>
+          </div>
+          <span class="chip chip-green">Human-in-the-loop</span>
+        </div>
+
+        <div class="pain-grid">
+          {PAIN_POINTS.map((item) => (
+            <article class="pain-card">
+              <span class="pain-tag">{item.tag}</span>
+              <p class="pain-line"><strong>Before:</strong>{item.before}</p>
+              <p class="pain-line after"><strong>With Relay:</strong>{item.after}</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="usecase-grid" aria-label="Common use cases">
+          {USE_CASES.map((uc) => (
+            <div class="usecase-item">
+              <strong>{uc.title}</strong>
+              <span>{uc.desc}</span>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -799,6 +832,14 @@ const firstMcp = MCP_SNIPPETS.http
           <a href="/skill.md" class="res-link">
             <strong><span>/skill.md</span><span>→</span></strong>
             <span>Agent-first install &amp; pair skill</span>
+          </a>
+          <a href="/.well-known/agent-skills/index.json" class="res-link">
+            <strong><span>agent-skills/index.json</span><span>→</span></strong>
+            <span>RFC v0.2.0 skill manifest + SHA-256</span>
+          </a>
+          <a href="/.well-known/mcp/server-card.json" class="res-link">
+            <strong><span>mcp/server-card.json</span><span>→</span></strong>
+            <span>SEP-2127 local MCP server card</span>
           </a>
         </div>
 

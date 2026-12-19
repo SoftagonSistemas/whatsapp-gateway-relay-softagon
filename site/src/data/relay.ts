@@ -259,6 +259,48 @@ export const WEBHOOK_EVENTS = [
   'chat.archived',
 ] as const
 
+export const PAIN_POINTS = [
+  {
+    tag: 'Voice notes',
+    before: 'A client sends a 3-minute voice note. Your AI can’t hear it, so you listen, type it out, paste into ChatGPT, and paste back.',
+    after: 'Softagon Relay transcribes voice notes privately on your computer and hands your AI the full thread — ready for you to approve.',
+  },
+  {
+    tag: 'Pricing & bloat',
+    before: 'Official API replies now charge per message past 1,000/mo, while old self-hosted stacks eat 1 GB of RAM with Chromium, Postgres & Redis.',
+    after: 'Self-host in one ~55 MB app (~32 MiB RAM) with zero external databases, zero extra Whisper API bills, and no per-message markup.',
+  },
+  {
+    tag: 'Security & QR friction',
+    before: 'QR codes expire before you grab your phone, and brittle setups ask you to paste secret API keys straight into chat history.',
+    after: 'Zero-login QR link auto-renews for 10 minutes. Secret keys stay locked in a chmod 600 file — never printed in chat.',
+  },
+  {
+    tag: 'Safety & control',
+    before: 'Nobody wants a rogue bot spamming customers, losing their number, or deleting a live WhatsApp session by accident.',
+    after: 'Human-in-the-loop by default: your AI asks before sending, and destructive actions (logout/delete) are hard-blocked.',
+  },
+] as const
+
+export const USE_CASES = [
+  {
+    title: 'Morning chat briefing',
+    desc: 'Read and summarize unread client messages every morning before you open WhatsApp.',
+  },
+  {
+    title: 'Voice-note to bullet points',
+    desc: 'Turn long audio messages into clean summaries and action items — audio never leaves your machine.',
+  },
+  {
+    title: 'Human-approved replies',
+    desc: 'Draft helpful answers to routine FAQs during business hours and send only after you confirm.',
+  },
+  {
+    title: 'Zero-friction automations',
+    desc: 'Connect Claude Desktop, Cursor, Grok Bot, or n8n to real WhatsApp chats without building glue code.',
+  },
+] as const
+
 export const COMPARISON_ROWS = [
   {
     metric: 'Steady-state RAM (1 session)',
@@ -361,6 +403,10 @@ export const LOCALES = [
 ] as const
 
 export const FAQS = [
+  {
+    q: 'Will this get my WhatsApp number banned?',
+    a: 'Be realistic about unofficial clients: Softagon Relay uses whatsapp-rust and is not affiliated with Meta. It is built for personal assistants, internal workflows, and human-paced replies where you approve outbound messages — never for cold bulk blasts or automated spam.',
+  },
   {
     q: 'Do I need to be a developer to set this up?',
     a: 'No. Click "Copy setup prompt", paste it into ChatGPT, Claude, Cursor, or Grok Bot, and follow the steps. Your AI installs everything privately on your computer using SKILL.md, keeps secrets out of chat, and hands you a QR code to scan with your phone.',

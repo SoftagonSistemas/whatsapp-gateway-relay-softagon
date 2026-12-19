@@ -1245,6 +1245,91 @@ html[data-theme='light'] .split-cta .split-toggle {
   color: var(--muted);
 }
 
+/* Before / After pain-point grid */
+.pain-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pain-card {
+  padding: 15px 16px;
+  border-radius: 15px;
+  background: var(--sunken);
+  border: 1px solid var(--border);
+  display: grid;
+  gap: 9px;
+}
+
+.pain-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.pain-line {
+  font-size: 12.75px;
+  line-height: 1.5;
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--muted);
+}
+
+.pain-line.after {
+  border-left-color: var(--green);
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.pain-line strong {
+  color: var(--text);
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.usecase-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.usecase-item {
+  padding: 14px;
+  border-radius: 13px;
+  background: var(--sunken);
+  border: 1px solid var(--border);
+}
+
+.usecase-item strong {
+  display: block;
+  font-size: 13px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.usecase-item span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.48;
+}
+
+@media (max-width: 960px) {
+  .usecase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .pain-grid,
+  .usecase-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Comparison table (SEO/AEO/GEO) */
 .compare-wrap {
   width: 100%;
