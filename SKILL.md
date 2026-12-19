@@ -141,7 +141,14 @@ Confirm HTTP `200` with `status: "ok"`. If it fails, check `docker logs softagon
 Read the key silently into a shell variable without printing it:
 
 ```bash
-API_KEY="$(cat "${RELAY_HOME:-$HOME/softagon-relay}/.api_key")"
+KEY_FILE=""
+for candidate in \
+  "${RELAY_HOME:-}/.api_key" \
+  "$HOME/workspace/softagon-relay/.api_key" \
+  "$HOME/softagon-relay/.api_key"; do
+  if [ -n "$candidate" ] && [ -f "$candidate" ]; then KEY_FILE="$candidate"; break; fi
+done
+API_KEY="$(cat "$KEY_FILE")"
 SESS_ID="$(curl -fsS -X POST http://127.0.0.1:8080/v1/sessions \
   -H "Authorization: Bearer ${API_KEY}" \
   -H "Content-Type: application/json" \
