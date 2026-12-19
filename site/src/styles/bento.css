@@ -338,6 +338,8 @@ html[data-theme='light'] .logo-dark {
 
 /* Hero */
 .hero {
+  position: relative;
+  z-index: 30;
   padding: 64px 0 42px;
   text-align: center;
 }
@@ -1045,6 +1047,202 @@ html[data-theme='light'] .grad-text {
   font-family: 'JetBrains Mono', monospace;
   font-size: 10.5px;
   color: var(--cyan);
+}
+
+/* Split copy dropdown button */
+.split-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  z-index: 25;
+}
+
+.split-cta .split-main {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  padding-right: 16px;
+}
+
+.split-cta .split-toggle {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left: 1px solid rgba(7, 12, 23, 0.22);
+  padding: 0 12px;
+  min-width: 40px;
+}
+
+html[data-theme='light'] .split-cta .split-toggle {
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.split-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 292px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--card-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.78);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  z-index: 60;
+}
+
+.split-menu.open {
+  display: flex;
+}
+
+.split-menu.align-right {
+  left: auto;
+  right: 0;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: 600 13px/1.2 'Montserrat', sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--cyan-soft);
+  color: var(--text);
+  outline: none;
+}
+
+.menu-item span.meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+
+/* Founder-first 3-step cards */
+.steps-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: var(--sunken);
+  border: 1px solid var(--border);
+}
+
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--cyan-soft);
+  border: 1px solid var(--cyan-border);
+  color: var(--cyan);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.step-row strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.step-row > div span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.prompt-disclosure {
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--sunken);
+  overflow: hidden;
+}
+
+.prompt-disclosure summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.prompt-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.prompt-disclosure summary::after {
+  content: 'Show ▾';
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cyan);
+}
+
+.prompt-disclosure[open] summary::after {
+  content: 'Hide ▴';
+}
+
+.section-divider {
+  grid-column: span 12;
+  padding: 26px 4px 6px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.section-divider h2 {
+  margin: 4px 0 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.section-divider p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
 }
 
 /* Comparison table (SEO/AEO/GEO) */

@@ -5,6 +5,7 @@ export const GET: APIRoute = () => {
   const lastmod = '2026-12-19'
   const urls = [
     { loc: `${RELAY_META.siteUrl}/`, changefreq: 'weekly', priority: '1.0' },
+    { loc: `${RELAY_META.siteUrl}/skill.md`, changefreq: 'weekly', priority: '0.9' },
     { loc: `${RELAY_META.siteUrl}/index.md`, changefreq: 'weekly', priority: '0.8' },
     { loc: `${RELAY_META.siteUrl}/llms.txt`, changefreq: 'weekly', priority: '0.8' },
     { loc: `${RELAY_META.siteUrl}/llms-full.txt`, changefreq: 'weekly', priority: '0.7' },

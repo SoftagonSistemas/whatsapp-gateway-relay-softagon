@@ -17,6 +17,7 @@ export const GET: APIRoute = () => {
     '',
     '## Canonical Links',
     `- Website: ${RELAY_META.siteUrl}`,
+    `- Agent Install Skill (SKILL.md): ${RELAY_META.skillUrl} (GitHub: ${RELAY_META.skillRepoUrl})`,
     `- GitHub Repository: ${RELAY_META.repoUrl}`,
     `- Docker Hub: ${RELAY_META.dockerHubUrl} (\`${RELAY_META.dockerImage}\`)`,
     `- Native Releases (linux-x86_64 & linux-arm64 + SHA-256): ${RELAY_META.releasesUrl}`,

@@ -21,6 +21,9 @@ export const RELAY_META = {
     'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/SECURITY.md',
   contributingUrl:
     'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/CONTRIBUTING.md',
+  skillUrl: 'https://relay.softagon.app/skill.md',
+  skillRepoUrl:
+    'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/SKILL.md',
   issuesUrl:
     'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/issues',
   composeUrl:
@@ -35,92 +38,77 @@ export const RELAY_META = {
 } as const
 
 export interface InstallPromptPreset {
-  id: 'docker' | 'native' | 'grok' | 'mcp'
+  id: 'chatgpt' | 'claude' | 'cursor' | 'grok'
   label: string
+  shortLabel: string
   badge: string
   targetHint: string
   prompt: string
 }
 
+export const DEFAULT_PROMPT_ID = 'chatgpt' as const
+
 export const INSTALL_PROMPTS: InstallPromptPreset[] = [
   {
-    id: 'docker',
-    label: 'Docker / VPS',
-    badge: 'Recommended',
-    targetHint: 'Best for VPS, home servers & Docker Desktop',
-    prompt: `Install and configure Softagon Relay (https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon) on this machine using Docker with hardened safe defaults:
+    id: 'chatgpt',
+    label: 'Copy for ChatGPT',
+    shortLabel: 'ChatGPT',
+    badge: 'Guided',
+    targetHint: 'Plain-English step-by-step setup (great for founders & first-time users)',
+    prompt: `I want to connect my AI assistant to WhatsApp privately on my own computer using Softagon Relay (free & open source).
 
-1. Check if Docker is installed and verify port 127.0.0.1:8080 (and 8091 if enabling MCP HTTP) is free.
-2. Create an isolated directory ~/softagon-relay and generate a random 256-bit API key into ~/softagon-relay/.api_key with chmod 600. Never print, echo, or log the key value in chat.
-3. Run the official image softagon/relay:latest bound strictly to loopback:
-   - Volume: relay-data:/data
-   - Port: 127.0.0.1:8080:8080 (do NOT expose publicly without a TLS reverse proxy)
-   - Restart policy: --restart unless-stopped
-   - Optional MCP Streamable HTTP: -p 127.0.0.1:8091:8091 -e MCP_HTTP_ENABLED=true -e MCP_HTTP_HOST=0.0.0.0 -e MCP_ALLOW_CONTAINER_BIND=true -e MCP_ALLOW_DESTRUCTIVE=false
-   - Whisper offline voice transcription: TRANSCRIPTION_ENABLED=true (default base model, lazy-loaded, unloads after 180s idle)
-4. Wait for GET http://127.0.0.1:8080/v1/health to return HTTP 200.
-5. Create a session via POST /v1/sessions (using the key read from ~/softagon-relay/.api_key, never echoed) and generate a zero-login pairing link via POST /v1/sessions/{id}/pair-link (or an 8-character phone code via POST /v1/sessions/{id}/pair-code if I ask).
-6. Show me only the localhost console URL (http://127.0.0.1:8080/console), the pairing URL, health status, and where the key file is stored (chmod 600).`,
+Follow the official setup instructions here: https://relay.softagon.app/skill.md
+
+Please guide me one short step at a time in plain, non-technical English:
+1. Ask whether I have Docker or prefer the direct Linux install (no Docker).
+2. Install Softagon Relay safely on my own computer (keep it local-only on 127.0.0.1 and save the secret key in a protected file — never print it in chat).
+3. Check that it is running properly (http://127.0.0.1:8080/v1/health).
+4. Generate a private QR code link so I can scan it with my phone (WhatsApp -> Linked devices) — no passwords or keys to type.
+5. Confirm when it is connected, and always ask me before sending any message to someone else.`,
   },
   {
-    id: 'native',
-    label: 'Native / Sandbox',
-    badge: 'No Docker',
-    targetHint: 'Best for AI cloud computers (Muse, Grok Bot), Raspberry Pi & rootless Linux',
-    prompt: `Install Softagon Relay as a native Linux binary (no Docker required) with 100% feature parity (Whisper enabled, 10-language Web Console, SQLite WAL, 30 MCP tools):
+    id: 'claude',
+    label: 'Copy for Claude',
+    shortLabel: 'Claude',
+    badge: 'Recommended',
+    targetHint: 'Works with Claude Desktop, Claude Code & Cowork',
+    prompt: `Read https://relay.softagon.app/skill.md and install Softagon Relay so you can read, transcribe voice notes, and reply on WhatsApp privately on my computer.
 
-Reference guide: https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/native-and-sandboxes.md
+Rules:
+- First check GET http://127.0.0.1:8080/v1/health — if it is already running, reuse it and do not start a second copy.
+- Choose Docker (softagon/relay:latest) or the SHA-256 verified native Linux binary based on my system.
+- Keep everything bound to 127.0.0.1, store the random API key in a chmod 600 file via RELAY_API_KEY_FILE, use an explicit RELAY_ENV_FILE, and keep MCP_ALLOW_DESTRUCTIVE=false. Never print secrets or phone numbers in chat.
+- After verifying /v1/health returns 200, create a session and give me the zero-login QR pairing link (/pair/{token}) or ask for my number to generate an 8-character code.
+- If I want you connected directly, wire up the local MCP server at http://127.0.0.1:8091/mcp and test with list_sessions.`,
+  },
+  {
+    id: 'cursor',
+    label: 'Copy for Cursor / Codex',
+    shortLabel: 'Cursor / Codex',
+    badge: 'Dev Agent',
+    targetHint: 'Fast autonomous install for Cursor, Codex, VS Code & Antigravity',
+    prompt: `Install and verify Softagon Relay locally by following https://relay.softagon.app/skill.md (full spec: https://relay.softagon.app/llms-full.txt).
 
-1. Choose a persistent workspace directory (e.g. RELAY_HOME="$HOME/workspace/softagon-relay"). Never place a test copy inside a subfolder of a live Relay directory.
-2. Detect architecture (x86_64 or arm64), fetch the latest GitHub Release tag from SoftagonSistemas/whatsapp-gateway-relay-softagon, download both softagon-relay-<tag>-linux-<arch>.tar.gz and its .sha256 file, and verify integrity with sha256sum -c before extracting into "$RELAY_HOME/bin/softagon-relay".
-3. Create "$RELAY_HOME/.api_key" (umask 077, openssl rand -hex 32, chmod 600). Never print or echo the key.
-4. Write "$RELAY_HOME/.env" (chmod 600) with:
-   - APP_HOST=127.0.0.1, APP_PORT=8080
-   - RELAY_API_KEY_FILE=$RELAY_HOME/.api_key
-   - DATA_DIR=$RELAY_HOME/data, RELAY_DATABASE_PATH=$RELAY_HOME/data/relay.db, WHATSAPP_DATABASE_PATH=$RELAY_HOME/data/whatsapp-sessions.db
-   - TRANSCRIPTION_ENABLED=true, TRANSCRIPTION_MODEL=base, TRANSCRIPTION_PRELOAD=false, TRANSCRIPTION_IDLE_UNLOAD_SECONDS=180, TRANSCRIPTION_THREADS=1
-   - MCP_HTTP_ENABLED=true, MCP_HTTP_HOST=127.0.0.1, MCP_HTTP_PORT=8091, MCP_ALLOW_DESTRUCTIVE=false
-5. Start it detached with explicit env isolation:
-   RELAY_ENV_FILE="$RELAY_HOME/.env" nohup "$RELAY_HOME/bin/softagon-relay" serve > "$RELAY_HOME/relay.log" 2>&1 &
-6. Verify GET http://127.0.0.1:8080/v1/health returns HTTP 200.
-7. Create a WhatsApp session and return a zero-login pairing link (/pair/{token}) or ask for my phone number to generate an 8-character pairing code.`,
+Execute end-to-end:
+1. Reuse an existing instance if http://127.0.0.1:8080/v1/health returns 200.
+2. Otherwise install Docker (softagon/relay:latest) or the latest SHA-256 verified linux-x86_64/arm64 binary with 100% parity (Whisper on, 10-language Console, SQLite WAL, 30 MCP tools).
+3. Enforce loopback-only binding (127.0.0.1), chmod 600 .api_key (RELAY_API_KEY_FILE), explicit RELAY_ENV_FILE isolation, and MCP_ALLOW_DESTRUCTIVE=false. Never echo secrets.
+4. Confirm /v1/health returns 200 and output a zero-login /pair/{token} link for WhatsApp pairing plus the local MCP config JSON (Streamable HTTP on 127.0.0.1:8091/mcp).`,
   },
   {
     id: 'grok',
-    label: 'Grok Bot',
+    label: 'Copy for Grok Bot',
+    shortLabel: 'Grok Bot',
     badge: '1-Click Ready',
     targetHint: 'Persistent /workspace install + auto-renewing QR + 5-min watchdog routine',
-    prompt: `Set up Softagon Relay as my WhatsApp Assistant on this Grok Bot computer following the official recipe:
-- Template blueprint: https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/integrations/grok-bot/TEMPLATE.md
-- Directory listing: https://www.grokbottemplates.dev/templates/softagon-relay-whatsapp-assistant
+    prompt: `Follow https://relay.softagon.app/skill.md and the Grok Bot template at https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/integrations/grok-bot/TEMPLATE.md to connect my WhatsApp on this Grok Bot computer.
 
-1. First check GET http://127.0.0.1:8080/v1/health. If it already returns 200, reuse that running Relay (do NOT install a second copy).
-2. If not running and /workspace/softagon-relay/ensure-running.sh exists, run it.
-3. Otherwise install using the official scripts (with WEBHOOK_COALESCE_SECONDS=4 enabled automatically to protect hourly routine quotas):
-   curl -fsSL https://raw.githubusercontent.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/main/integrations/grok-bot/setup.sh -o /tmp/setup-relay.sh
-   curl -fsSL https://raw.githubusercontent.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/main/integrations/grok-bot/ensure-running.sh -o /tmp/ensure-running.sh
-   chmod +x /tmp/setup-relay.sh /tmp/ensure-running.sh && /tmp/setup-relay.sh
-4. Never print .env or RELAY_API_KEY in chat.
-5. Create a session if none is connected, call POST /v1/sessions/{id}/pair-link, and open http://127.0.0.1:8080/pair/<token> directly in Chrome (zero login, auto-renews QR for 10 minutes).
-6. Ask which operating mode I prefer:
-   - Mode A (Business hours): create a "Softagon Relay watchdog" routine (*/5 8-17 * * 1-5 in my time zone).
-   - Mode B (True 24/7): connect to my external HTTPS Relay with bearer_token webhook + 4s coalescing.
-7. Always confirm recipient and content before sending outbound WhatsApp messages.`,
-  },
-  {
-    id: 'mcp',
-    label: 'MCP Server',
-    badge: '30 Tools',
-    targetHint: 'Connect Claude Desktop, Cursor, Antigravity, or VS Code to WhatsApp',
-    prompt: `Connect Softagon Relay's native local MCP Server (30 tools) to my AI client (Claude Desktop, Cursor, Antigravity, or VS Code):
-
-1. First verify whether Softagon Relay is already running at http://127.0.0.1:8080/v1/health.
-   - If running with MCP HTTP enabled: connect to Streamable HTTP at http://127.0.0.1:8091/mcp with Authorization: Bearer <key from .api_key or .env>. Do NOT start a second server touching the same WhatsApp session!
-   - If running in Docker without MCP HTTP: recommend enabling MCP_HTTP_ENABLED=true on loopback (127.0.0.1:8091) OR configure STDIO via docker run (without MCP_RESTORE_SESSIONS=true so it reads SQLite safely without hijacking the WebSocket).
-   - If using the native binary standalone (no serve process running): configure STDIO using softagon-relay mcp --stdio with RELAY_ENV_FILE pointing to the isolated .env.
-2. Keep MCP_ALLOW_DESTRUCTIVE=false so logout_session and delete_session remain blocked unless I explicitly authorize them.
-3. Never print or commit RELAY_API_KEY in plain text; read it from the local secret file or env config.
-4. Test the connection by calling the read-only list_sessions tool and confirm how many sessions exist (without leaking private phone numbers or contact names in logs).`,
+1. Check GET http://127.0.0.1:8080/v1/health first — reuse Relay if already running.
+2. Otherwise run /workspace/softagon-relay/ensure-running.sh, or install with setup.sh (sets WEBHOOK_COALESCE_SECONDS=4 automatically).
+3. Never print .env or RELAY_API_KEY in chat.
+4. Create a session if needed and open http://127.0.0.1:8080/pair/<token> directly in Chrome (zero login, auto-renews QR for 10 minutes).
+5. Ask if I want Mode A (business-hours 5-min watchdog routine) or Mode B (external 24/7 server with bearer_token webhook).
+6. Always confirm recipient and content before sending outbound WhatsApp messages.`,
   },
 ]
 
@@ -374,8 +362,12 @@ export const LOCALES = [
 
 export const FAQS = [
   {
-    q: 'How does the copy-paste AI install prompt work?',
-    a: 'Pick your environment (Docker/VPS, Native/Sandbox, Grok Bot, or MCP), copy the prompt, and paste it into Claude Code, Cursor, Codex, Grok Bot, Muse, or Antigravity. It instructs the agent to verify SHA-256 checksums, store a random 256-bit key in a chmod 600 file (never echoed to chat), bind strictly to 127.0.0.1, isolate .env paths, and verify /v1/health before giving you a zero-login pairing link.',
+    q: 'Do I need to be a developer to set this up?',
+    a: 'No. Click "Copy setup prompt", paste it into ChatGPT, Claude, Cursor, or Grok Bot, and follow the steps. Your AI installs everything privately on your computer using SKILL.md, keeps secrets out of chat, and hands you a QR code to scan with your phone.',
+  },
+  {
+    q: 'What is SKILL.md and how do I use it?',
+    a: 'SKILL.md is a single instruction file hosted at https://relay.softagon.app/skill.md (and in the GitHub repo root). Point any coding or desktop AI agent at that link and it reads, installs, checks health, and prepares WhatsApp pairing automatically.',
   },
   {
     q: 'How much RAM does Softagon Relay use vs Chromium-based gateways?',

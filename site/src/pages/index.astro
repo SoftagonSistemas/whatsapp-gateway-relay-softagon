@@ -33,11 +33,11 @@ const firstMcp = MCP_SNIPPETS.http
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#install-prompt">Prompts</a>
-        <a href="#benchmarks">Benchmarks</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#under-the-hood">Benchmarks</a>
         <a href="#mcp">MCP</a>
         <a href="#grok-bot">Grok Bot</a>
-        <a href="#architecture">Architecture</a>
+        <a href="/skill.md">SKILL.md</a>
         <a href="#faq">FAQ</a>
       </nav>
 
@@ -82,38 +82,76 @@ const firstMcp = MCP_SNIPPETS.http
   </header>
 
   <main class="wrap">
-    <!-- Hero -->
+    <!-- Hero: Plain language, problem-first (for founders & anyone with an idea) -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="eyebrow">
         <span class="pulse-dot" aria-hidden="true"></span>
-        <span>Open Source · Apache-2.0<span class="hide-xs"> · Single Rust Binary</span> · v{RELAY_META.version}</span>
+        <span>Free &amp; Open Source<span class="hide-xs"> · Private · Runs on your own computer</span></span>
       </div>
 
       <h1 id="hero-title">
-        WhatsApp gateway.<br />
-        Built for <span class="grad-text">AI agents.</span>
+        Your AI can’t see<br />
+        <span class="grad-text">your WhatsApp.</span><br />
+        Now it can.
       </h1>
 
       <p class="hero-sub">
-        Connect your apps, <strong>Grok Bot</strong>, <strong>Claude</strong>, <strong>Cursor</strong>, or <strong>n8n</strong> to WhatsApp in 60 seconds.
-        Zero Chromium, Node.js, PostgreSQL, Redis, or external transcription APIs.
+        Let <strong>ChatGPT</strong>, <strong>Claude</strong>, <strong>Cursor</strong>, or <strong>Grok Bot</strong> read chats, transcribe voice notes, and draft replies — privately on your own machine, with zero monthly fees.
       </p>
 
       <div class="hero-ctas">
-        <button class="btn btn-primary btn-lg" type="button" data-copy-action="prompt">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="14" height="14" x="8" y="8" rx="2" />
-            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-          </svg>
-          <span class="btn-label">Copy AI Install Prompt</span>
-        </button>
-
-        <a href="#install-prompt" class="btn btn-cyan btn-lg">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m7 7 5 5-5 5M13 17h5" />
-          </svg>
-          <span>Quick Start &amp; Prompts</span>
-        </a>
+        <div class="split-cta">
+          <button
+            class="btn btn-primary btn-lg split-main"
+            type="button"
+            data-copy-action="prompt"
+            data-copy-label="Setup prompt"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            <span class="btn-label">Copy setup prompt</span>
+          </button>
+          <button
+            class="btn btn-primary btn-lg split-toggle"
+            type="button"
+            data-menu-toggle="hero-copy-menu"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label="Choose AI assistant prompt to copy"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div id="hero-copy-menu" class="split-menu" role="menu" aria-label="Copy setup prompt for">
+            {INSTALL_PROMPTS.map((preset) => (
+              <button
+                type="button"
+                role="menuitem"
+                class="menu-item"
+                data-prompt-pick={preset.id}
+                data-copy-label={`${preset.shortLabel} prompt`}
+              >
+                <span>{preset.label}</span>
+                <span class="meta">{preset.badge}</span>
+              </button>
+            ))}
+            <div class="menu-sep" role="separator"></div>
+            <button
+              type="button"
+              role="menuitem"
+              class="menu-item"
+              data-copy-action="url"
+              data-copy-text={RELAY_META.skillUrl}
+              data-copy-label="skill.md URL"
+            >
+              <span>Copy skill.md URL</span>
+              <span class="meta">/skill.md</span>
+            </button>
+          </div>
+        </div>
 
         <a
           href={RELAY_META.grokImportUrl}
@@ -123,83 +161,148 @@ const firstMcp = MCP_SNIPPETS.http
         >
           <span>Add to Grok Bot ↗</span>
         </a>
+
+        <a href="#under-the-hood" class="btn btn-cyan btn-lg">
+          <span>Technical details ↓</span>
+        </a>
       </div>
 
       <div class="trust-strip" aria-label="Key highlights">
         <span class="trust-item">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg>
-          ~32 MiB RAM steady-state
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+          Personal &amp; Business WhatsApp
         </span>
         <span class="trust-item">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /></svg>
-          ~55 MB single artifact
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+          Reads voice notes offline
         </span>
         <span class="trust-item">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9 12l2 2 4-4" /></svg>
-          30 native MCP tools
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+          Stays private on your computer
         </span>
         <span class="trust-item">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z" /></svg>
-          10 embedded languages
-        </span>
-        <span class="trust-item">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-          100% Docker &amp; Native parity
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+          No coding needed
         </span>
       </div>
     </section>
 
     <!-- Bento Grid -->
     <div class="bento-grid">
-      <!-- ROW 1: AI Copy-Paste Prompt (7) + Console Preview & Docker One-Liner (5) -->
-      <section id="install-prompt" class="bento-card card-accent-cyan span-7" aria-labelledby="prompt-heading">
+      <!-- ROW 1: Simple 3-Step Start (7) + Visual Preview (5) -->
+      <section id="how-it-works" class="bento-card card-accent-cyan span-7" aria-labelledby="start-heading">
         <div class="card-head">
           <div>
             <div class="card-eyebrow">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3m-3.6-6.4-2.1 2.1M7.7 16.3l-2.1 2.1m0-12.8 2.1 2.1m8.6 8.6 2.1 2.1" /></svg>
-              Zero-Friction AI Setup
+              How to start · 3 minutes
             </div>
-            <h2 id="prompt-heading" class="card-title card-title-lg">Paste once. Your AI installs everything.</h2>
+            <h2 id="start-heading" class="card-title card-title-lg">No setup maze. Let your AI do it.</h2>
             <p class="card-desc">
-              No DevOps maze required. Pick a target and paste this hardened prompt into Claude Code, Cursor, Codex, Grok Bot, Muse, or Antigravity.
+              Skip the DevOps tutorials. Hand one short instruction to the AI assistant you already use — and scan a QR code.
             </p>
           </div>
-          <span class="chip chip-cyan">Zero secrets leaked</span>
+          <span class="chip chip-cyan">Private by default</span>
         </div>
 
-        <div class="tab-bar" role="tablist" aria-label="AI installation target">
-          {INSTALL_PROMPTS.map((preset, index) => (
+        <ol class="steps-list">
+          <li class="step-row">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Copy the prompt (or point your agent at <code class="mono" style="color: var(--cyan);">skill.md</code>)</strong>
+              <span>Pick ChatGPT, Claude, Cursor / Codex, or Grok Bot from the single menu — no tabs or guesswork.</span>
+            </div>
+          </li>
+          <li class="step-row">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Paste it into your AI assistant</strong>
+              <span>It installs Softagon Relay safely on your own computer and keeps your secret key out of the chat.</span>
+            </div>
+          </li>
+          <li class="step-row">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Scan the QR code with your phone</strong>
+              <span>Open <em>WhatsApp → Linked devices</em> and scan. No passwords, no monthly bill, no API keys to copy.</span>
+            </div>
+          </li>
+        </ol>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+          <div class="split-cta">
             <button
+              class="btn btn-primary split-main"
               type="button"
-              role="tab"
-              class="tab-btn"
-              aria-selected={index === 0 ? 'true' : 'false'}
-              data-tab-group="prompt"
-              data-tab-target={preset.id}
-              data-hint={preset.targetHint}
+              data-copy-action="prompt"
+              data-copy-label="Setup prompt"
             >
-              <span>{preset.label}</span>
+              <span class="btn-label">Copy setup prompt</span>
             </button>
-          ))}
+            <button
+              class="btn btn-primary split-toggle"
+              type="button"
+              data-menu-toggle="card-copy-menu"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-label="Choose AI assistant prompt to copy"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div id="card-copy-menu" class="split-menu" role="menu" aria-label="Copy setup prompt for">
+              {INSTALL_PROMPTS.map((preset) => (
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="menu-item"
+                  data-prompt-pick={preset.id}
+                  data-copy-label={`${preset.shortLabel} prompt`}
+                >
+                  <span>{preset.label}</span>
+                  <span class="meta">{preset.badge}</span>
+                </button>
+              ))}
+              <div class="menu-sep" role="separator"></div>
+              <button
+                type="button"
+                role="menuitem"
+                class="menu-item"
+                data-copy-action="url"
+                data-copy-text={RELAY_META.skillUrl}
+                data-copy-label="skill.md URL"
+              >
+                <span>Copy skill.md URL</span>
+                <span class="meta">/skill.md</span>
+              </button>
+            </div>
+          </div>
+
+          <a href={RELAY_META.skillUrl} class="btn">
+            <span>Read SKILL.md</span>
+          </a>
         </div>
 
-        <div class="code-shell">
-          <div class="code-toolbar">
-            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-            <span id="active-prompt-label" class="code-label">prompt-{firstPrompt.id}.md</span>
-            <button class="btn btn-primary btn-sm" type="button" data-copy-action="prompt">
-              <span class="btn-label">Copy prompt</span>
-            </button>
+        <details class="prompt-disclosure">
+          <summary>Preview the prompt your AI will read</summary>
+          <div style="border-top: 1px solid var(--border);">
+            <div class="code-toolbar">
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span id="active-prompt-label" class="code-label">prompt-{firstPrompt.id}.md</span>
+              <button class="btn btn-sm" type="button" data-copy-action="prompt">
+                <span class="btn-label">Copy</span>
+              </button>
+            </div>
+            <pre id="active-prompt-text" class="code-pre" style="max-height: 220px;">{firstPrompt.prompt}</pre>
           </div>
-          <pre id="active-prompt-text" class="code-pre">{firstPrompt.prompt}</pre>
-        </div>
+        </details>
 
         <div class="prompt-meta">
-          <span id="active-prompt-hint">{firstPrompt.targetHint}</span>
+          <span>Agent-first? Point your agent to <a href="/skill.md" class="inline-link">relay.softagon.app/skill.md</a></span>
           <span style="display: inline-flex; flex-wrap: wrap; gap: 12px;">
             <a href={RELAY_META.dockerHubUrl} target="_blank" rel="noopener noreferrer" class="inline-link">Docker Hub ↗</a>
             <a href={RELAY_META.composeUrl} target="_blank" rel="noopener noreferrer" class="inline-link">compose.yaml ↗</a>
-            <a href="/llms-full.txt" class="inline-link">/llms-full.txt →</a>
           </span>
         </div>
 
@@ -211,10 +314,10 @@ const firstMcp = MCP_SNIPPETS.http
       <section class="bento-card span-5" aria-labelledby="console-heading">
         <div class="card-head">
           <div>
-            <div class="card-eyebrow">Embedded Console · /console</div>
-            <h2 id="console-heading" class="card-title">Raycast-style UI built in</h2>
+            <div class="card-eyebrow">What you get</div>
+            <h2 id="console-heading" class="card-title">A clean dashboard included</h2>
           </div>
-          <span class="chip">Vue 3 + rust-embed</span>
+          <span class="chip">10 languages</span>
         </div>
 
         <div class="tab-bar" role="tablist" aria-label="Web Console views">
@@ -264,6 +367,15 @@ const firstMcp = MCP_SNIPPETS.http
           </button>
         </div>
       </section>
+
+      <!-- Technical Divider: jargon lives cleanly below the fold -->
+      <div id="under-the-hood" class="section-divider">
+        <div>
+          <div class="card-eyebrow">Under the hood · For developers &amp; AI engineers</div>
+          <h2>Tiny footprint. Serious engineering.</h2>
+        </div>
+        <p>Single Rust binary (v{RELAY_META.version}), SQLite WAL, offline Whisper &amp; 30 native MCP tools.</p>
+      </div>
 
       <!-- ROW 2: Metrics Trio (4 + 4 + 4) -->
       <section id="benchmarks" class="bento-card span-4" aria-labelledby="ram-heading">
@@ -684,9 +796,9 @@ const firstMcp = MCP_SNIPPETS.http
             <strong><span>/llms.txt</span><span>→</span></strong>
             <span>Concise index for AI agents</span>
           </a>
-          <a href="/llms-full.txt" class="res-link">
-            <strong><span>/llms-full.txt</span><span>→</span></strong>
-            <span>Full spec, 30 MCP tools &amp; 12 events</span>
+          <a href="/skill.md" class="res-link">
+            <strong><span>/skill.md</span><span>→</span></strong>
+            <span>Agent-first install &amp; pair skill</span>
           </a>
         </div>
 
@@ -716,6 +828,7 @@ const firstMcp = MCP_SNIPPETS.http
         <a href={RELAY_META.contributingUrl} target="_blank" rel="noopener noreferrer">Contributing</a>
         <a href={RELAY_META.changelogUrl} target="_blank" rel="noopener noreferrer">Changelog</a>
         <a href={RELAY_META.securityUrl} target="_blank" rel="noopener noreferrer">Security</a>
+        <a href="/skill.md">skill.md</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="/llms-full.txt">llms-full.txt</a>
         <a href="/index.md">index.md</a>

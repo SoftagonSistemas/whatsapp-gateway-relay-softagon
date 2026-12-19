@@ -6,7 +6,7 @@ function showToast(message: string) {
   window.clearTimeout((window as unknown as { __toastTimer?: number }).__toastTimer)
   ;(window as unknown as { __toastTimer?: number }).__toastTimer = window.setTimeout(() => {
     el.classList.remove('show')
-  }, 2200)
+  }, 2400)
 }
 
 async function copyText(text: string, label: string) {
@@ -28,6 +28,11 @@ async function copyText(text: string, label: string) {
   }
 }
 
+function getPromptText(id: string): string {
+  const tpl = document.querySelector<HTMLTemplateElement>(`#prompt-tpl-${id}`)
+  return tpl?.content.textContent?.trim() ?? ''
+}
+
 // Theme toggle
 const themeBtn = document.getElementById('theme-toggle')
 themeBtn?.addEventListener('click', () => {
@@ -40,8 +45,7 @@ themeBtn?.addEventListener('click', () => {
 })
 
 // Subtle Bento spotlight hover effect
-const cards = document.querySelectorAll<HTMLElement>('.bento-card')
-cards.forEach((card) => {
+document.querySelectorAll<HTMLElement>('.bento-card').forEach((card) => {
   card.addEventListener('pointermove', (e) => {
     const rect = card.getBoundingClientRect()
     card.style.setProperty('--mx', `${e.clientX - rect.left}px`)
@@ -62,25 +66,65 @@ function wireTabs(group: string, onSwitch: (panelId: string, btn: HTMLButtonElem
   })
 }
 
-// Prompt presets tabs
-const promptEl = document.getElementById('active-prompt-text')
-const promptHintEl = document.getElementById('active-prompt-hint')
-const promptLabelEl = document.getElementById('active-prompt-label')
-let currentPromptText = promptEl?.textContent ?? ''
+// Active prompt state (synced across hero split button, top card, and preview)
+let activePromptId = 'chatgpt'
+const previewPromptEl = document.getElementById('active-prompt-text')
+const previewPromptLabel = document.getElementById('active-prompt-label')
 
-wireTabs('prompt', (target, btn) => {
-  const source = document.querySelector<HTMLTemplateElement>(`#prompt-tpl-${target}`)
-  if (!source || !promptEl) return
-  currentPromptText = source.content.textContent?.trim() ?? ''
-  promptEl.textContent = currentPromptText
-  if (promptHintEl) promptHintEl.textContent = btn.dataset.hint ?? ''
-  if (promptLabelEl) promptLabelEl.textContent = `prompt-${target}.md`
+function selectPrompt(id: string) {
+  const text = getPromptText(id)
+  if (!text) return ''
+  activePromptId = id
+  if (previewPromptEl) previewPromptEl.textContent = text
+  if (previewPromptLabel) previewPromptLabel.textContent = `prompt-${id}.md`
+  return text
+}
+
+// Split copy dropdown menus
+function closeAllMenus() {
+  document.querySelectorAll<HTMLElement>('.split-menu.open').forEach((menu) => {
+    menu.classList.remove('open')
+  })
+  document.querySelectorAll<HTMLButtonElement>('[data-menu-toggle]').forEach((btn) => {
+    btn.setAttribute('aria-expanded', 'false')
+  })
+}
+
+document.querySelectorAll<HTMLButtonElement>('[data-menu-toggle]').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation()
+    const menuId = btn.dataset.menuToggle
+    const menu = menuId ? document.getElementById(menuId) : null
+    if (!menu) return
+    const willOpen = !menu.classList.contains('open')
+    closeAllMenus()
+    if (willOpen) {
+      menu.classList.add('open')
+      btn.setAttribute('aria-expanded', 'true')
+    }
+  })
+})
+
+document.addEventListener('click', () => closeAllMenus())
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeAllMenus()
+})
+
+// Dropdown menu items (Copy for ChatGPT / Claude / Cursor / Grok Bot / SKILL.md URL)
+document.querySelectorAll<HTMLButtonElement>('[data-prompt-pick]').forEach((item) => {
+  item.addEventListener('click', async () => {
+    const id = item.dataset.promptPick ?? 'chatgpt'
+    const label = item.dataset.copyLabel ?? 'Prompt'
+    const text = selectPrompt(id)
+    closeAllMenus()
+    if (text) await copyText(text, label)
+  })
 })
 
 // Console screenshot tabs
 const previewImg = document.getElementById('console-preview-img') as HTMLImageElement | null
 const previewCaption = document.getElementById('console-preview-caption')
-wireTabs('console', (target, btn) => {
+wireTabs('console', (_target, btn) => {
   if (!previewImg) return
   previewImg.src = btn.dataset.src ?? previewImg.src
   previewImg.alt = btn.dataset.alt ?? previewImg.alt
@@ -110,8 +154,9 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy-action]').forEach((btn)
     let label = 'Snippet'
 
     if (action === 'prompt') {
-      text = currentPromptText
-      label = 'AI install prompt'
+      const targetId = btn.dataset.promptId ?? activePromptId
+      text = selectPrompt(targetId)
+      label = btn.dataset.copyLabel ?? 'Setup prompt'
     } else if (action === 'mcp') {
       text = currentMcpCode
       label = 'MCP config'
@@ -123,12 +168,11 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy-action]').forEach((btn)
       label = btn.dataset.copyLabel ?? 'Text'
     }
 
+    closeAllMenus()
     if (!text) return
     const ok = await copyText(text, label)
     if (!ok) return
 
-    const orig = btn.dataset.origLabel ?? btn.textContent
-    btn.dataset.origLabel = orig ?? ''
     const span = btn.querySelector('.btn-label')
     if (span) {
       const prev = span.textContent
