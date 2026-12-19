@@ -1,6 +1,6 @@
 ---
 import '../styles/bento.css'
-import { RELAY_META } from '../data/relay'
+import { FAQS, RELAY_META } from '../data/relay'
 
 interface Props {
   title?: string
@@ -8,12 +8,116 @@ interface Props {
 }
 
 const {
-  title = 'Softagon Relay — WhatsApp Gateway for AI Agents & Apps',
-  description = 'Open-source, self-hosted WhatsApp Web gateway in a single Rust binary or ~55 MB Docker container. Embedded 10-language Web Console, offline Whisper transcription, 30 MCP tools, and copy-paste AI install prompt.',
+  title = 'Softagon Relay — Self-Hosted WhatsApp Gateway for AI Agents & Apps',
+  description = 'Open-source, self-hosted WhatsApp Web gateway in a single Rust binary or ~55 MB Docker container (~32 MiB RAM). Built-in 10-language Web Console, offline Whisper transcription, 30 MCP tools, OpenAPI 3.2.1, and copy-paste AI install prompts.',
 } = Astro.props
 
 const canonical = new URL(Astro.url.pathname, RELAY_META.siteUrl).toString()
 const ogImage = `${RELAY_META.siteUrl}/images/social-preview.png`
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${RELAY_META.siteUrl}/#organization`,
+      name: 'Softagon Sistemas',
+      url: RELAY_META.softagonUrl,
+      sameAs: [RELAY_META.repoUrl, RELAY_META.dockerHubUrl],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${RELAY_META.siteUrl}/#website`,
+      name: 'Softagon Relay',
+      url: RELAY_META.siteUrl,
+      description,
+      inLanguage: 'en',
+      publisher: { '@id': `${RELAY_META.siteUrl}/#organization` },
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${RELAY_META.siteUrl}/#software`,
+      name: 'Softagon Relay',
+      alternateName: ['whatsapp-gateway-relay-softagon', 'softagon/relay'],
+      applicationCategory: 'DeveloperApplication',
+      applicationSubCategory: 'Messaging Gateway / MCP Server',
+      operatingSystem: 'Linux (x86_64, arm64), Docker',
+      softwareVersion: RELAY_META.version,
+      description,
+      url: RELAY_META.siteUrl,
+      downloadUrl: RELAY_META.releasesUrl,
+      installUrl: RELAY_META.dockerHubUrl,
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      author: { '@id': `${RELAY_META.siteUrl}/#organization` },
+      publisher: { '@id': `${RELAY_META.siteUrl}/#organization` },
+      featureList: [
+        '~32 MiB steady-state RAM (~55 MB compressed Docker image)',
+        'Single Rust binary (linux-x86_64 & linux-arm64) with 100% Docker parity',
+        'Native local MCP Server (rmcp) with 30 WhatsApp tools (STDIO & Streamable HTTP)',
+        'Offline whisper.cpp voice-note transcription with pure-Rust OGG/Opus decoding',
+        'Embedded 10-language Raycast-style Web Console (WebMCP-ready)',
+        'Versioned /v1 REST API with OpenAPI 3.2.1 and Scalar docs',
+        '12 HMAC-SHA256 signed webhook events with UUIDv7 persistent retry outbox',
+        'Zero-login /pair/{token} auto-renewing QR & 8-character phone code pairing',
+      ],
+      sameAs: [
+        RELAY_META.repoUrl,
+        RELAY_META.dockerHubUrl,
+        RELAY_META.releasesUrl,
+        RELAY_META.grokDirectoryUrl,
+        RELAY_META.grokImportUrl,
+      ],
+    },
+    {
+      '@type': 'HowTo',
+      '@id': `${RELAY_META.siteUrl}/#howto-install`,
+      name: 'How to install Softagon Relay with Docker or an AI coding agent',
+      description:
+        'Deploy a self-hosted WhatsApp Web gateway bound to 127.0.0.1 with safe secret handling and zero-login QR pairing.',
+      step: [
+        {
+          '@type': 'HowToStep',
+          position: 1,
+          name: 'Choose Docker or Native Linux binary',
+          text: 'Use softagon/relay:latest on a VPS or Docker Desktop, or download the SHA-256 verified linux-x86_64 / linux-arm64 native binary from GitHub Releases for AI sandboxes and rootless Linux.',
+          url: `${RELAY_META.siteUrl}/#install-prompt`,
+        },
+        {
+          '@type': 'HowToStep',
+          position: 2,
+          name: 'Generate a 256-bit API key and bind to loopback',
+          text: 'Store a random 256-bit key in a chmod 600 file via RELAY_API_KEY_FILE and keep APP_HOST=127.0.0.1 and MCP_ALLOW_DESTRUCTIVE=false.',
+          url: `${RELAY_META.siteUrl}/#install-prompt`,
+        },
+        {
+          '@type': 'HowToStep',
+          position: 3,
+          name: 'Pair WhatsApp with a zero-login QR link or 8-character code',
+          text: 'Verify GET http://127.0.0.1:8080/v1/health returns HTTP 200, then create a session and open /pair/{token} or request an 8-character phone pairing code.',
+          url: `${RELAY_META.siteUrl}/#grok-bot`,
+        },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${RELAY_META.siteUrl}/#faq`,
+      mainEntity: FAQS.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+  ],
+}
 ---
 
 <!doctype html>
@@ -23,23 +127,38 @@ const ogImage = `${RELAY_META.siteUrl}/images/social-preview.png`
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta
+      name="keywords"
+      content="WhatsApp gateway, self-hosted WhatsApp API, Rust WhatsApp API, MCP server WhatsApp, Grok Bot WhatsApp, Whisper offline transcription, SQLite WhatsApp, OpenAPI 3.2, Docker WhatsApp gateway, softagon relay"
+    />
+    <meta name="author" content="Softagon Sistemas" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href="/images/softagon-icon.png" />
     <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown version" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary" />
+    <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Full LLM reference" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Softagon Relay" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Softagon Relay — Open-source Rust WhatsApp gateway with embedded Web Console and local MCP server" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Softagon Relay — Open-source Rust WhatsApp gateway with embedded Web Console and local MCP server" />
 
     <meta name="theme-color" content="#070c17" />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
     <script is:inline>
       (() => {

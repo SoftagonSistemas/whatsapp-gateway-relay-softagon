@@ -1032,12 +1032,95 @@ html[data-theme='light'] .grad-text {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-2);
+  text-decoration: none;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.locale-pill:hover {
+  border-color: var(--cyan-border);
+  background: var(--cyan-soft);
 }
 
 .locale-pill code {
   font-family: 'JetBrains Mono', monospace;
   font-size: 10.5px;
   color: var(--cyan);
+}
+
+/* Comparison table (SEO/AEO/GEO) */
+.compare-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--sunken);
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+  min-width: 560px;
+}
+
+.compare-table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.compare-table tbody tr:last-child th,
+.compare-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.compare-table thead th {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.compare-table thead th.col-relay {
+  color: var(--cyan);
+}
+
+.compare-table tbody th {
+  font-weight: 600;
+  color: var(--text);
+  width: 28%;
+}
+
+.compare-table td.col-relay {
+  color: var(--text-2);
+  font-weight: 600;
+  width: 38%;
+}
+
+.compare-table td.col-typical {
+  color: var(--muted);
+}
+
+.inline-link {
+  color: var(--cyan);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.inline-link:hover {
+  text-decoration: underline;
 }
 
 /* Architecture diagram */

@@ -5,15 +5,18 @@
 - Version: v{{relayVersion}}
 - License: Apache-2.0
 - Site: {{siteUrl}}
-- Repository: {{repoUrl}}
-- Releases (linux-x86_64 & linux-arm64): {{releasesUrl}}
-- Docker Image: `{{dockerImage}}`
+- Full Reference (single file for AI agents): {{siteUrl}}/llms-full.txt
+- Repository (GitHub): {{repoUrl}}
+- Releases (linux-x86_64 & linux-arm64 + SHA-256): {{releasesUrl}}
+- Docker Hub: https://hub.docker.com/r/softagon/relay (`{{dockerImage}}`)
+- Issues & Feature Requests: {{repoUrl}}/issues
 - Grok Bot Directory: {{grokDirectoryUrl}}
 - Grok Bot 1-Click Import: {{grokImportUrl}}
+- Upstream WhatsApp Library: https://github.com/oxidezap/whatsapp-rust
 
 ## Copy-Paste AI Install Summary
 
-Give your AI agent (Claude Code, Cursor, Codex, Grok Bot, Muse, Antigravity) the link to {{siteUrl}} or {{siteUrl}}/index.md and ask it to install Softagon Relay.
+Give your AI agent (Claude Code, Cursor, Codex, Grok Bot, Muse, Antigravity) the link to {{siteUrl}}, {{siteUrl}}/index.md, or {{siteUrl}}/llms-full.txt and ask it to install Softagon Relay.
 
 ### Safe Defaults
 - Bind HTTP (`8080`) and MCP Streamable HTTP (`8091`) to `127.0.0.1`.
@@ -35,9 +38,15 @@ Give your AI agent (Claude Code, Cursor, Codex, Grok Bot, Muse, Antigravity) the
 
 ## Canonical Links
 - [Full Site (Markdown)]({{siteUrl}}/index.md)
+- [Full AI Context (llms-full.txt)]({{siteUrl}}/llms-full.txt)
+- [Docker Hub (softagon/relay)](https://hub.docker.com/r/softagon/relay)
 - [GitHub README]({{repoUrl}}/blob/main/README.md)
+- [Hardened compose.yaml]({{repoUrl}}/blob/main/compose.yaml)
 - [Native Binary & AI Sandboxes Guide]({{repoUrl}}/blob/main/docs/native-and-sandboxes.md)
 - [Grok Bot Integration Guide]({{repoUrl}}/blob/main/docs/grok-bot.md)
 - [Grok Bot Template Blueprint]({{repoUrl}}/blob/main/integrations/grok-bot/TEMPLATE.md)
 - [OpenAPI 3.2.1 Spec]({{repoUrl}}/blob/main/openapi/openapi.yaml)
+- [Changelog]({{repoUrl}}/blob/main/CHANGELOG.md)
+- [Security Policy]({{repoUrl}}/blob/main/SECURITY.md)
+- [Contributing]({{repoUrl}}/blob/main/CONTRIBUTING.md)
 - [Built with Astro & Fellow Framework](https://fellow.run)

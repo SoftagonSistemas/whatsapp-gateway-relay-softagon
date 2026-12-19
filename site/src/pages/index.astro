@@ -2,6 +2,7 @@
 import { version as fellowVersion } from 'virtual:fellow'
 import Layout from '../layouts/Layout.astro'
 import {
+  COMPARISON_ROWS,
   CONSOLE_TABS,
   FAQS,
   INSTALL_PROMPTS,
@@ -195,7 +196,11 @@ const firstMcp = MCP_SNIPPETS.http
 
         <div class="prompt-meta">
           <span id="active-prompt-hint">{firstPrompt.targetHint}</span>
-          <a href="/index.md" style="color: var(--cyan); font-weight: 700; text-decoration: none;">Agent Markdown (/index.md) ↗</a>
+          <span style="display: inline-flex; flex-wrap: wrap; gap: 12px;">
+            <a href={RELAY_META.dockerHubUrl} target="_blank" rel="noopener noreferrer" class="inline-link">Docker Hub ↗</a>
+            <a href={RELAY_META.composeUrl} target="_blank" rel="noopener noreferrer" class="inline-link">compose.yaml ↗</a>
+            <a href="/llms-full.txt" class="inline-link">/llms-full.txt →</a>
+          </span>
         </div>
 
         {INSTALL_PROMPTS.map((preset) => (
@@ -337,6 +342,44 @@ const firstMcp = MCP_SNIPPETS.http
             <strong>0</strong>
             <span>ERROR logs in 8 hours</span>
           </div>
+        </div>
+      </section>
+
+      <!-- ROW 2.5: Semantic Comparison Table (12) — strong for SEO, AEO & GEO -->
+      <section class="bento-card span-12" aria-labelledby="compare-heading">
+        <div class="card-head">
+          <div>
+            <div class="card-eyebrow">Why Rust + SQLite</div>
+            <h2 id="compare-heading" class="card-title">Softagon Relay vs. Chromium &amp; Node.js WhatsApp Gateways</h2>
+            <p class="card-desc">
+              Verified numbers from an 8-hour live production soak test (<code>linux/amd64</code>, Whisper enabled) — see full methodology in the
+              <a href={RELAY_META.readmeUrl} target="_blank" rel="noopener noreferrer" class="inline-link">GitHub README</a> and
+              <a href={RELAY_META.changelogUrl} target="_blank" rel="noopener noreferrer" class="inline-link">Changelog</a>.
+            </p>
+          </div>
+          <a href={RELAY_META.releasesUrl} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-cyan hide-xs">Latest v{RELAY_META.version} ↗</a>
+        </div>
+
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <caption>Comparison of Softagon Relay (Rust) against typical Chromium and Node.js WhatsApp Web gateways</caption>
+            <thead>
+              <tr>
+                <th scope="col">Capability / Metric</th>
+                <th scope="col" class="col-relay">Softagon Relay (Rust)</th>
+                <th scope="col">Typical Chromium / Node.js Gateway</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARISON_ROWS.map((row) => (
+                <tr>
+                  <th scope="row">{row.metric}</th>
+                  <td class="col-relay">{row.relay}</td>
+                  <td class="col-typical">{row.typical}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -522,10 +565,10 @@ const firstMcp = MCP_SNIPPETS.http
 
         <div class="locale-grid">
           {LOCALES.map((loc) => (
-            <div class="locale-pill">
+            <a href={loc.docUrl} target="_blank" rel="noopener noreferrer" class="locale-pill" title={`Read the ${loc.label} guide on GitHub`}>
               <span>{loc.label}</span>
               <code>{loc.code}</code>
-            </div>
+            </a>
           ))}
         </div>
       </section>
@@ -572,6 +615,13 @@ const firstMcp = MCP_SNIPPETS.http
           </div>
         </div>
 
+        <p class="card-desc" style="margin: 0;">
+          Built on <a href={RELAY_META.whatsappRustUrl} target="_blank" rel="noopener noreferrer" class="inline-link">whatsapp-rust</a> ·
+          Deploy via <a href={RELAY_META.dockerHubUrl} target="_blank" rel="noopener noreferrer" class="inline-link">Docker Hub</a> or
+          <a href={RELAY_META.releasesUrl} target="_blank" rel="noopener noreferrer" class="inline-link">GitHub Releases</a> ·
+          Full schema in <a href={RELAY_META.openapiUrl} target="_blank" rel="noopener noreferrer" class="inline-link">OpenAPI 3.2.1</a>.
+        </p>
+
         <div class="pill-wall" style="margin-top: 2px;">
           <span class="chip">AWS S3 / R2 / MinIO</span>
           <span class="chip">OpenAPI 3.2.1 + Scalar</span>
@@ -606,13 +656,21 @@ const firstMcp = MCP_SNIPPETS.http
         </div>
 
         <div class="link-grid">
-          <a href={RELAY_META.readmeUrl} target="_blank" rel="noopener noreferrer" class="res-link">
-            <strong><span>README</span><span>↗</span></strong>
-            <span>Overview, quick start &amp; roadmap</span>
+          <a href={RELAY_META.repoUrl} target="_blank" rel="noopener noreferrer" class="res-link">
+            <strong><span>GitHub Repository</span><span>↗</span></strong>
+            <span>Source code, Apache-2.0 &amp; README</span>
+          </a>
+          <a href={RELAY_META.dockerHubUrl} target="_blank" rel="noopener noreferrer" class="res-link">
+            <strong><span>Docker Hub</span><span>↗</span></strong>
+            <span>Official softagon/relay:latest image</span>
+          </a>
+          <a href={RELAY_META.releasesUrl} target="_blank" rel="noopener noreferrer" class="res-link">
+            <strong><span>GitHub Releases</span><span>↗</span></strong>
+            <span>linux-x86_64 &amp; arm64 + SHA-256</span>
           </a>
           <a href={RELAY_META.nativeGuideUrl} target="_blank" rel="noopener noreferrer" class="res-link">
             <strong><span>Native &amp; Sandboxes</span><span>↗</span></strong>
-            <span>SHA-256 Linux setup without Docker</span>
+            <span>Setup guide without Docker</span>
           </a>
           <a href={RELAY_META.openapiUrl} target="_blank" rel="noopener noreferrer" class="res-link">
             <strong><span>OpenAPI 3.2.1</span><span>↗</span></strong>
@@ -626,9 +684,9 @@ const firstMcp = MCP_SNIPPETS.http
             <strong><span>/llms.txt</span><span>→</span></strong>
             <span>Concise index for AI agents</span>
           </a>
-          <a href="/index.md" class="res-link">
-            <strong><span>/index.md</span><span>→</span></strong>
-            <span>Clean Markdown version of this page</span>
+          <a href="/llms-full.txt" class="res-link">
+            <strong><span>/llms-full.txt</span><span>→</span></strong>
+            <span>Full spec, 30 MCP tools &amp; 12 events</span>
           </a>
         </div>
 
@@ -652,9 +710,15 @@ const firstMcp = MCP_SNIPPETS.http
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 14px;">
         <a href={RELAY_META.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href={RELAY_META.dockerHubUrl} target="_blank" rel="noopener noreferrer">Docker Hub</a>
+        <a href={RELAY_META.releasesUrl} target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href={RELAY_META.issuesUrl} target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href={RELAY_META.contributingUrl} target="_blank" rel="noopener noreferrer">Contributing</a>
         <a href={RELAY_META.changelogUrl} target="_blank" rel="noopener noreferrer">Changelog</a>
         <a href={RELAY_META.securityUrl} target="_blank" rel="noopener noreferrer">Security</a>
         <a href="/llms.txt">llms.txt</a>
+        <a href="/llms-full.txt">llms-full.txt</a>
+        <a href="/index.md">index.md</a>
       </div>
       <div style="width: 100%; font-size: 11.5px; opacity: 0.82;">
         Independent, unofficial open-source project built on <a href="https://github.com/oxidezap/whatsapp-rust" target="_blank" rel="noopener noreferrer">whatsapp-rust</a>. Not affiliated with, authorized by, or endorsed by Meta or WhatsApp.

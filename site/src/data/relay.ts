@@ -19,6 +19,16 @@ export const RELAY_META = {
     'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/CHANGELOG.md',
   securityUrl:
     'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/SECURITY.md',
+  contributingUrl:
+    'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/CONTRIBUTING.md',
+  issuesUrl:
+    'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/issues',
+  composeUrl:
+    'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/compose.yaml',
+  licenseUrl:
+    'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/LICENSE',
+  whatsappRustUrl: 'https://github.com/oxidezap/whatsapp-rust',
+  astroUrl: 'https://astro.build',
   softagonUrl: 'https://softagon.com.br',
   fellowUrl: 'https://fellow.run',
   license: 'Apache-2.0',
@@ -246,17 +256,120 @@ export const MCP_TOOLS = [
   { name: 'delete_session', group: 'Guarded', destructive: true },
 ] as const
 
+export const WEBHOOK_EVENTS = [
+  'session.status',
+  'session.disconnected',
+  'message.received',
+  'message.sent',
+  'message.edited',
+  'message.revoked',
+  'message.ack',
+  'message.transcription.completed',
+  'message.transcription.failed',
+  'group.updated',
+  'chat.presence',
+  'chat.archived',
+] as const
+
+export const COMPARISON_ROWS = [
+  {
+    metric: 'Steady-state RAM (1 session)',
+    relay: '31.7–32.1 MiB (~4–5 MiB idle)',
+    typical: '350–900+ MiB (Chromium + Node.js)',
+  },
+  {
+    metric: 'Container / binary size',
+    relay: '~55 MB single artifact',
+    typical: '450 MB – 1.4 GB image',
+  },
+  {
+    metric: 'External databases required',
+    relay: 'None (embedded SQLite WAL)',
+    typical: 'Often PostgreSQL + Redis / RabbitMQ',
+  },
+  {
+    metric: 'Offline voice transcription',
+    relay: 'Built-in whisper.cpp (pure-Rust Opus, no FFmpeg)',
+    typical: 'External API key or separate FFmpeg worker',
+  },
+  {
+    metric: 'Native AI agent MCP Server',
+    relay: '30 tools (STDIO + Streamable HTTP, audit log)',
+    typical: 'Rarely included or REST-only wrapper',
+  },
+  {
+    metric: 'No-Docker / AI Sandbox support',
+    relay: 'SHA-256 Linux x86_64 & arm64 (100% parity)',
+    typical: 'Usually Docker + Chromium required',
+  },
+  {
+    metric: 'Built-in Web Console',
+    relay: '10 languages, ⌘K palette, WebMCP-ready',
+    typical: 'Separate frontend or English-only',
+  },
+] as const
+
 export const LOCALES = [
-  { code: 'en', label: 'English', region: 'Global' },
-  { code: 'pt-BR', label: 'Português', region: 'Brasil' },
-  { code: 'es', label: 'Español', region: 'LatAm / ES' },
-  { code: 'fr', label: 'Français', region: 'Global' },
-  { code: 'id', label: 'Bahasa Indonesia', region: 'ID' },
-  { code: 'bew', label: 'Basa Betawi', region: 'Jakarta' },
-  { code: 'su', label: 'Basa Sunda', region: 'Bandung' },
-  { code: 'jv', label: 'Basa Jawa', region: 'Surabaya' },
-  { code: 'bbc', label: 'Batak Toba', region: 'Medan' },
-  { code: 'ms', label: 'Bahasa Melayu', region: 'Medan / MY' },
+  {
+    code: 'en',
+    label: 'English',
+    region: 'Global',
+    docUrl: 'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/en/README.md',
+  },
+  {
+    code: 'pt-BR',
+    label: 'Português',
+    region: 'Brasil',
+    docUrl: 'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/pt-BR/README.md',
+  },
+  {
+    code: 'es',
+    label: 'Español',
+    region: 'LatAm / ES',
+    docUrl: 'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/es/README.md',
+  },
+  {
+    code: 'fr',
+    label: 'Français',
+    region: 'Global',
+    docUrl: 'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/fr/README.md',
+  },
+  {
+    code: 'id',
+    label: 'Bahasa Indonesia',
+    region: 'ID',
+    docUrl: 'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/id/README.md',
+  },
+  {
+    code: 'bew',
+    label: 'Basa Betawi',
+    region: 'Jakarta',
+    docUrl: 'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/bew/README.md',
+  },
+  {
+    code: 'su',
+    label: 'Basa Sunda',
+    region: 'Bandung',
+    docUrl: 'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/su/README.md',
+  },
+  {
+    code: 'jv',
+    label: 'Basa Jawa',
+    region: 'Surabaya',
+    docUrl: 'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/jv/README.md',
+  },
+  {
+    code: 'bbc',
+    label: 'Batak Toba',
+    region: 'Medan',
+    docUrl: 'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/bbc/README.md',
+  },
+  {
+    code: 'ms',
+    label: 'Bahasa Melayu',
+    region: 'Medan / MY',
+    docUrl: 'https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/ms/README.md',
+  },
 ] as const
 
 export const FAQS = [
