@@ -6,6 +6,13 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **Contact cards keep the phone numbers:** `text` of a `contact` / `contacts` message (webhooks, history, `quoted.text`, MCP) is now the name and numbers read from the vCard, e.g. `Maria Souza · +55 11 99999-0000` (numbers separated by `, `, contacts by `; `, `+N` for those left out; when the WhatsApp id is another number both are shown, `(WhatsApp: +…)`, with a `?` if the written one cannot be shown), instead of the display name alone. Bounded and stripped of control and text-direction characters; no other vCard field is read.
+
+---
+
 ## [0.4.15] — 2026-12-06
 
 ### Added — Persisted Chat Archive State & Read Endpoints
