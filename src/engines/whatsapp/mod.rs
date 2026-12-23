@@ -1,4 +1,5 @@
 pub mod mock;
+mod vcard;
 pub mod whatsapp_rust_adapter;
 
 use async_trait::async_trait;
