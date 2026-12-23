@@ -5,8 +5,8 @@
     "": {
       "name": "softagon-relay-site",
       "dependencies": {
-        "@fellowframework/astro": "1.0.0-alpha.56",
-        "@fellowframework/core": "1.0.0-alpha.56",
+        "@fellowframework/astro": "1.0.0-alpha.59",
+        "@fellowframework/core": "1.0.0-alpha.59",
         "@fontsource/jetbrains-mono": "^5.2.5",
         "@fontsource/montserrat": "^5.2.5",
         "astro": "^6.1.0",
@@ -124,9 +124,9 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
-    "@fellowframework/astro": ["@fellowframework/astro@1.0.0-alpha.56", "", { "dependencies": { "@fellowframework/core": "1.0.0-alpha.56" }, "peerDependencies": { "astro": ">=5.0.0" }, "optionalPeers": ["astro"] }, "sha512-9Ci9Ob+JTxjaqgHex8fdDfS0Yk9WC3cYLk9Pi1melpQDQeRfc64oe+EJTWYVfI9Z3mfJaFuWVzwHLgjjDRmD1Q=="],
+    "@fellowframework/astro": ["@fellowframework/astro@1.0.0-alpha.59", "", { "dependencies": { "@fellowframework/core": "1.0.0-alpha.59" }, "peerDependencies": { "astro": ">=5.0.0" }, "optionalPeers": ["astro"] }, "sha512-MuPv6YcFCvGiM+0QL4cl7uX/YXStD7HdrPYNYuV+IEClYOzcxPlVhj1Lbl7EY4JK8IWEuRcYHx8SF9qAC8JE+g=="],
 
-    "@fellowframework/core": ["@fellowframework/core@1.0.0-alpha.56", "", { "dependencies": { "@opentelemetry/api": "^1.9.0", "jose": "^6.0.0", "nodemailer": "^10.6.3", "openid-client": "^6.9.1", "zod": "^4.0.0" }, "peerDependencies": { "nitro": ">=3.0.0-0" }, "optionalPeers": ["nitro"] }, "sha512-odbHL5/I/nSAaan3vRu4PF2IJv3mQVgYq+N9zhbf7PvtavLxFSoMADAq90YQiuqQIo3tCj3pWZ3gvMcu/kB4TA=="],
+    "@fellowframework/core": ["@fellowframework/core@1.0.0-alpha.59", "", { "dependencies": { "@opentelemetry/api": "^1.9.0", "jose": "^6.0.0", "nodemailer": "^10.6.3", "openid-client": "^6.9.1", "zod": "^4.0.0" }, "peerDependencies": { "nitro": ">=3.0.0-0" }, "optionalPeers": ["nitro"] }, "sha512-wgPvLdTTv+W5zPbM0fpqTroZf5WIud3fuCLlvkYy8x1EyGZkGyPhcnYbjb0FT+Xfzxa1Ph9vm6GxUERQ4zOF8g=="],
 
     "@fontsource/jetbrains-mono": ["@fontsource/jetbrains-mono@5.3.1", "", {}, "sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ=="],
 
