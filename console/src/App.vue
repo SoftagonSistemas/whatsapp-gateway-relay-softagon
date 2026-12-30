@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useTheme } from './composables/useTheme';
 import { useAuth } from './composables/useAuth';
 import { useSessions } from './composables/useSessions';
-import { APP_VERSION } from './i18n';
+import { APP_VERSION, docsLocale } from './i18n';
 import { useGlobalHotkeys } from './composables/useHotkeys';
 import { useWebMcp } from './composables/useWebMcp';
 import { setUnauthorizedHandler } from './composables/useApi';
@@ -21,7 +21,7 @@ const displayVersion = computed(() => health.value?.version || APP_VERSION);
 const showShortcuts = ref(false);
 const docsUrl = computed(
   () =>
-    `https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/${locale.value}/README.md`,
+    `https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/${docsLocale(locale.value)}/README.md`,
 );
 
 setUnauthorizedHandler(() => {

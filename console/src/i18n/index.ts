@@ -9,6 +9,7 @@ import su from './su.json';
 import jv from './jv.json';
 import bbc from './bbc.json';
 import ms from './ms.json';
+import ja from './ja.json';
 
 export type SupportedLocale =
   | 'pt-BR'
@@ -20,7 +21,8 @@ export type SupportedLocale =
   | 'su'
   | 'jv'
   | 'bbc'
-  | 'ms';
+  | 'ms'
+  | 'ja';
 
 export const LOCALE_OPTIONS: Array<{
   code: SupportedLocale;
@@ -37,6 +39,7 @@ export const LOCALE_OPTIONS: Array<{
   { code: 'jv', short: 'JV', name: 'Basa Jawa' },
   { code: 'bbc', short: 'BTK', name: 'Hata Batak Toba' },
   { code: 'ms', short: 'MS', name: 'Bahasa Melayu' },
+  { code: 'ja', short: 'JA', name: '日本語' },
 ];
 
 const STORAGE_KEY = 'relay.lang';
@@ -54,6 +57,7 @@ function normalizeLocale(raw: string | null | undefined): SupportedLocale | null
   if (low.startsWith('jv') || low.startsWith('jw') || low.startsWith('jav')) return 'jv';
   if (low.startsWith('bbc') || low.startsWith('btk') || low.startsWith('batak')) return 'bbc';
   if (low.startsWith('ms') || low.startsWith('zsm')) return 'ms';
+  if (low === 'ja' || low.startsWith('ja-')) return 'ja';
   return null;
 }
 
@@ -85,6 +89,7 @@ export const i18n = createI18n({
     jv,
     bbc,
     ms,
+    ja,
   },
 });
 
@@ -98,6 +103,11 @@ export function setAppLocale(locale: SupportedLocale) {
   if (typeof document !== 'undefined') {
     document.documentElement.lang = locale;
   }
+}
+
+/** Locale of the guide under docs/. There is no docs/ja yet, so Japanese opens the English guide. */
+export function docsLocale(locale: string): string {
+  return locale === 'ja' ? 'en' : locale;
 }
 
 export const APP_VERSION = __APP_VERSION__;

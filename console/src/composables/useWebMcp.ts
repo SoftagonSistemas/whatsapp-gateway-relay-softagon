@@ -89,7 +89,7 @@ export function useWebMcp(router: Router) {
         name: 'relay_set_language',
         title: 'Switch Console Language',
         description:
-          'Change the Softagon Relay Web Console UI language immediately among the 10 supported locales (pt-BR, en, es, fr, id, bew, su, jv, bbc, ms).',
+          'Change the Softagon Relay Web Console UI language immediately among the 11 supported locales (pt-BR, en, es, fr, id, bew, su, jv, bbc, ms, ja).',
         inputSchema: {
           type: 'object',
           properties: {

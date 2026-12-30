@@ -6,6 +6,13 @@ All notable changes to **Softagon Relay** are documented in this file, following
 
 ---
 
+## [Unreleased]
+
+### Added — Japanese Web Console
+- **Japanese (`ja`) in the Web Console:** new `console/src/i18n/ja.json`, registered in `console/src/i18n/index.ts` and picked automatically for Japanese browsers. Documentation links open the English guide while there is no `docs/ja/README.md`.
+
+---
+
 ## [0.4.15] — 2026-12-06
 
 ### Added — Persisted Chat Archive State & Read Endpoints
