@@ -6,7 +6,7 @@ import { Eye, EyeOff, Info, KeyRound, Moon, Sun } from 'lucide-vue-next';
 import lockupDark from '../assets/softagon-lockup-dark.png';
 import lockupLight from '../assets/softagon-lockup-light.png';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
-import { APP_VERSION, translateApiError } from '../i18n';
+import { APP_VERSION, docsLocale, translateApiError } from '../i18n';
 import { useTheme } from '../composables/useTheme';
 import { useAuth } from '../composables/useAuth';
 import { ApiError, useApi } from '../composables/useApi';
@@ -33,7 +33,7 @@ const hostLabel = computed(() =>
 );
 const docsUrl = computed(
   () =>
-    `https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/${locale.value}/README.md`,
+    `https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/${docsLocale(locale.value)}/README.md`,
 );
 const themeLabel = computed(() => (isDark.value ? t('common.toLight') : t('common.toDark')));
 const showLabel = computed(() => (show.value ? t('login.hide') : t('login.show')));

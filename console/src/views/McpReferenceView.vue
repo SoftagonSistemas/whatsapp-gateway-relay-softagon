@@ -16,6 +16,7 @@ import {
 import TopBar from '../components/TopBar.vue';
 import { useAuth } from '../composables/useAuth';
 import { normalizeText } from '../composables/usePhone';
+import { docsLocale } from '../i18n';
 
 type ToolSafety = 'read' | 'write' | 'guarded';
 type ToolGroupKey = 'sessions' | 'messages' | 'contacts' | 'admin';
@@ -442,7 +443,7 @@ const displayedKey = computed(() =>
 
 const githubMcpDocsUrl = computed(
   () =>
-    `https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/${locale.value}/README.md#mcp-server-for-ai-agents`,
+    `https://github.com/SoftagonSistemas/whatsapp-gateway-relay-softagon/blob/main/docs/${docsLocale(locale.value)}/README.md#mcp-server-for-ai-agents`,
 );
 
 const filteredTools = computed(() => {

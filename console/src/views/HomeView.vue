@@ -235,7 +235,7 @@ const allItems = computed<PaletteItem[]>(() => {
       icon: 'globe',
       tint: 'neutral',
       keywords:
-        'idioma language basa hata bahasa portugues english espanol francais indonesia betawi sunda sundanes jawa javanes batak toba melayu malaio jakarta bekasi surabaya bandung medan locale',
+        'idioma language basa hata bahasa portugues english espanol francais indonesia betawi sunda sundanes jawa javanes batak toba melayu malaio japanese nihongo 日本語 jakarta bekasi surabaya bandung medan locale',
       run: cycleLocale,
     },
     {
