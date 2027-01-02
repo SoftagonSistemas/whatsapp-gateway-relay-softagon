@@ -56,7 +56,7 @@ Semak kesihatan pelayan secara langsung (`Sihat · N sesi`), lompat ke senarai s
 ![Utama dan Bar Arahan Softagon Relay](../images/ms/home.png)
 
 ### 2.3 Sambung Nombor Baharu melalui Kod QR atau Kod 8 Aksara (`/console/connect`)
-Setelah sesi dicipta, kod QR SVG langsung muncul dengan kira detik muat semula automatik (tekan `r` untuk menjana semula serta-merta), bersama tab **kod 8 aksara** untuk memaut terus dari telefon tanpa kamera. Pada telefon anda, buka **WhatsApp → Peranti terpaut → Pautkan peranti** (menyokong akaun peribadi dan **WhatsApp Business / Coexistence** melalui `whatsapp-rust 0.8.0`). Ralat protokol dipaparkan dalam kesemua 10 bahasa Console dan peranti terpaut dipaparkan sebagai **Softagon Relay**.
+Setelah sesi dicipta, kod QR SVG langsung muncul dengan kira detik muat semula automatik (tekan `r` untuk menjana semula serta-merta), bersama tab **kod 8 aksara** untuk memaut terus dari telefon tanpa kamera. Pada telefon anda, buka **WhatsApp → Peranti terpaut → Pautkan peranti** (menyokong akaun peribadi dan **WhatsApp Business / Coexistence** melalui `whatsapp-rust 0.8.0`). Ralat protokol dipaparkan dalam kesemua 10 bahasa Konsol dan peranti terpaut dipaparkan sebagai **Softagon Relay**.
 
 ![Skrin Pemautan Kod QR Softagon Relay](../images/ms/connect.png)
 
